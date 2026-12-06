@@ -223,7 +223,7 @@ export default function NavigationDrawer({
           }}
         >
       <aside
-        className="animate-drawer-in flex h-full w-[264px] max-w-[85vw] flex-col border-r border-[#E6E4DD]/80 bg-[#FAF9F6]/85 p-4 backdrop-blur-2xl backdrop-saturate-150 shadow-[inset_-1px_0_0_rgba(255,255,255,0.45)] dark:border-[#222326]/90 dark:bg-[#101113]/85 dark:shadow-[inset_-1px_0_0_rgba(255,255,255,0.04)]"
+        className="animate-drawer-in flex h-full w-[264px] max-w-[85vw] flex-col border-r border-[#E6E4DD]/80 bg-[#FAF9F6]/95 p-4 backdrop-blur-sm shadow-[inset_-1px_0_0_rgba(255,255,255,0.45)] dark:border-[#222326]/90 dark:bg-[#101113]/95 dark:shadow-[inset_-1px_0_0_rgba(255,255,255,0.04)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drawer Header */}
@@ -270,6 +270,8 @@ export default function NavigationDrawer({
                   <img
                     src={avatarUrl}
                     alt={displayName}
+                    loading="lazy"
+                    decoding="async"
                     onError={() => setFailedAvatarUrl(avatarUrl ?? null)}
                     className="h-7 w-7 shrink-0 rounded-md border border-[#E6E4DD] object-cover dark:border-[#222326]"
                   />
@@ -389,14 +391,14 @@ export default function NavigationDrawer({
 
       {isFeedbackOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-label="Report bug or feedback"
           onClick={() => setIsFeedbackOpen(false)}
         >
           <div
-            className="animate-modal-in w-full max-w-md rounded-2xl border border-[#E6E4DD]/80 bg-[#FFFFFF]/85 p-6 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_24px_60px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.65)] dark:border-[#222326] dark:bg-[#101113]/85 dark:shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.05)]"
+            className="animate-modal-in w-full max-w-md rounded-2xl border border-[#E6E4DD]/80 bg-[#FFFFFF]/95 p-6 backdrop-blur-sm shadow-[0_24px_60px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.65)] dark:border-[#222326] dark:bg-[#101113]/95 dark:shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.05)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between border-b border-[#E6E4DD]/80 pb-3 dark:border-[#222326]/90">

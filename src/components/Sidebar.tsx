@@ -190,6 +190,8 @@ export default function Sidebar({
                     <img
                       src={member.avatarUrl}
                       alt={member.name}
+                      loading="lazy"
+                      decoding="async"
                       className="h-7 w-7 shrink-0 rounded-md border border-[#E6E4DD] object-cover dark:border-[#222326]"
                     />
                   ) : (

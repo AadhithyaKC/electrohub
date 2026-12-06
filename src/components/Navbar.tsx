@@ -13,7 +13,7 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-14 border-b border-[#E6E4DD]/80 bg-[#FAF9F6]/75 backdrop-blur-xl backdrop-saturate-150 shadow-[inset_0_-1px_0_rgba(255,255,255,0.4)] dark:border-[#222326]/90 dark:bg-[#08090A]/75 dark:shadow-[inset_0_-1px_0_rgba(255,255,255,0.03)]">
+      <header className="sticky top-0 z-40 h-14 border-b border-[#E6E4DD]/80 bg-[#FAF9F6]/90 backdrop-blur-sm shadow-[inset_0_-1px_0_rgba(255,255,255,0.4)] dark:border-[#222326]/90 dark:bg-[#08090A]/90 dark:shadow-[inset_0_-1px_0_rgba(255,255,255,0.03)]">
         <div className="flex h-full w-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           {/* Top-Left: Hamburger + Brand */}
           <div className="flex items-center gap-2.5">
@@ -24,7 +24,7 @@ export default function Navbar() {
                 setDrawerOpen(true);
               }}
               aria-label="Open navigation menu"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#E6E4DD] bg-[#FFFFFF]/80 text-[#141517] backdrop-blur-md transition-all hover:bg-[#F4F3EF] active:scale-[0.97] cursor-pointer dark:border-[#222326] dark:bg-[#101113]/80 dark:text-[#F7F8F8] dark:hover:bg-[#17181B]"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#E6E4DD] bg-[#FFFFFF] text-[#141517] transition-all hover:bg-[#F4F3EF] active:scale-[0.97] cursor-pointer dark:border-[#222326] dark:bg-[#101113] dark:text-[#F7F8F8] dark:hover:bg-[#17181B]"
             >
               <Menu className="h-4 w-4" strokeWidth={2} />
             </button>

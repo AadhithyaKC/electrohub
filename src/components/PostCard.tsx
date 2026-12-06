@@ -1,14 +1,13 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import {
   ArrowBigUp,
   Ban,
   CalendarDays,
   Check,
-  ChevronLeft,
-  ChevronRight,
   Clock,
   Edit3,
   Flag,
@@ -24,6 +23,11 @@ import {
   UserPlus,
   X,
 } from 'lucide-react';
+
+const ImageLightboxModal = dynamic(
+  () => import('@/components/ImageLightboxModal'),
+  { ssr: false }
+);
 import { useAuth } from '@/context/AuthContext';
 import {
   DEFAULT_BANNED_WORDS,
@@ -287,6 +291,8 @@ export default function PostCard({
               <img
                 src={post.authorAvatarUrl}
                 alt={post.authorName}
+                loading="lazy"
+                decoding="async"
                 className="h-9 w-9 shrink-0 rounded-md border border-[#E6E4DD] object-cover dark:border-[#222326]"
               />
             ) : (
@@ -541,6 +547,8 @@ export default function PostCard({
                 <img
                   src={images[0]}
                   alt={`${post.title} attachment 1`}
+                  loading="lazy"
+                  decoding="async"
                   className="aspect-[16/9] max-h-80 w-full object-cover"
                 />
               </button>
@@ -562,6 +570,8 @@ export default function PostCard({
                     <img
                       src={src}
                       alt={`${post.title} attachment ${idx + 1}`}
+                      loading="lazy"
+                      decoding="async"
                       className="aspect-[4/3] w-full object-cover"
                     />
                   </button>
@@ -583,6 +593,8 @@ export default function PostCard({
                   <img
                     src={images[0]}
                     alt={`${post.title} attachment 1`}
+                    loading="lazy"
+                    decoding="async"
                     className="h-full min-h-[210px] w-full object-cover"
                   />
                 </button>
@@ -600,6 +612,8 @@ export default function PostCard({
                     <img
                       src={src}
                       alt={`${post.title} attachment ${idx + 2}`}
+                      loading="lazy"
+                      decoding="async"
                       className="aspect-[4/3] w-full object-cover"
                     />
                   </button>
@@ -973,77 +987,13 @@ export default function PostCard({
       )}
       {/* Lightbox Photo Viewer Modal */}
       {lightboxIndex !== null && images[lightboxIndex] && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Photo viewer"
-          onClick={() => {
-            playClick();
-            setLightboxIndex(null);
-          }}
-        >
-          <div
-            className="animate-modal-in relative flex max-h-[90vh] max-w-4xl flex-col items-center"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="mb-3 flex w-full items-center justify-between text-xs text-white/85">
-              <span className="font-mono">
-                {lightboxIndex + 1} / {images.length}
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  playClick();
-                  setLightboxIndex(null);
-                }}
-                aria-label="Close photo viewer"
-                className="rounded-md bg-white/10 p-1.5 text-white transition-colors hover:bg-white/20 cursor-pointer"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="relative flex items-center justify-center">
-              {images.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    playClick();
-                    setLightboxIndex(
-                      (lightboxIndex - 1 + images.length) % images.length
-                    );
-                  }}
-                  aria-label="Previous photo"
-                  className="mr-3 rounded-full border border-white/15 bg-black/50 p-2 text-white transition-all hover:bg-black/80 active:scale-95 cursor-pointer"
-                >
-                  <ChevronLeft className="h-5 w-5" />
-                </button>
-              )}
-
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={images[lightboxIndex]}
-                alt={`${post.title} enlarged ${lightboxIndex + 1}`}
-                className="max-h-[80vh] max-w-[82vw] rounded-lg border border-white/15 object-contain shadow-2xl"
-              />
-
-              {images.length > 1 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    playClick();
-                    setLightboxIndex((lightboxIndex + 1) % images.length);
-                  }}
-                  aria-label="Next photo"
-                  className="ml-3 rounded-full border border-white/15 bg-black/50 p-2 text-white transition-all hover:bg-black/80 active:scale-95 cursor-pointer"
-                >
-                  <ChevronRight className="h-5 w-5" />
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
+        <ImageLightboxModal
+          images={images}
+          currentIndex={lightboxIndex}
+          title={post.title}
+          onChangeIndex={setLightboxIndex}
+          onClose={() => setLightboxIndex(null)}
+        />
       )}
     </>
   );
