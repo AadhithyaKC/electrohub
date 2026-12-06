@@ -15,10 +15,27 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const SITE_URL = "https://electrohub-gamma.vercel.app";
+const SITE_TITLE = "Electrohub — ECE & Engineering Club Community";
+const SITE_DESCRIPTION =
+  "ECE & engineering student collective for hardware builds, hackathon teams, workshops, and faculty problem matching.";
+
 export const metadata: Metadata = {
-  title: "Electrohub — ECE & Engineering Club Community",
-  description:
-    "Skool-inspired ECE & engineering student collective for hardware builds, hackathon teams, workshops, and faculty problem matching.",
+  metadataBase: new URL(SITE_URL),
+  title: SITE_TITLE,
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    siteName: "Electrohub",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+  },
 };
 
 const themeInitScript = `
