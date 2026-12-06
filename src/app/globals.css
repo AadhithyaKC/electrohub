@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  position: relative;
+  background-color: #f4f2ec;
+  background-image:
+    radial-gradient(ellipse 68% 52% at 6% -2%, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.65) 40%, transparent 72%),
+    radial-gradient(ellipse 58% 45% at 14% 4%, rgba(59, 130, 246, 0.085), transparent 64%),
+    radial-gradient(ellipse 115% 105% at 24% 20%, transparent 44%, rgba(20, 21, 23, 0.095) 100%),
+    linear-gradient(155deg, #faf9f6 0%, #edeae1 100%);
+  background-attachment: fixed;
+  color: #141517;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.11;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 200px 200px;
+}
+
+html.dark body {
+  background-color: #08090a;
+  background-image:
+    radial-gradient(ellipse 72% 52% at 8% -4%, rgba(255, 255, 255, 0.055), transparent 64%),
+    radial-gradient(ellipse 65% 48% at 14% 4%, rgba(59, 130, 246, 0.06), transparent 62%),
+    radial-gradient(ellipse 115% 105% at 45% 42%, transparent 56%, rgba(0, 0, 0, 0.42) 100%),
+    linear-gradient(165deg, #0a0b0d 0%, #070809 100%);
+  background-attachment: fixed;
+  color: #f7f8f8;
+}
+
+html.dark body::before {
+  opacity: 0.085;
+  mix-blend-mode: soft-light;
+}
+
+html.dark select,
+html.dark option {
+  background-color: #101113;
+  color: #f7f8f8;
+  color-scheme: dark;
+}
+
+/* iOS-style Liquid Glass */
+.liquid-glass {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.58) 0%,
+    rgba(255, 255, 255, 0.28) 52%,
+    rgba(255, 255, 255, 0.44) 100%
+  );
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border-color: rgba(255, 255, 255, 0.68);
+  box-shadow:
+    0 10px 32px -8px rgba(17, 24, 39, 0.08),
+    inset 0 1px 1px rgba(255, 255, 255, 0.92),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.28);
+}
+
+html.dark .liquid-glass {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.085) 0%,
+    rgba(255, 255, 255, 0.025) 50%,
+    rgba(255, 255, 255, 0.055) 100%
+  );
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 16px 40px -10px rgba(0, 0, 0, 0.6),
+    inset 0 1px 1px rgba(255, 255, 255, 0.18),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.04);
+}
+
+@keyframes eh-modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes eh-drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(-100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes eh-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.16);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-modal-in {
+  animation: eh-modal-in 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-drawer-in {
+  animation: eh-drawer-in 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-pop {
+  animation: eh-pop 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-modal-in,
+  .animate-drawer-in,
+  .animate-pop {
+    animation: none;
+  }
+}
