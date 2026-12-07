@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { io } from 'next/cache';
 import EventsClient from '@/components/EventsClient';
 import type { ClubEvent, EventScope, EventType } from '@/data/mockData';
 import { createClient } from '@/lib/supabase/server';
@@ -22,6 +23,7 @@ interface RawEventRow {
 }
 
 async function EventsServer() {
+  await io();
   const supabase = await createClient();
   const {
     data: { user },

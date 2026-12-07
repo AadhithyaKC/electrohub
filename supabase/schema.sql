@@ -167,6 +167,12 @@ CREATE TABLE IF NOT EXISTS public.feedback_reports (
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
+CREATE TABLE IF NOT EXISTS public.tech_domains (
+  name text PRIMARY KEY CHECK (char_length(trim(name)) BETWEEN 2 AND 60),
+  created_by uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
 -- ============================================================================
 -- Indexes
 -- ============================================================================
@@ -467,6 +473,7 @@ ALTER TABLE public.banned_words ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.faculty_inquiries ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.post_reports ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.feedback_reports ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.tech_domains ENABLE ROW LEVEL SECURITY;
 
 -- ============================================================================
 -- Table & View Grants for Supabase PostgREST (anon / authenticated)
@@ -481,6 +488,7 @@ GRANT SELECT ON
   public.events,
   public.faculty,
   public.banned_words,
+  public.tech_domains,
   public.events_with_counts,
   public.contributor_leaderboard
 TO anon, authenticated;
@@ -498,7 +506,8 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON
   public.banned_words,
   public.faculty_inquiries,
   public.post_reports,
-  public.feedback_reports
+  public.feedback_reports,
+  public.tech_domains
 TO authenticated;
 
 GRANT INSERT ON public.feedback_reports TO anon, authenticated;
@@ -856,5 +865,21 @@ CREATE POLICY "feedback_reports_admin_update"
 
 CREATE POLICY "feedback_reports_admin_delete"
   ON public.feedback_reports FOR DELETE
+  TO authenticated
+  USING (public.is_admin());
+
+-- TECH DOMAINS (Admin-managed Primary Technical Domains)
+CREATE POLICY "tech_domains_public_select"
+  ON public.tech_domains FOR SELECT
+  TO anon, authenticated
+  USING (true);
+
+CREATE POLICY "tech_domains_admin_insert"
+  ON public.tech_domains FOR INSERT
+  TO authenticated
+  WITH CHECK (public.is_admin());
+
+CREATE POLICY "tech_domains_admin_delete"
+  ON public.tech_domains FOR DELETE
   TO authenticated
   USING (public.is_admin());

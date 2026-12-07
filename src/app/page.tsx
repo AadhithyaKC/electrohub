@@ -1,9 +1,11 @@
 import { Suspense } from 'react';
+import { io } from 'next/cache';
 import FeedClient from '@/components/FeedClient';
 import { fetchFeedBundle } from '@/lib/supabase/feed';
 import { createClient } from '@/lib/supabase/server';
 
 async function FeedServer() {
+  await io();
   const supabase = await createClient();
   const {
     data: { user },

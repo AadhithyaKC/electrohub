@@ -145,6 +145,18 @@ export default function EventsClient({
     }
   };
 
+  const handleDeleteEvent = async (eventId: string) => {
+    if (!user || !isAdmin) return;
+    setEvents((prev) => prev.filter((ev) => ev.id !== eventId));
+    setRegisteredIds((prev) => prev.filter((id) => id !== eventId));
+    const supabase = createClient();
+    const { error } = await supabase.from('events').delete().eq('id', eventId);
+    if (error) {
+      playError();
+      await loadEvents();
+    }
+  };
+
   const handleCreateEvent = async (payload: CreateEventPayload) => {
     if (!user || !isAdmin) {
       throw new Error('Only admins can create events.');
@@ -299,6 +311,7 @@ export default function EventsClient({
               event={event}
               isRegistered={registeredIds.includes(event.id)}
               onToggleRegister={handleToggleRegister}
+              onDelete={isAdmin ? handleDeleteEvent : undefined}
             />
           ))}
         </div>

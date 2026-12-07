@@ -2,28 +2,31 @@
 
 import {
   Calendar,
-  CheckCircle2,
+  Check,
   Clock,
   ExternalLink,
   MapPin,
+  Trash2,
   Users,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import type { ClubEvent } from '@/data/mockData';
+import { normalizeExternalUrl, type ClubEvent } from '@/data/mockData';
 import { playClick, playSuccess } from '@/lib/sound';
 
 interface EventCardProps {
   event: ClubEvent;
   isRegistered: boolean;
   onToggleRegister: (eventId: string) => void;
+  onDelete?: (eventId: string) => void;
 }
 
 export default function EventCard({
   event,
   isRegistered,
   onToggleRegister,
+  onDelete,
 }: EventCardProps) {
-  const { requireAuth } = useAuth();
+  const { isAdmin, requireAuth } = useAuth();
   const isHackathon = event.type === 'Hackathon';
   const isClosed = event.status === 'Closed';
 
@@ -31,13 +34,19 @@ export default function EventCard({
     if (isClosed) return;
     if (event.registrationUrl) {
       playSuccess();
-      window.open(event.registrationUrl, '_blank', 'noopener,noreferrer');
-      if (!isRegistered) {
-        onToggleRegister(event.id);
-      }
+      window.open(
+        normalizeExternalUrl(event.registrationUrl),
+        '_blank',
+        'noopener,noreferrer'
+      );
       return;
     }
     if (!requireAuth(`register for ${event.title}`, '/events')) return;
+    playClick();
+  };
+
+  const handleTickClick = () => {
+    if (!requireAuth(`save ${event.title} to My Registered`, '/events')) return;
     if (isRegistered) {
       playClick();
     } else {
@@ -79,9 +88,42 @@ export default function EventCard({
             </span>
           </div>
 
-          <span className="font-mono text-xs text-[#6E7075] dark:text-[#8A8F98]">
-            {event.date}
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="font-mono text-xs text-[#6E7075] dark:text-[#8A8F98]">
+              {event.date}
+            </span>
+            <button
+              type="button"
+              onClick={handleTickClick}
+              aria-label={
+                isRegistered ? 'Remove from My Registered' : 'Save to My Registered'
+              }
+              title={
+                isRegistered ? 'Remove from My Registered' : 'Save to My Registered'
+              }
+              className={`inline-flex h-7 w-7 items-center justify-center rounded-md border transition-all active:scale-[0.95] cursor-pointer ${
+                isRegistered
+                  ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-400'
+                  : 'border-[#E6E4DD] bg-[#F4F3EF] text-[#6E7075] hover:border-[#3B82F6]/40 hover:text-[#141517] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#8A8F98] dark:hover:text-[#F7F8F8]'
+              }`}
+            >
+              <Check className="h-3.5 w-3.5" strokeWidth={2.25} />
+            </button>
+            {isAdmin && onDelete && (
+              <button
+                type="button"
+                onClick={() => {
+                  playClick();
+                  onDelete(event.id);
+                }}
+                aria-label="Take down event"
+                title="Take down event"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-rose-500/30 bg-rose-500/10 text-rose-700 transition-all hover:bg-rose-500/20 active:scale-[0.95] cursor-pointer dark:text-rose-400"
+              >
+                <Trash2 className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
         </div>
 
         {/* Title & Description */}
@@ -142,22 +184,15 @@ export default function EventCard({
 
         <button
           type="button"
-          disabled={isClosed && !isRegistered}
+          disabled={isClosed}
           onClick={handleRegisterClick}
           className={`inline-flex w-full items-center justify-center gap-1.5 rounded-md px-4 py-2 text-sm font-medium transition-all active:scale-[0.97] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${
-            isRegistered
-              ? 'animate-pop border border-emerald-500/40 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-400'
-              : isClosed
+            isClosed
               ? 'border border-[#E6E4DD] bg-[#F4F3EF] text-[#6E7075] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#8A8F98]'
               : 'bg-[#141517] text-[#FAF9F6] hover:bg-[#2A2C30] dark:bg-[#E2E4E9] dark:text-[#08090A] dark:hover:bg-[#FFFFFF]'
           }`}
         >
-          {isRegistered && !event.registrationUrl ? (
-            <>
-              <CheckCircle2 className="h-4 w-4" />
-              <span>Registered</span>
-            </>
-          ) : isClosed ? (
+          {isClosed ? (
             <span>Registration Closed</span>
           ) : (
             <>

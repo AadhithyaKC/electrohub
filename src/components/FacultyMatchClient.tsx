@@ -21,7 +21,6 @@ const CreateFacultyModal = dynamic(
 import { useAuth } from '@/context/AuthContext';
 import {
   PROJECT_STAGES,
-  TECH_DOMAINS,
   computeInitials,
   type FacultyMatchResult,
   type FacultyMember,
@@ -53,6 +52,7 @@ export interface FacultyMatchInitialData {
   facultyList: FacultyMember[];
   contactedIds: string[];
   results: FacultyMatchResult[];
+  techDomains: string[];
   userId: string | null;
 }
 
@@ -65,11 +65,15 @@ export default function FacultyMatchClient({
   const [facultyList, setFacultyList] = useState<FacultyMember[]>(
     initialData.facultyList
   );
+  const [domains, setDomains] = useState<string[]>(initialData.techDomains);
+  const [newDomainInput, setNewDomainInput] = useState('');
   const [loadingFaculty, setLoadingFaculty] = useState(false);
   const [intakeOpen, setIntakeOpen] = useState(false);
   const [addFacultyOpen, setAddFacultyOpen] = useState(false);
 
-  const [primaryDomain, setPrimaryDomain] = useState<TechDomain>('PCB Design');
+  const [primaryDomain, setPrimaryDomain] = useState<TechDomain>(
+    initialData.techDomains[0] ?? ''
+  );
   const [secondaryDomains, setSecondaryDomains] = useState<TechDomain[]>([]);
   const [stage, setStage] = useState<ProjectStage>('Concept & Architecture');
   const [description, setDescription] = useState<string>('');
@@ -85,7 +89,7 @@ export default function FacultyMatchClient({
   const loadFacultyAndInquiries = useCallback(async () => {
     const supabase = createClient();
     try {
-      const [facRes, inqRes] = await Promise.all([
+      const [facRes, inqRes, domainsRes] = await Promise.all([
         supabase
           .from('faculty')
           .select(
@@ -101,7 +105,16 @@ export default function FacultyMatchClient({
               data: [] as { faculty_id: string }[],
               error: null,
             }),
+        supabase
+          .from('tech_domains')
+          .select('name')
+          .order('name', { ascending: true }),
       ]);
+
+      const nextDomains = ((domainsRes.data ?? []) as { name: string }[]).map(
+        (d) => d.name
+      );
+      setDomains(nextDomains);
 
       const mapped: FacultyMember[] = (
         (facRes.data ?? []) as RawFacultyRow[]
@@ -127,7 +140,7 @@ export default function FacultyMatchClient({
       setResults(
         matchFacultyProblemsFromList(
           {
-            primaryDomain: 'PCB Design',
+            primaryDomain: primaryDomain || nextDomains[0] || '',
             secondaryDomains: [],
             stage: 'Concept & Architecture',
             description: '',
@@ -138,7 +151,7 @@ export default function FacultyMatchClient({
     } finally {
       setLoadingFaculty(false);
     }
-  }, [user?.id]);
+  }, [user?.id, primaryDomain]);
 
   useEffect(() => {
     const currentId = user?.id ?? null;
@@ -210,14 +223,15 @@ export default function FacultyMatchClient({
   };
 
   const handleReset = () => {
-    setPrimaryDomain('Embedded Systems');
+    const defaultDomain = domains[0] ?? '';
+    setPrimaryDomain(defaultDomain);
     setSecondaryDomains([]);
     setStage('Concept & Architecture');
     setDescription('');
     setResults(
       matchFacultyProblemsFromList(
         {
-          primaryDomain: 'Embedded Systems',
+          primaryDomain: defaultDomain,
           secondaryDomains: [],
           stage: 'Concept & Architecture',
           description: '',
@@ -225,6 +239,39 @@ export default function FacultyMatchClient({
         facultyList
       )
     );
+  };
+
+  const handleAddDomain = async (rawName: string) => {
+    const name = rawName.trim();
+    if (!name || !user || !isAdmin) return;
+    if (domains.some((d) => d.toLowerCase() === name.toLowerCase())) return;
+    const supabase = createClient();
+    const { error } = await supabase.from('tech_domains').insert({
+      name,
+      created_by: user.id,
+    });
+    if (error) {
+      throw new Error(error.message || 'Could not add technical domain.');
+    }
+    const next = [...domains, name].sort((a, b) => a.localeCompare(b));
+    setDomains(next);
+    if (!primaryDomain) {
+      setPrimaryDomain(name);
+    }
+    playSuccess();
+  };
+
+  const handleRemoveDomain = async (domainName: string) => {
+    if (!user || !isAdmin) return;
+    playClick();
+    const next = domains.filter((d) => d !== domainName);
+    setDomains(next);
+    if (primaryDomain === domainName) {
+      setPrimaryDomain(next[0] ?? '');
+    }
+    setSecondaryDomains((prev) => prev.filter((d) => d !== domainName));
+    const supabase = createClient();
+    await supabase.from('tech_domains').delete().eq('name', domainName);
   };
 
   const handleToggleContacted = async (facultyId: string) => {
@@ -324,23 +371,68 @@ export default function FacultyMatchClient({
       {/* Quick Domain Switcher + Active Problem Summary (Liquid Glass) */}
       <div className="liquid-glass mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4">
         <div className="flex flex-wrap items-center gap-2">
-          {TECH_DOMAINS.map((domain) => {
-            const active = primaryDomain === domain;
-            return (
+          {domains.length > 0 ? (
+            domains.map((domain) => {
+              const active = primaryDomain === domain;
+              return (
+                <span key={domain} className="inline-flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectPrimaryDomain(domain)}
+                    className={`rounded-md border px-2.5 py-1.5 text-xs font-medium transition-all active:scale-[0.97] cursor-pointer ${
+                      active
+                        ? 'border-[#141517] bg-[#141517] text-[#FAF9F6] dark:border-[#E2E4E9] dark:bg-[#E2E4E9] dark:text-[#08090A]'
+                        : 'border-[#E6E4DD] bg-[#F4F3EF]/80 text-[#6E7075] hover:text-[#141517] dark:border-[#222326] dark:bg-[#17181B]/80 dark:text-[#8A8F98] dark:hover:text-[#F7F8F8]'
+                    }`}
+                  >
+                    {domain}
+                  </button>
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      onClick={() => void handleRemoveDomain(domain)}
+                      aria-label={`Remove ${domain}`}
+                      className="rounded p-0.5 text-[#6E7075] hover:bg-rose-500/10 hover:text-rose-600 cursor-pointer dark:text-[#8A8F98]"
+                    >
+                      <X className="h-3 w-3" />
+                    </button>
+                  )}
+                </span>
+              );
+            })
+          ) : (
+            <span className="text-xs text-[#6E7075] dark:text-[#8A8F98]">
+              No technical domains added yet.
+            </span>
+          )}
+
+          {isAdmin && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!newDomainInput.trim()) return;
+                void handleAddDomain(newDomainInput).then(() =>
+                  setNewDomainInput('')
+                );
+              }}
+              className="inline-flex items-center gap-1.5"
+            >
+              <input
+                type="text"
+                value={newDomainInput}
+                onChange={(e) => setNewDomainInput(e.target.value)}
+                className="w-36 rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-2.5 py-1 text-xs text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
+              />
               <button
-                key={domain}
-                type="button"
-                onClick={() => handleSelectPrimaryDomain(domain)}
-                className={`rounded-md border px-2.5 py-1.5 text-xs font-medium transition-all active:scale-[0.97] cursor-pointer ${
-                  active
-                    ? 'border-[#141517] bg-[#141517] text-[#FAF9F6] dark:border-[#E2E4E9] dark:bg-[#E2E4E9] dark:text-[#08090A]'
-                    : 'border-[#E6E4DD] bg-[#F4F3EF]/80 text-[#6E7075] hover:text-[#141517] dark:border-[#222326] dark:bg-[#17181B]/80 dark:text-[#8A8F98] dark:hover:text-[#F7F8F8]'
-                }`}
+                type="submit"
+                disabled={!newDomainInput.trim()}
+                className="inline-flex items-center gap-1 rounded-md border border-[#E6E4DD] bg-[#F4F3EF] px-2.5 py-1 text-xs font-medium text-[#141517] hover:bg-[#EAE8E1] disabled:opacity-45 cursor-pointer dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8]"
               >
-                {domain}
+                <Plus className="h-3 w-3" />
+                <span>Add Domain</span>
               </button>
-            );
-          })}
+            </form>
+          )}
         </div>
 
         <button
@@ -415,6 +507,8 @@ export default function FacultyMatchClient({
       {addFacultyOpen && (
         <CreateFacultyModal
           isOpen={addFacultyOpen}
+          availableDomains={domains}
+          onAddDomain={handleAddDomain}
           onClose={() => setAddFacultyOpen(false)}
           onSubmit={handleCreateFaculty}
         />
@@ -469,54 +563,62 @@ export default function FacultyMatchClient({
                 <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#6E7075] dark:text-[#8A8F98]">
                   1. Primary Technical Domain
                 </label>
-                <div className="mt-2 flex flex-wrap gap-2">
-                  {TECH_DOMAINS.map((domain) => {
-                    const active = primaryDomain === domain;
-                    return (
-                      <button
-                        key={domain}
-                        type="button"
-                        onClick={() => handleSelectPrimaryDomain(domain)}
-                        className={`rounded-md border px-2.5 py-1.5 text-xs font-medium transition-all active:scale-[0.97] cursor-pointer ${
-                          active
-                            ? 'border-[#141517] bg-[#141517] text-[#FAF9F6] dark:border-[#E2E4E9] dark:bg-[#E2E4E9] dark:text-[#08090A]'
-                            : 'border-[#E6E4DD] bg-[#F4F3EF] text-[#6E7075] hover:text-[#141517] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#8A8F98] dark:hover:text-[#F7F8F8]'
-                        }`}
-                      >
-                        {domain}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Optional Secondary Domains */}
-              <div>
-                <label className="block text-xs font-medium text-[#6E7075] dark:text-[#8A8F98]">
-                  Secondary Overlap (optional)
-                </label>
-                <div className="mt-1.5 flex flex-wrap gap-1.5">
-                  {TECH_DOMAINS.filter((d) => d !== primaryDomain).map(
-                    (domain) => {
-                      const selected = secondaryDomains.includes(domain);
+                {domains.length > 0 ? (
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {domains.map((domain) => {
+                      const active = primaryDomain === domain;
                       return (
                         <button
                           key={domain}
                           type="button"
-                          onClick={() => toggleSecondaryDomain(domain)}
-                          className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
-                            selected
-                              ? 'border-[#3B82F6]/40 bg-[#3B82F6]/10 text-[#2563EB] dark:text-[#60A5FA]'
-                              : 'border-[#E6E4DD] bg-[#FFFFFF] text-[#6E7075] hover:bg-[#F4F3EF] dark:border-[#222326] dark:bg-[#08090A] dark:text-[#8A8F98]'
+                          onClick={() => handleSelectPrimaryDomain(domain)}
+                          className={`rounded-md border px-2.5 py-1.5 text-xs font-medium transition-all active:scale-[0.97] cursor-pointer ${
+                            active
+                              ? 'border-[#141517] bg-[#141517] text-[#FAF9F6] dark:border-[#E2E4E9] dark:bg-[#E2E4E9] dark:text-[#08090A]'
+                              : 'border-[#E6E4DD] bg-[#F4F3EF] text-[#6E7075] hover:text-[#141517] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#8A8F98] dark:hover:text-[#F7F8F8]'
                           }`}
                         >
-                          + {domain}
+                          {domain}
                         </button>
                       );
-                    }
-                  )}
-                </div>
+                    })}
+                  </div>
+                ) : (
+                  <p className="mt-2 text-xs text-[#6E7075] dark:text-[#8A8F98]">
+                    No technical domains added yet.
+                  </p>
+                )}
               </div>
+
+              {/* Optional Secondary Domains */}
+              {domains.length > 1 && (
+                <div>
+                  <label className="block text-xs font-medium text-[#6E7075] dark:text-[#8A8F98]">
+                    Secondary Overlap (optional)
+                  </label>
+                  <div className="mt-1.5 flex flex-wrap gap-1.5">
+                    {domains
+                      .filter((d) => d !== primaryDomain)
+                      .map((domain) => {
+                        const selected = secondaryDomains.includes(domain);
+                        return (
+                          <button
+                            key={domain}
+                            type="button"
+                            onClick={() => toggleSecondaryDomain(domain)}
+                            className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
+                              selected
+                                ? 'border-[#3B82F6]/40 bg-[#3B82F6]/10 text-[#2563EB] dark:text-[#60A5FA]'
+                                : 'border-[#E6E4DD] bg-[#FFFFFF] text-[#6E7075] hover:bg-[#F4F3EF] dark:border-[#222326] dark:bg-[#08090A] dark:text-[#8A8F98]'
+                            }`}
+                          >
+                            + {domain}
+                          </button>
+                        );
+                      })}
+                  </div>
+                </div>
+              )}
 
               {/* Step 2: Project Stage */}
               <div>

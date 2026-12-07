@@ -57,6 +57,13 @@ import { playClick, playError, playSuccess, playTabSwitch } from '@/lib/sound';
 const YEAR_OPTIONS = ['1st Year', '2nd Year', '3rd Year', '4th Year'] as const;
 const DEPARTMENT_OPTIONS = ['ECE'] as const;
 
+function normalizeExternalUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return '';
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return `https://${trimmed.replace(/^\/+/, '')}`;
+}
+
 function parseYearAndDepartment(yearLabel: string): {
   year: string;
   department: string;
@@ -453,6 +460,9 @@ function ProfileContent() {
     const cleanedYear = [draftYear, draftDepartment].filter(Boolean).join(' · ');
     const primaryTrack = draftProfile.tracks[0] ?? '';
 
+    const normalizedGithub = normalizeExternalUrl(draftProfile.githubUrl);
+    const normalizedLinkedin = normalizeExternalUrl(draftProfile.linkedinUrl);
+
     setProfileError('');
     setSavingProfile(true);
     try {
@@ -467,8 +477,8 @@ function ProfileContent() {
           primary_track: primaryTrack,
           tracks: draftProfile.tracks,
           bio: draftProfile.bio.trim(),
-          github_url: draftProfile.githubUrl.trim(),
-          linkedin_url: draftProfile.linkedinUrl.trim(),
+          github_url: normalizedGithub,
+          linkedin_url: normalizedLinkedin,
         })
         .eq('id', user.id)
         .select('id')
@@ -486,6 +496,8 @@ function ProfileContent() {
         initials: nextInitials,
         rollNumber: cleanedRoll,
         year: cleanedYear,
+        githubUrl: normalizedGithub,
+        linkedinUrl: normalizedLinkedin,
       };
       setProfile(nextProfile);
       setDraftProfile(nextProfile);
@@ -717,7 +729,7 @@ function ProfileContent() {
                 <div className="flex flex-wrap items-center gap-2 border-t border-[#E6E4DD] pt-4 text-xs dark:border-[#222326]">
                   {profile.githubUrl && (
                     <a
-                      href={profile.githubUrl}
+                      href={normalizeExternalUrl(profile.githubUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 rounded-md border border-[#E6E4DD] bg-[#F4F3EF] px-3 py-1.5 font-mono text-[#141517] transition-colors hover:bg-[#EAE8E1] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8] dark:hover:bg-[#222326]"
@@ -728,7 +740,7 @@ function ProfileContent() {
                   )}
                   {profile.linkedinUrl && (
                     <a
-                      href={profile.linkedinUrl}
+                      href={normalizeExternalUrl(profile.linkedinUrl)}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 rounded-md border border-[#E6E4DD] bg-[#F4F3EF] px-3 py-1.5 font-mono text-[#141517] transition-colors hover:bg-[#EAE8E1] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8] dark:hover:bg-[#222326]"
@@ -845,7 +857,8 @@ function ProfileContent() {
                       GitHub URL
                     </label>
                     <input
-                      type="url"
+                      type="text"
+                      inputMode="url"
                       value={draftProfile.githubUrl}
                       onChange={(e) =>
                         setDraftProfile({
@@ -861,7 +874,8 @@ function ProfileContent() {
                       LinkedIn URL
                     </label>
                     <input
-                      type="url"
+                      type="text"
+                      inputMode="url"
                       value={draftProfile.linkedinUrl}
                       onChange={(e) =>
                         setDraftProfile({

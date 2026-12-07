@@ -23,6 +23,7 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import {
   MODERATION_DURATIONS,
+  normalizeExternalUrl,
   type ClubEvent,
   type ClubMember,
   type EventScope,
@@ -221,7 +222,8 @@ function AdminEventFormCard({
             Hackathon / Registration Site URL
           </label>
           <input
-            type="url"
+            type="text"
+            inputMode="url"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
             className="mt-1.5 w-full rounded-lg border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-2 font-mono text-xs text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
@@ -688,7 +690,7 @@ export default function AdminPage() {
         total_spots: 100,
         description: fields.desc.trim(),
         tags,
-        registration_url: fields.url.trim() || null,
+        registration_url: normalizeExternalUrl(fields.url) || null,
         status: 'Open',
         created_by: user.id,
       })
@@ -723,6 +725,13 @@ export default function AdminPage() {
     setEvents((prev) => [newEvent, ...prev]);
     playSuccess();
     return true;
+  };
+
+  const handleDeleteEvent = async (eventId: string) => {
+    playClick();
+    setEvents((prev) => prev.filter((ev) => ev.id !== eventId));
+    const supabase = createClient();
+    await supabase.from('events').delete().eq('id', eventId);
   };
 
   const toggleMemberRole = async (memberId: string) => {
@@ -1123,19 +1132,29 @@ export default function AdminPage() {
                   </p>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() => cycleEventStatus(ev.id)}
-                  className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all active:scale-[0.97] cursor-pointer ${
-                    ev.status === 'Open'
-                      ? 'border-[#A7F3D0] bg-[#D1FAE5] text-[#047857] dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300'
-                      : ev.status === 'Closing Soon'
-                      ? 'border-[#FDE68A] bg-[#FEF3C7] text-[#B45309] dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-300'
-                      : 'border-[#FECDD3] bg-[#FFE4E6] text-[#BE123C] dark:border-rose-800/60 dark:bg-rose-950/50 dark:text-rose-300'
-                  }`}
-                >
-                  Status: {ev.status} (Click to cycle)
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => cycleEventStatus(ev.id)}
+                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold transition-all active:scale-[0.97] cursor-pointer ${
+                      ev.status === 'Open'
+                        ? 'border-[#A7F3D0] bg-[#D1FAE5] text-[#047857] dark:border-emerald-800/60 dark:bg-emerald-950/50 dark:text-emerald-300'
+                        : ev.status === 'Closing Soon'
+                        ? 'border-[#FDE68A] bg-[#FEF3C7] text-[#B45309] dark:border-amber-800/60 dark:bg-amber-950/50 dark:text-amber-300'
+                        : 'border-[#FECDD3] bg-[#FFE4E6] text-[#BE123C] dark:border-rose-800/60 dark:bg-rose-950/50 dark:text-rose-300'
+                    }`}
+                  >
+                    Status: {ev.status} (Click to cycle)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteEvent(ev.id)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-xs font-medium text-rose-700 transition-all hover:bg-rose-500/15 active:scale-[0.97] cursor-pointer dark:text-rose-400"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>Delete</span>
+                  </button>
+                </div>
               </div>
             ))}
           </div>

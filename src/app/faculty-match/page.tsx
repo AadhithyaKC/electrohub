@@ -1,4 +1,5 @@
 import { Suspense } from 'react';
+import { io } from 'next/cache';
 import FacultyMatchClient from '@/components/FacultyMatchClient';
 import type { FacultyMember, TechDomain } from '@/data/mockData';
 import { matchFacultyProblemsFromList } from '@/lib/facultyMatcher';
@@ -22,12 +23,13 @@ interface RawFacultyRow {
 }
 
 async function FacultyMatchServer() {
+  await io();
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const [facRes, inqRes] = await Promise.all([
+  const [facRes, inqRes, domainsRes] = await Promise.all([
     supabase
       .from('faculty')
       .select(
@@ -43,7 +45,15 @@ async function FacultyMatchServer() {
           data: [] as { faculty_id: string }[],
           error: null,
         }),
+    supabase
+      .from('tech_domains')
+      .select('name')
+      .order('name', { ascending: true }),
   ]);
+
+  const techDomains = ((domainsRes.data ?? []) as { name: string }[]).map(
+    (d) => d.name
+  );
 
   const mapped: FacultyMember[] = ((facRes.data ?? []) as RawFacultyRow[]).map(
     (f) => ({
@@ -66,7 +76,7 @@ async function FacultyMatchServer() {
 
   const initialResults = matchFacultyProblemsFromList(
     {
-      primaryDomain: 'PCB Design',
+      primaryDomain: techDomains[0] ?? '',
       secondaryDomains: [],
       stage: 'Concept & Architecture',
       description: '',
@@ -80,6 +90,7 @@ async function FacultyMatchServer() {
         facultyList: mapped,
         contactedIds: (inqRes.data ?? []).map((r) => r.faculty_id),
         results: initialResults,
+        techDomains,
         userId: user?.id ?? null,
       }}
     />

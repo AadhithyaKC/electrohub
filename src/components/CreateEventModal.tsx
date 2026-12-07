@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from 'react';
 import { CalendarPlus, ExternalLink, X } from 'lucide-react';
-import type { EventScope, EventType } from '@/data/mockData';
+import { normalizeExternalUrl, type EventScope, type EventType } from '@/data/mockData';
 import { playClick, playError, playSuccess, playTabSwitch } from '@/lib/sound';
 
 export interface CreateEventPayload {
@@ -121,7 +121,7 @@ export default function CreateEventModal({
         venue: venue.trim() || 'ECE Block',
         registrationDeadlineLabel: formatDateValue(deadlineLabel),
         teamSizeLimit: formatTeamSizeLimit(minTeamSize, maxTeamSize),
-        registrationUrl: registrationUrl.trim(),
+        registrationUrl: normalizeExternalUrl(registrationUrl),
         description: description.trim(),
         tags,
       });
@@ -263,7 +263,8 @@ export default function CreateEventModal({
             </label>
             <input
               id="ev-modal-url"
-              type="url"
+              type="text"
+              inputMode="url"
               value={registrationUrl}
               onChange={(e) => setRegistrationUrl(e.target.value)}
               className="mt-1.5 w-full rounded-lg border border-[#E6E4DD] bg-[#FFFFFF] px-3.5 py-2 font-mono text-xs text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"

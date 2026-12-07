@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { GraduationCap, X } from 'lucide-react';
-import { TECH_DOMAINS, type TechDomain } from '@/data/mockData';
+import { GraduationCap, Plus, X } from 'lucide-react';
+import type { TechDomain } from '@/data/mockData';
 import { playClick, playError, playSuccess, playTabSwitch } from '@/lib/sound';
 
 export interface CreateFacultyPayload {
@@ -21,6 +21,8 @@ export interface CreateFacultyPayload {
 
 interface CreateFacultyModalProps {
   isOpen: boolean;
+  availableDomains: TechDomain[];
+  onAddDomain?: (domain: string) => Promise<void>;
   onClose: () => void;
   onSubmit: (payload: CreateFacultyPayload) => Promise<void>;
 }
@@ -33,6 +35,8 @@ const TITLES = [
 
 export default function CreateFacultyModal({
   isOpen,
+  availableDomains,
+  onAddDomain,
   onClose,
   onSubmit,
 }: CreateFacultyModalProps) {
@@ -40,9 +44,9 @@ export default function CreateFacultyModal({
   const [title, setTitle] = useState<string>(TITLES[0]);
   const [department, setDepartment] = useState('ECE');
   const [email, setEmail] = useState('');
-  const [primaryDomains, setPrimaryDomains] = useState<TechDomain[]>([
-    'Embedded Systems',
-  ]);
+  const [primaryDomains, setPrimaryDomains] = useState<TechDomain[]>([]);
+  const [newDomainInput, setNewDomainInput] = useState('');
+  const [addingDomain, setAddingDomain] = useState(false);
   const [expertiseInput, setExpertiseInput] = useState('');
   const [keywordsInput, setKeywordsInput] = useState('');
   const [labLocation, setLabLocation] = useState('');
@@ -66,11 +70,31 @@ export default function CreateFacultyModal({
 
   const toggleDomain = (domain: TechDomain) => {
     playTabSwitch();
-    setPrimaryDomains((prev) => {
-      const exists = prev.includes(domain);
-      if (exists && prev.length === 1) return prev;
-      return exists ? prev.filter((d) => d !== domain) : [...prev, domain];
-    });
+    setPrimaryDomains((prev) =>
+      prev.includes(domain)
+        ? prev.filter((d) => d !== domain)
+        : [...prev, domain]
+    );
+  };
+
+  const handleCreateDomain = async () => {
+    const trimmed = newDomainInput.trim();
+    if (!trimmed || !onAddDomain || addingDomain) return;
+    setAddingDomain(true);
+    try {
+      await onAddDomain(trimmed);
+      setPrimaryDomains((prev) =>
+        prev.includes(trimmed) ? prev : [...prev, trimmed]
+      );
+      setNewDomainInput('');
+    } catch (err) {
+      playError();
+      setErrorMsg(
+        err instanceof Error ? err.message : 'Failed to add technical domain.'
+      );
+    } finally {
+      setAddingDomain(false);
+    }
   };
 
   const splitCsv = (raw: string) =>
@@ -227,25 +251,56 @@ export default function CreateFacultyModal({
             <label className="block text-xs font-semibold uppercase tracking-wider text-[#6E7075] dark:text-[#8A8F98]">
               Primary Technical Domains
             </label>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {TECH_DOMAINS.map((domain) => {
-                const active = primaryDomains.includes(domain);
-                return (
-                  <button
-                    key={domain}
-                    type="button"
-                    onClick={() => toggleDomain(domain)}
-                    className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-all active:scale-[0.97] cursor-pointer ${
-                      active
-                        ? 'border-[#141517] bg-[#141517] text-[#FAF9F6] dark:border-[#E2E4E9] dark:bg-[#E2E4E9] dark:text-[#08090A]'
-                        : 'border-[#E6E4DD] bg-[#F4F3EF] text-[#6E7075] hover:text-[#141517] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#8A8F98]'
-                    }`}
-                  >
-                    {domain}
-                  </button>
-                );
-              })}
-            </div>
+            {availableDomains.length > 0 ? (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {availableDomains.map((domain) => {
+                  const active = primaryDomains.includes(domain);
+                  return (
+                    <button
+                      key={domain}
+                      type="button"
+                      onClick={() => toggleDomain(domain)}
+                      className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-all active:scale-[0.97] cursor-pointer ${
+                        active
+                          ? 'border-[#141517] bg-[#141517] text-[#FAF9F6] dark:border-[#E2E4E9] dark:bg-[#E2E4E9] dark:text-[#08090A]'
+                          : 'border-[#E6E4DD] bg-[#F4F3EF] text-[#6E7075] hover:text-[#141517] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#8A8F98]'
+                      }`}
+                    >
+                      {domain}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className="mt-2 text-xs text-[#6E7075] dark:text-[#8A8F98]">
+                No technical domains added yet. Add one below.
+              </p>
+            )}
+            {onAddDomain && (
+              <div className="mt-2.5 flex items-center gap-2">
+                <input
+                  type="text"
+                  value={newDomainInput}
+                  onChange={(e) => setNewDomainInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      void handleCreateDomain();
+                    }
+                  }}
+                  className="flex-1 rounded-lg border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-1.5 text-xs text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
+                />
+                <button
+                  type="button"
+                  disabled={!newDomainInput.trim() || addingDomain}
+                  onClick={() => void handleCreateDomain()}
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#E6E4DD] bg-[#F4F3EF] px-2.5 py-1.5 text-xs font-medium text-[#141517] transition-colors hover:bg-[#EAE8E1] disabled:opacity-45 cursor-pointer dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8]"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>Add Domain</span>
+                </button>
+              </div>
+            )}
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
