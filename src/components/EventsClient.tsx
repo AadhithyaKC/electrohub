@@ -215,7 +215,7 @@ export default function EventsClient({
 
         {/* Summary Chips & Admin Add Button */}
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="liquid-glass rounded-lg border px-3 py-1.5 text-xs">
+          <div className="liquid-glass-sm rounded-lg border px-3 py-1.5 text-xs">
             <span className="text-[#6E7075] dark:text-[#8A8F98]">
               Closing soon:{' '}
             </span>
@@ -223,7 +223,7 @@ export default function EventsClient({
               {closingSoonCount}
             </span>
           </div>
-          <div className="liquid-glass rounded-lg border px-3 py-1.5 text-xs">
+          <div className="liquid-glass-sm rounded-lg border px-3 py-1.5 text-xs">
             <span className="text-[#6E7075] dark:text-[#8A8F98]">
               Registered:{' '}
             </span>

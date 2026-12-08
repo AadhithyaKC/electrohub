@@ -33,7 +33,7 @@ export default function ProfileInsightsCharts({
   return (
     <section className="grid grid-cols-1 items-stretch gap-4 xl:grid-cols-[auto_minmax(0,1fr)]">
       {/* Compact Activity Graph */}
-      <div className="liquid-glass flex flex-col justify-between rounded-xl border p-5">
+      <div className="liquid-glass-legacy flex flex-col justify-between rounded-xl border p-5">
         <div className="flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <CalendarDays className="h-4 w-4 text-[#3B82F6]" />
@@ -85,7 +85,7 @@ export default function ProfileInsightsCharts({
       </div>
 
       {/* Weekly Velocity */}
-      <div className="liquid-glass flex flex-col justify-between rounded-xl border p-5">
+      <div className="liquid-glass-legacy flex flex-col justify-between rounded-xl border p-5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <BarChart3 className="h-4 w-4 text-[#3B82F6]" />

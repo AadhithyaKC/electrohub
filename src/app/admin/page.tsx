@@ -870,19 +870,19 @@ export default function AdminPage() {
         </div>
 
         <div className="grid grid-cols-3 gap-2.5">
-          <div className="liquid-glass rounded-lg border px-3.5 py-2">
+          <div className="liquid-glass-sm rounded-lg border px-3.5 py-2">
             <p className="text-[11px] text-[#6E7075] dark:text-[#8A8F98]">Members</p>
             <p className="font-mono text-base font-semibold tabular-nums text-[#141517] dark:text-[#F7F8F8]">
               {members.length}
             </p>
           </div>
-          <div className="liquid-glass rounded-lg border px-3.5 py-2">
+          <div className="liquid-glass-sm rounded-lg border px-3.5 py-2">
             <p className="text-[11px] text-[#6E7075] dark:text-[#8A8F98]">Posts</p>
             <p className="font-mono text-base font-semibold tabular-nums text-[#141517] dark:text-[#F7F8F8]">
               {posts.length}
             </p>
           </div>
-          <div className="liquid-glass rounded-lg border px-3.5 py-2">
+          <div className="liquid-glass-sm rounded-lg border px-3.5 py-2">
             <p className="text-[11px] text-[#6E7075] dark:text-[#8A8F98]">Events</p>
             <p className="font-mono text-base font-semibold tabular-nums text-[#141517] dark:text-[#F7F8F8]">
               {events.length}

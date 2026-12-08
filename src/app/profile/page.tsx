@@ -635,7 +635,7 @@ function ProfileContent() {
       <div className="mt-6 grid grid-cols-1 items-start gap-6 xl:grid-cols-[360px_minmax(0,1fr)]">
         {/* Left: Student Identity Card & Connection Stats */}
         <div className="space-y-4">
-          <section className="liquid-glass rounded-xl border p-6">
+          <section className="liquid-glass-legacy rounded-xl border p-6">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3.5">
                 <div className="relative shrink-0">
@@ -916,7 +916,7 @@ function ProfileContent() {
 
           {/* Connection & Post Stats */}
           <section className="grid grid-cols-2 gap-3">
-            <div className="liquid-glass rounded-xl border p-4">
+            <div className="liquid-glass-legacy rounded-xl border p-4">
               <div className="flex items-center justify-between text-xs text-[#6E7075] dark:text-[#8A8F98]">
                 <span>Connections</span>
                 <Users className="h-3.5 w-3.5 text-[#3B82F6]" />
@@ -925,7 +925,7 @@ function ProfileContent() {
                 {friendsCount}
               </p>
             </div>
-            <div className="liquid-glass rounded-xl border p-4">
+            <div className="liquid-glass-legacy rounded-xl border p-4">
               <div className="flex items-center justify-between text-xs text-[#6E7075] dark:text-[#8A8F98]">
                 <span>Posts</span>
                 <MessageSquare className="h-3.5 w-3.5 text-[#3B82F6]" />
@@ -941,7 +941,7 @@ function ProfileContent() {
         <div className="space-y-5">
           {/* 3 KPI Summary Tiles (Bench Hours removed; Score Formula behind chevron) */}
           <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="liquid-glass rounded-xl border p-4">
+            <div className="liquid-glass-legacy rounded-xl border p-4">
               <div className="flex items-center justify-between text-[11px] font-medium text-[#6E7075] dark:text-[#8A8F98]">
                 <button
                   type="button"
@@ -1006,7 +1006,7 @@ function ProfileContent() {
               )}
             </div>
 
-            <div className="liquid-glass rounded-xl border p-4">
+            <div className="liquid-glass-legacy rounded-xl border p-4">
               <div className="flex items-center justify-between text-[11px] font-medium text-[#6E7075] dark:text-[#8A8F98]">
                 <span>Active Streak</span>
                 <Flame className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
@@ -1019,7 +1019,7 @@ function ProfileContent() {
               </p>
             </div>
 
-            <div className="liquid-glass rounded-xl border p-4">
+            <div className="liquid-glass-legacy rounded-xl border p-4">
               <div className="flex items-center justify-between text-[11px] font-medium text-[#6E7075] dark:text-[#8A8F98]">
                 <span>Replies</span>
                 <MessageSquare className="h-3.5 w-3.5 text-[#3B82F6]" />
@@ -1042,7 +1042,7 @@ function ProfileContent() {
           />
 
           {/* Itemized Activity Tabs */}
-          <section className="liquid-glass rounded-xl border p-5">
+          <section className="liquid-glass-legacy rounded-xl border p-5">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E4DD] pb-3.5 dark:border-[#222326]">
               <h2 className="text-base font-semibold text-[#141517] dark:text-[#F7F8F8]">
                 Activity Log

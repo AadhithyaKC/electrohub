@@ -223,7 +223,7 @@ export default function NavigationDrawer({
           }}
         >
       <aside
-        className="animate-drawer-in flex h-full w-[264px] max-w-[85vw] flex-col border-r border-[#E6E4DD]/80 bg-[#FAF9F6]/95 p-4 backdrop-blur-sm shadow-[inset_-1px_0_0_rgba(255,255,255,0.45)] dark:border-[#222326]/90 dark:bg-[#101113]/95 dark:shadow-[inset_-1px_0_0_rgba(255,255,255,0.04)]"
+        className="animate-drawer-in flex h-full w-[264px] max-w-[85vw] flex-col border-r border-[#E6E4DD]/80 bg-[#FAF9F6]/95 p-4 backdrop-blur-sm shadow-[inset_-1px_0_0_rgba(255,255,255,0.45)] dark:border-[#242528] dark:bg-[#101113]/95 dark:shadow-[inset_-1px_0_0_rgba(255,255,255,0.04)]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drawer Header */}

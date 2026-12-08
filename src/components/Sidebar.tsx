@@ -124,7 +124,7 @@ export default function Sidebar({
   return (
     <aside className="space-y-4 lg:sticky lg:top-20">
       {/* Club Overview & Stats Card */}
-      <section className="liquid-glass rounded-xl border">
+      <section className="liquid-glass-sm rounded-xl border">
         <div className="border-b border-[#E6E4DD]/60 px-4 py-3.5 dark:border-[#222326]/80">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#141517] text-[#FAF9F6] dark:bg-[#E2E4E9] dark:text-[#08090A]">
@@ -155,7 +155,7 @@ export default function Sidebar({
       </section>
 
       {/* Top Contributors Leaderboard with Connect */}
-      <section className="liquid-glass rounded-xl border p-4">
+      <section className="liquid-glass-sm rounded-xl border p-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Award className="h-4 w-4 text-[#6E7075] dark:text-[#8A8F98]" />
@@ -249,7 +249,7 @@ export default function Sidebar({
       </section>
 
       {/* Upcoming Events Shortcut */}
-      <section className="liquid-glass rounded-xl border p-3.5">
+      <section className="liquid-glass-sm rounded-xl border p-3.5">
         <Link
           href="/events"
           onClick={() => playClick()}
