@@ -260,7 +260,11 @@ export default function FeedClient({
     }
   };
 
-  const handleAddComment = async (postId: string, content: string) => {
+  const handleAddComment = async (
+    postId: string,
+    content: string,
+    parentId?: string | null
+  ) => {
     if (!user) return;
     const supabase = createClient();
     const { data, error } = await supabase
@@ -268,6 +272,7 @@ export default function FeedClient({
       .insert({
         post_id: postId,
         author_id: user.id,
+        parent_id: parentId ?? null,
         content,
       })
       .select('id')
@@ -288,6 +293,7 @@ export default function FeedClient({
             {
               id: data.id,
               authorId: user.id,
+              parentId: parentId ?? null,
               authorName: user.name,
               authorRole: user.year,
               authorInitials: user.initials,
@@ -295,11 +301,61 @@ export default function FeedClient({
               authorAvatarUrl: user.avatarUrl,
               timestamp: 'Just now',
               content,
+              upvotes: 0,
+              isUpvoted: false,
             },
           ],
         };
       })
     );
+  };
+
+  const handleToggleCommentUpvote = async (
+    postId: string,
+    commentId: string
+  ) => {
+    if (!user) return;
+    const targetPost = posts.find((p) => p.id === postId);
+    const targetComment = targetPost?.comments.find((c) => c.id === commentId);
+    if (!targetComment) return;
+
+    const nextUpvoted = !targetComment.isUpvoted;
+    setPosts((prev) =>
+      prev.map((post) => {
+        if (post.id !== postId) return post;
+        return {
+          ...post,
+          comments: post.comments.map((cm) =>
+            cm.id === commentId
+              ? {
+                  ...cm,
+                  isUpvoted: nextUpvoted,
+                  upvotes: Math.max(
+                    0,
+                    (cm.upvotes ?? 0) + (nextUpvoted ? 1 : -1)
+                  ),
+                }
+              : cm
+          ),
+        };
+      })
+    );
+
+    const supabase = createClient();
+    const { error } = nextUpvoted
+      ? await supabase
+          .from('comment_upvotes')
+          .insert({ comment_id: commentId, user_id: user.id })
+      : await supabase
+          .from('comment_upvotes')
+          .delete()
+          .eq('comment_id', commentId)
+          .eq('user_id', user.id);
+
+    if (error) {
+      playError();
+      await loadFeed();
+    }
   };
 
   const handleTogglePin = async (postId: string) => {
@@ -652,6 +708,7 @@ export default function FeedClient({
                   )}
                   onToggleUpvote={handleToggleUpvote}
                   onAddComment={handleAddComment}
+                  onToggleCommentUpvote={handleToggleCommentUpvote}
                   onToggleConnect={handleToggleConnect}
                   onEditPost={handleEditPost}
                   onTogglePin={handleTogglePin}

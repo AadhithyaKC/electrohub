@@ -71,7 +71,9 @@ CREATE TABLE IF NOT EXISTS public.comments (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   post_id uuid NOT NULL REFERENCES public.posts(id) ON DELETE CASCADE,
   author_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  parent_id uuid REFERENCES public.comments(id) ON DELETE CASCADE,
   content text NOT NULL CHECK (char_length(trim(content)) >= 1),
+  upvotes_count integer NOT NULL DEFAULT 0,
   created_at timestamptz NOT NULL DEFAULT now()
 );
 
@@ -81,6 +83,14 @@ CREATE TABLE IF NOT EXISTS public.post_upvotes (
   user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
   created_at timestamptz NOT NULL DEFAULT now(),
   PRIMARY KEY (post_id, user_id)
+);
+
+-- 5b. Comment Upvotes
+CREATE TABLE IF NOT EXISTS public.comment_upvotes (
+  comment_id uuid NOT NULL REFERENCES public.comments(id) ON DELETE CASCADE,
+  user_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (comment_id, user_id)
 );
 
 -- 6. Event Registrations
@@ -180,7 +190,9 @@ CREATE INDEX IF NOT EXISTS idx_posts_feed_order ON public.posts (is_pinned DESC,
 CREATE INDEX IF NOT EXISTS idx_posts_category_created ON public.posts (category, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_posts_author ON public.posts (author_id);
 CREATE INDEX IF NOT EXISTS idx_comments_post_created ON public.comments (post_id, created_at ASC);
+CREATE INDEX IF NOT EXISTS idx_comments_parent ON public.comments (parent_id);
 CREATE INDEX IF NOT EXISTS idx_post_upvotes_user ON public.post_upvotes (user_id);
+CREATE INDEX IF NOT EXISTS idx_comment_upvotes_user ON public.comment_upvotes (user_id);
 CREATE INDEX IF NOT EXISTS idx_event_registrations_user ON public.event_registrations (user_id);
 CREATE INDEX IF NOT EXISTS idx_friend_requests_receiver ON public.friend_requests (receiver_id, status);
 CREATE INDEX IF NOT EXISTS idx_faculty_domains_gin ON public.faculty USING GIN (primary_domains);
@@ -386,6 +398,29 @@ CREATE TRIGGER trg_post_comments_count
   AFTER INSERT OR DELETE ON public.comments
   FOR EACH ROW EXECUTE FUNCTION public.sync_post_comments_count();
 
+CREATE OR REPLACE FUNCTION public.sync_comment_upvotes_count()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    UPDATE public.comments SET upvotes_count = upvotes_count + 1 WHERE id = NEW.comment_id;
+    RETURN NEW;
+  ELSIF TG_OP = 'DELETE' THEN
+    UPDATE public.comments SET upvotes_count = GREATEST(0, upvotes_count - 1) WHERE id = OLD.comment_id;
+    RETURN OLD;
+  END IF;
+  RETURN NULL;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_comment_upvotes_count ON public.comment_upvotes;
+CREATE TRIGGER trg_comment_upvotes_count
+  AFTER INSERT OR DELETE ON public.comment_upvotes
+  FOR EACH ROW EXECUTE FUNCTION public.sync_comment_upvotes_count();
+
 -- ============================================================================
 -- Views (Public Read Aggregates)
 -- ============================================================================
@@ -464,6 +499,7 @@ ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.posts ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.comments ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.post_upvotes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.comment_upvotes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.event_registrations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.friend_requests ENABLE ROW LEVEL SECURITY;
@@ -485,6 +521,7 @@ GRANT SELECT ON
   public.posts,
   public.comments,
   public.post_upvotes,
+  public.comment_upvotes,
   public.events,
   public.faculty,
   public.banned_words,
@@ -498,6 +535,7 @@ GRANT SELECT, INSERT, UPDATE, DELETE ON
   public.posts,
   public.comments,
   public.post_upvotes,
+  public.comment_upvotes,
   public.events,
   public.event_registrations,
   public.friend_requests,
@@ -622,6 +660,22 @@ CREATE POLICY "post_upvotes_member_insert"
 
 CREATE POLICY "post_upvotes_member_delete"
   ON public.post_upvotes FOR DELETE
+  TO authenticated
+  USING (auth.uid() = user_id);
+
+-- COMMENT UPVOTES
+CREATE POLICY "comment_upvotes_public_select"
+  ON public.comment_upvotes FOR SELECT
+  TO anon, authenticated
+  USING (true);
+
+CREATE POLICY "comment_upvotes_member_insert"
+  ON public.comment_upvotes FOR INSERT
+  TO authenticated
+  WITH CHECK (auth.uid() = user_id AND NOT public.is_user_moderated(auth.uid()));
+
+CREATE POLICY "comment_upvotes_member_delete"
+  ON public.comment_upvotes FOR DELETE
   TO authenticated
   USING (auth.uid() = user_id);
 

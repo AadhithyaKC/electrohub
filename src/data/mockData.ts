@@ -9,6 +9,7 @@ export type PostCategory =
 export interface Comment {
   id: string;
   authorId?: string;
+  parentId?: string | null;
   authorName: string;
   authorRole: string;
   authorInitials: string;
@@ -16,6 +17,8 @@ export interface Comment {
   authorAvatarUrl?: string;
   timestamp: string;
   content: string;
+  upvotes?: number;
+  isUpvoted?: boolean;
 }
 
 export interface Post {

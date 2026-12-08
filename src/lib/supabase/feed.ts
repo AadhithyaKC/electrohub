@@ -29,7 +29,9 @@ interface ProfileSummary {
 interface RawCommentRow {
   id: string;
   author_id: string;
+  parent_id: string | null;
   content: string;
+  upvotes_count: number;
   created_at: string;
   author: ProfileSummary | ProfileSummary[] | null;
 }
@@ -138,12 +140,19 @@ export async function fetchFeedBundle(
   friendRequestIds: string[];
   moderationsByUser: Record<string, ActiveModeration>;
 }> {
-  const [postsRes, eventsRes, wordsRes, upvotesRes, friendsRes, modsRes] =
-    await Promise.all([
-      supabase
-        .from('posts')
-        .select(
-          `
+  const [
+    postsRes,
+    eventsRes,
+    wordsRes,
+    upvotesRes,
+    commentUpvotesRes,
+    friendsRes,
+    modsRes,
+  ] = await Promise.all([
+    supabase
+      .from('posts')
+      .select(
+        `
           id,
           author_id,
           title,
@@ -161,53 +170,64 @@ export async function fetchFeedBundle(
           comments(
             id,
             author_id,
+            parent_id,
             content,
+            upvotes_count,
             created_at,
             author:profiles!comments_author_id_fkey(id, display_name, year_label, initials, avatar_color, avatar_url)
           )
         `
-        )
-        .order('is_pinned', { ascending: false })
-        .order('created_at', { ascending: false }),
-      supabase
-        .from('events_with_counts')
-        .select(
-          'id, title, type, date_label, time_label, venue, registration_deadline_label, team_size_limit, total_spots, spots_left, description, tags, status'
-        )
-        .order('created_at', { ascending: true }),
-      supabase.from('banned_words').select('word'),
-      currentUserId
-        ? supabase
-            .from('post_upvotes')
-            .select('post_id')
-            .eq('user_id', currentUserId)
-        : Promise.resolve({ data: [] as { post_id: string }[], error: null }),
-      currentUserId
-        ? supabase
-            .from('friend_requests')
-            .select('receiver_id')
-            .eq('sender_id', currentUserId)
-        : Promise.resolve({
-            data: [] as { receiver_id: string }[],
-            error: null,
-          }),
-      currentUserId
-        ? supabase
-            .from('user_moderations')
-            .select('user_id, status, duration_label, expires_at')
-        : Promise.resolve({
-            data: [] as {
-              user_id: string;
-              status: ModerationStatus;
-              duration_label: string;
-              expires_at: string | null;
-            }[],
-            error: null,
-          }),
-    ]);
+      )
+      .order('is_pinned', { ascending: false })
+      .order('created_at', { ascending: false }),
+    supabase
+      .from('events_with_counts')
+      .select(
+        'id, title, type, date_label, time_label, venue, registration_deadline_label, team_size_limit, total_spots, spots_left, description, tags, status'
+      )
+      .order('created_at', { ascending: true }),
+    supabase.from('banned_words').select('word'),
+    currentUserId
+      ? supabase
+          .from('post_upvotes')
+          .select('post_id')
+          .eq('user_id', currentUserId)
+      : Promise.resolve({ data: [] as { post_id: string }[], error: null }),
+    currentUserId
+      ? supabase
+          .from('comment_upvotes')
+          .select('comment_id')
+          .eq('user_id', currentUserId)
+      : Promise.resolve({ data: [] as { comment_id: string }[], error: null }),
+    currentUserId
+      ? supabase
+          .from('friend_requests')
+          .select('receiver_id')
+          .eq('sender_id', currentUserId)
+      : Promise.resolve({
+          data: [] as { receiver_id: string }[],
+          error: null,
+        }),
+    currentUserId
+      ? supabase
+          .from('user_moderations')
+          .select('user_id, status, duration_label, expires_at')
+      : Promise.resolve({
+          data: [] as {
+            user_id: string;
+            status: ModerationStatus;
+            duration_label: string;
+            expires_at: string | null;
+          }[],
+          error: null,
+        }),
+  ]);
 
   const upvotedSet = new Set(
     (upvotesRes.data ?? []).map((row) => row.post_id)
+  );
+  const upvotedCommentSet = new Set(
+    (commentUpvotesRes.data ?? []).map((row) => row.comment_id)
   );
 
   const posts: Post[] = ((postsRes.data ?? []) as RawPostRow[]).map((row) => {
@@ -223,6 +243,7 @@ export async function fetchFeedBundle(
         return {
           id: cm.id,
           authorId: cm.author_id,
+          parentId: cm.parent_id,
           authorName: cmAuthor?.display_name ?? 'ECE Member',
           authorRole: cmAuthor?.year_label ?? 'ECE Member',
           authorInitials: cmAuthor?.initials ?? 'EH',
@@ -230,6 +251,8 @@ export async function fetchFeedBundle(
           authorAvatarUrl: cmAuthor?.avatar_url ?? undefined,
           timestamp: formatRelativeTimestamp(cm.created_at),
           content: cm.content,
+          upvotes: cm.upvotes_count ?? 0,
+          isUpvoted: upvotedCommentSet.has(cm.id),
         };
       });
 

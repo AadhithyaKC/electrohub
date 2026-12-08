@@ -54,7 +54,12 @@ interface PostCardProps {
   currentUserModeration?: ActiveModeration | null;
   isFriendRequested?: boolean;
   onToggleUpvote: (postId: string) => void;
-  onAddComment: (postId: string, content: string) => Promise<void> | void;
+  onAddComment: (
+    postId: string,
+    content: string,
+    parentId?: string | null
+  ) => Promise<void> | void;
+  onToggleCommentUpvote?: (postId: string, commentId: string) => void;
   onToggleConnect?: (authorId: string, authorName: string) => void;
   onEditPost?: (
     postId: string,
@@ -90,6 +95,7 @@ export default function PostCard({
   isFriendRequested = false,
   onToggleUpvote,
   onAddComment,
+  onToggleCommentUpvote,
   onToggleConnect,
   onEditPost,
   onTogglePin,
@@ -102,6 +108,16 @@ export default function PostCard({
   const [commentsOpen, setCommentsOpen] = useState(false);
   const [commentText, setCommentText] = useState('');
   const [commentError, setCommentError] = useState('');
+  const [replyingTo, setReplyingTo] = useState<{
+    rootId: string;
+    targetId: string;
+    targetName: string;
+  } | null>(null);
+  const [replyText, setReplyText] = useState('');
+  const [replyError, setReplyError] = useState('');
+  const [expandedThreads, setExpandedThreads] = useState<
+    Record<string, boolean>
+  >({});
   const [upvoteAnimKey, setUpvoteAnimKey] = useState(0);
   const [restrictModalOpen, setRestrictModalOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
@@ -201,11 +217,161 @@ export default function PostCard({
     }
 
     setCommentError('');
-    await onAddComment(post.id, trimmed);
+    await onAddComment(post.id, trimmed, null);
     playSuccess();
     setCommentText('');
     setCommentsOpen(true);
   };
+
+  const handleSubmitReply = async (e: FormEvent) => {
+    e.preventDefault();
+    if (post.isLocked || !replyingTo) return;
+    if (!requireAuth('reply to comments')) return;
+
+    if (user && currentUserModeration) {
+      playError();
+      setReplyError(
+        currentUserModeration.status === 'banned'
+          ? 'Your account is permanently banned.'
+          : `Your account is restricted (${currentUserModeration.durationLabel}).`
+      );
+      return;
+    }
+
+    const trimmed = replyText.trim();
+    if (!trimmed) return;
+
+    const matchedWord = containsBannedWord(trimmed, bannedWords);
+    if (matchedWord) {
+      playError();
+      setReplyError(`Reply contains a restricted word: "${matchedWord}"`);
+      return;
+    }
+
+    const finalContent =
+      replyingTo.targetId !== replyingTo.rootId &&
+      !trimmed.startsWith(`@${replyingTo.targetName}`)
+        ? `@${replyingTo.targetName} ${trimmed}`
+        : trimmed;
+
+    setReplyError('');
+    await onAddComment(post.id, finalContent, replyingTo.rootId);
+    playSuccess();
+    setExpandedThreads((prev) => ({ ...prev, [replyingTo.rootId]: true }));
+    setReplyText('');
+    setReplyingTo(null);
+  };
+
+  const handleCommentUpvoteClick = (commentId: string) => {
+    if (!requireAuth('upvote comments')) return;
+    if (user && currentUserModeration) {
+      playError();
+      return;
+    }
+    playUpvote();
+    onToggleCommentUpvote?.(post.id, commentId);
+  };
+
+  const commentById = new Map(post.comments.map((c) => [c.id, c]));
+  const topLevelComments = post.comments.filter(
+    (c) => !c.parentId || !commentById.has(c.parentId)
+  );
+  const repliesByRootId = new Map<string, typeof post.comments>();
+  post.comments.forEach((c) => {
+    if (!c.parentId || !commentById.has(c.parentId)) return;
+    let rootId = c.parentId;
+    const seen = new Set<string>([c.id]);
+    while (rootId) {
+      if (seen.has(rootId)) break;
+      seen.add(rootId);
+      const parent = commentById.get(rootId);
+      if (!parent?.parentId || !commentById.has(parent.parentId)) break;
+      rootId = parent.parentId;
+    }
+    const existing = repliesByRootId.get(rootId) ?? [];
+    existing.push(c);
+    repliesByRootId.set(rootId, existing);
+  });
+
+  const renderCommentNode = (
+    comment: (typeof post.comments)[number],
+    rootId: string,
+    isReply: boolean
+  ) => (
+    <div key={comment.id} className="flex items-start gap-2.5">
+      {comment.authorAvatarUrl ? (
+        /* eslint-disable-next-line @next/next/no-img-element */
+        <img
+          src={comment.authorAvatarUrl}
+          alt={comment.authorName}
+          loading="lazy"
+          decoding="async"
+          className={`mt-0.5 shrink-0 rounded border border-[#E6E4DD] object-cover dark:border-[#222326] ${
+            isReply ? 'h-5 w-5' : 'h-6 w-6'
+          }`}
+        />
+      ) : (
+        <span
+          className={`mt-0.5 flex shrink-0 items-center justify-center rounded text-[10px] font-semibold ${
+            isReply ? 'h-5 w-5' : 'h-6 w-6'
+          } ${comment.avatarColor}`}
+        >
+          {comment.authorInitials}
+        </span>
+      )}
+      <div className="min-w-0 flex-1 rounded-lg border border-[#E6E4DD] bg-[#FFFFFF] px-3.5 py-2.5 dark:border-[#222326] dark:bg-[#101113]">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs font-semibold text-[#141517] dark:text-[#F7F8F8]">
+            {comment.authorName}
+          </span>
+          <span className="text-[11px] text-[#6E7075] dark:text-[#8A8F98]">
+            {comment.authorRole} · {comment.timestamp}
+          </span>
+        </div>
+        <p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-[#6E7075] dark:text-[#8A8F98]">
+          {comment.content}
+        </p>
+        <div className="mt-2 flex items-center gap-3">
+          <button
+            type="button"
+            onClick={() => handleCommentUpvoteClick(comment.id)}
+            className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[11px] font-medium transition-colors cursor-pointer ${
+              comment.isUpvoted
+                ? 'bg-[#3B82F6]/10 text-[#2563EB] dark:text-[#60A5FA]'
+                : 'text-[#6E7075] hover:bg-[#F4F3EF] hover:text-[#141517] dark:text-[#8A8F98] dark:hover:bg-[#17181B] dark:hover:text-[#F7F8F8]'
+            }`}
+          >
+            <ArrowBigUp
+              className={`h-3.5 w-3.5 ${
+                comment.isUpvoted ? 'fill-[#3B82F6] text-[#3B82F6]' : ''
+              }`}
+              strokeWidth={1.9}
+            />
+            <span className="tabular-nums">{comment.upvotes ?? 0}</span>
+          </button>
+
+          {!post.isLocked && (
+            <button
+              type="button"
+              onClick={() => {
+                if (!requireAuth('reply to comments')) return;
+                playClick();
+                setReplyError('');
+                setReplyingTo({
+                  rootId,
+                  targetId: comment.id,
+                  targetName: comment.authorName,
+                });
+              }}
+              className="text-[11px] font-medium text-[#6E7075] transition-colors hover:text-[#141517] cursor-pointer dark:text-[#8A8F98] dark:hover:text-[#F7F8F8]"
+            >
+              Reply
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
 
   const handleSavePostEdit = async (e: FormEvent) => {
     e.preventDefault();
@@ -749,30 +915,94 @@ export default function PostCard({
         {/* Expandable Comments Drawer */}
         {commentsOpen && (
           <div className="mt-4 space-y-3 rounded-lg border border-[#E6E4DD] bg-[#F4F3EF] p-4 dark:border-[#222326] dark:bg-[#08090A]">
-            {post.comments.length > 0 ? (
+            {topLevelComments.length > 0 ? (
               <div className="space-y-3">
-                {post.comments.map((comment) => (
-                  <div key={comment.id} className="flex items-start gap-2.5">
-                    <span
-                      className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded text-[10px] font-semibold ${comment.avatarColor}`}
-                    >
-                      {comment.authorInitials}
-                    </span>
-                    <div className="min-w-0 flex-1 rounded-lg border border-[#E6E4DD] bg-[#FFFFFF] px-3.5 py-2.5 dark:border-[#222326] dark:bg-[#101113]">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-[#141517] dark:text-[#F7F8F8]">
-                          {comment.authorName}
-                        </span>
-                        <span className="text-[11px] text-[#6E7075] dark:text-[#8A8F98]">
-                          {comment.authorRole} · {comment.timestamp}
-                        </span>
-                      </div>
-                      <p className="mt-1 text-xs leading-relaxed text-[#6E7075] dark:text-[#8A8F98]">
-                        {comment.content}
-                      </p>
+                {topLevelComments.map((comment) => {
+                  const replies = repliesByRootId.get(comment.id) ?? [];
+                  const isExpanded = Boolean(expandedThreads[comment.id]);
+                  const isReplyingHere = replyingTo?.rootId === comment.id;
+
+                  return (
+                    <div key={comment.id} className="space-y-2">
+                      {renderCommentNode(comment, comment.id, false)}
+
+                      {isReplyingHere && (
+                        <form
+                          onSubmit={handleSubmitReply}
+                          className="ml-8 space-y-1.5 border-l-2 border-[#E6E4DD] pl-3 dark:border-[#222326]"
+                        >
+                          {replyError && (
+                            <p className="rounded-md border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-[11px] font-medium text-rose-700 dark:text-rose-400">
+                              {replyError}
+                            </p>
+                          )}
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="text"
+                              autoFocus
+                              value={replyText}
+                              onChange={(e) => {
+                                setReplyText(e.target.value);
+                                if (replyError) setReplyError('');
+                              }}
+                              placeholder={`Reply to ${replyingTo.targetName}...`}
+                              className="flex-1 rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-1.5 text-xs text-[#141517] placeholder-[#6E7075] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#101113] dark:text-[#F7F8F8] dark:placeholder-[#8A8F98]"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setReplyingTo(null);
+                                setReplyText('');
+                                setReplyError('');
+                              }}
+                              className="rounded-md px-2 py-1.5 text-[11px] font-medium text-[#6E7075] hover:text-[#141517] cursor-pointer dark:text-[#8A8F98] dark:hover:text-[#F7F8F8]"
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              type="submit"
+                              disabled={!replyText.trim()}
+                              className="inline-flex items-center gap-1 rounded-md bg-[#141517] px-2.5 py-1.5 text-[11px] font-medium text-[#FAF9F6] transition-all hover:bg-[#2A2C30] disabled:opacity-45 cursor-pointer dark:bg-[#E2E4E9] dark:text-[#08090A]"
+                            >
+                              <Send className="h-3 w-3" />
+                              <span>Reply</span>
+                            </button>
+                          </div>
+                        </form>
+                      )}
+
+                      {replies.length > 0 && (
+                        <div className="ml-8 border-l-2 border-[#E6E4DD] pl-3 dark:border-[#222326]">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              playClick();
+                              setExpandedThreads((prev) => ({
+                                ...prev,
+                                [comment.id]: !isExpanded,
+                              }));
+                            }}
+                            className="mb-1.5 inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-semibold text-[#3B82F6] hover:bg-[#3B82F6]/10 cursor-pointer"
+                          >
+                            <span>
+                              {isExpanded
+                                ? `Hide ${replies.length} ${replies.length === 1 ? 'reply' : 'replies'}`
+                                : `View ${replies.length} ${replies.length === 1 ? 'reply' : 'replies'}`}
+                            </span>
+                          </button>
+
+                          {isExpanded && (
+                            <div className="space-y-2 pt-1">
+                              {replies.map((reply) =>
+                                renderCommentNode(reply, comment.id, true)
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      )}
                     </div>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             ) : (
               <p className="text-xs text-[#6E7075] dark:text-[#8A8F98]">
