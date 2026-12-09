@@ -369,7 +369,7 @@ export default function FacultyMatchClient({
       </div>
 
       {/* Quick Domain Switcher + Active Problem Summary */}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#E6E4DD] bg-[#FFFFFF] p-4 dark:border-[#2A2B2E] dark:bg-[#1C1D1F]">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 py-1">
         <div className="flex flex-wrap items-center gap-2">
           {domains.length > 0 ? (
             domains.map((domain) => {
@@ -449,7 +449,7 @@ export default function FacultyMatchClient({
 
       {/* Recommended Professors Section */}
       <section aria-live="polite" className="mt-6 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#E6E4DD] bg-[#FFFFFF] px-4 py-3 dark:border-[#2A2B2E] dark:bg-[#1C1D1F]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-[#3B82F6]" />
             <h2 className="text-sm font-semibold text-[#141517] dark:text-[#F7F8F8]">
