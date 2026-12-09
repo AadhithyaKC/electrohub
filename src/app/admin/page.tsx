@@ -892,7 +892,10 @@ export default function AdminPage() {
       </div>
 
       {/* Section Tabs */}
-      <div className="mt-5 flex flex-wrap gap-2" role="tablist">
+      <div
+        className="mt-5 flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap"
+        role="tablist"
+      >
         <button
           type="button"
           role="tab"
@@ -901,7 +904,7 @@ export default function AdminPage() {
             playTabSwitch();
             setActiveTab('posts');
           }}
-          className={`inline-flex items-center gap-2 rounded-md border px-3.5 py-1.5 text-xs font-semibold transition-all active:scale-[0.97] cursor-pointer ${
+          className={`inline-flex shrink-0 items-center gap-2 rounded-md border px-3.5 py-1.5 text-xs font-semibold transition-all active:scale-[0.97] cursor-pointer ${
             activeTab === 'posts'
               ? 'border-[#141517] bg-[#141517] text-[#FAF9F6] dark:border-[#E2E4E9] dark:bg-[#E2E4E9] dark:text-[#08090A]'
               : 'border-[#E6E4DD] bg-[#FFFFFF] text-[#6E7075] hover:bg-[#F4F3EF] dark:border-[#222326] dark:bg-[#101113] dark:text-[#8A8F98]'
@@ -919,7 +922,7 @@ export default function AdminPage() {
             playTabSwitch();
             setActiveTab('events');
           }}
-          className={`inline-flex items-center gap-2 rounded-md border px-3.5 py-1.5 text-xs font-semibold transition-all active:scale-[0.97] cursor-pointer ${
+          className={`inline-flex shrink-0 items-center gap-2 rounded-md border px-3.5 py-1.5 text-xs font-semibold transition-all active:scale-[0.97] cursor-pointer ${
             activeTab === 'events'
               ? 'border-[#141517] bg-[#141517] text-[#FAF9F6] dark:border-[#E2E4E9] dark:bg-[#E2E4E9] dark:text-[#08090A]'
               : 'border-[#E6E4DD] bg-[#FFFFFF] text-[#6E7075] hover:bg-[#F4F3EF] dark:border-[#222326] dark:bg-[#101113] dark:text-[#8A8F98]'
@@ -937,7 +940,7 @@ export default function AdminPage() {
             playTabSwitch();
             setActiveTab('members');
           }}
-          className={`inline-flex items-center gap-2 rounded-md border px-3.5 py-1.5 text-xs font-semibold transition-all active:scale-[0.97] cursor-pointer ${
+          className={`inline-flex shrink-0 items-center gap-2 rounded-md border px-3.5 py-1.5 text-xs font-semibold transition-all active:scale-[0.97] cursor-pointer ${
             activeTab === 'members'
               ? 'border-[#141517] bg-[#141517] text-[#FAF9F6] dark:border-[#E2E4E9] dark:bg-[#E2E4E9] dark:text-[#08090A]'
               : 'border-[#E6E4DD] bg-[#FFFFFF] text-[#6E7075] hover:bg-[#F4F3EF] dark:border-[#222326] dark:bg-[#101113] dark:text-[#8A8F98]'
@@ -955,7 +958,7 @@ export default function AdminPage() {
             playTabSwitch();
             setActiveTab('restricted');
           }}
-          className={`inline-flex items-center gap-2 rounded-md border px-3.5 py-1.5 text-xs font-semibold transition-all active:scale-[0.97] cursor-pointer ${
+          className={`inline-flex shrink-0 items-center gap-2 rounded-md border px-3.5 py-1.5 text-xs font-semibold transition-all active:scale-[0.97] cursor-pointer ${
             activeTab === 'restricted'
               ? 'border-[#141517] bg-[#141517] text-[#FAF9F6] dark:border-[#E2E4E9] dark:bg-[#E2E4E9] dark:text-[#08090A]'
               : 'border-[#E6E4DD] bg-[#FFFFFF] text-[#6E7075] hover:bg-[#F4F3EF] dark:border-[#222326] dark:bg-[#101113] dark:text-[#8A8F98]'
@@ -973,7 +976,7 @@ export default function AdminPage() {
             playTabSwitch();
             setActiveTab('words');
           }}
-          className={`inline-flex items-center gap-2 rounded-md border px-3.5 py-1.5 text-xs font-semibold transition-all active:scale-[0.97] cursor-pointer ${
+          className={`inline-flex shrink-0 items-center gap-2 rounded-md border px-3.5 py-1.5 text-xs font-semibold transition-all active:scale-[0.97] cursor-pointer ${
             activeTab === 'words'
               ? 'border-[#141517] bg-[#141517] text-[#FAF9F6] dark:border-[#E2E4E9] dark:bg-[#E2E4E9] dark:text-[#08090A]'
               : 'border-[#E6E4DD] bg-[#FFFFFF] text-[#6E7075] hover:bg-[#F4F3EF] dark:border-[#222326] dark:bg-[#101113] dark:text-[#8A8F98]'
@@ -991,7 +994,7 @@ export default function AdminPage() {
             playTabSwitch();
             setActiveTab('feedback');
           }}
-          className={`inline-flex items-center gap-2 rounded-md border px-3.5 py-1.5 text-xs font-semibold transition-all active:scale-[0.97] cursor-pointer ${
+          className={`inline-flex shrink-0 items-center gap-2 rounded-md border px-3.5 py-1.5 text-xs font-semibold transition-all active:scale-[0.97] cursor-pointer ${
             activeTab === 'feedback'
               ? 'border-[#141517] bg-[#141517] text-[#FAF9F6] dark:border-[#E2E4E9] dark:bg-[#E2E4E9] dark:text-[#08090A]'
               : 'border-[#E6E4DD] bg-[#FFFFFF] text-[#6E7075] hover:bg-[#F4F3EF] dark:border-[#222326] dark:bg-[#101113] dark:text-[#8A8F98]'

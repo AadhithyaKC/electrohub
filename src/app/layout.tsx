@@ -68,10 +68,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="min-h-full flex flex-col bg-[#FAF9F6] text-[#141517] dark:bg-[#111214] dark:text-[#EEEEF0] transition-colors duration-150">
+      <body className="min-h-full flex flex-col overflow-x-hidden bg-[#FAF9F6] text-[#141517] dark:bg-[#111214] dark:text-[#EEEEF0] transition-colors duration-150">
         <AuthProvider>
           <Navbar />
-          <main className="w-full flex-1">{children}</main>
+          <main className="w-full min-w-0 flex-1">{children}</main>
         </AuthProvider>
         <SpeedInsights />
       </body>

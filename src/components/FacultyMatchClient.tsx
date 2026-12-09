@@ -421,7 +421,7 @@ export default function FacultyMatchClient({
                 type="text"
                 value={newDomainInput}
                 onChange={(e) => setNewDomainInput(e.target.value)}
-                className="w-36 rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-2.5 py-1 text-xs text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
+                className="min-w-0 flex-1 sm:w-36 sm:flex-initial rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-2.5 py-1 text-xs text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
               />
               <button
                 type="submit"

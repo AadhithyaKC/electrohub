@@ -398,7 +398,7 @@ export default function NavigationDrawer({
           onClick={() => setIsFeedbackOpen(false)}
         >
           <div
-            className="animate-modal-in w-full max-w-md rounded-2xl border border-[#E6E4DD]/80 bg-[#FFFFFF]/95 p-6 backdrop-blur-sm shadow-[0_24px_60px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.65)] dark:border-[#222326] dark:bg-[#101113]/95 dark:shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.05)]"
+            className="animate-modal-in max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#E6E4DD]/80 bg-[#FFFFFF]/95 p-5 sm:p-6 backdrop-blur-sm shadow-[0_24px_60px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.65)] dark:border-[#222326] dark:bg-[#101113]/95 dark:shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.05)]"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="mb-4 flex items-center justify-between border-b border-[#E6E4DD]/80 pb-3 dark:border-[#222326]/90">

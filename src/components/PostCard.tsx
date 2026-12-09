@@ -448,7 +448,7 @@ export default function PostCard({
 
   return (
     <>
-      <article className="liquid-glass rounded-xl border p-5 transition-colors duration-150 hover:border-[#D0CEC4] dark:hover:border-[#2E3035]">
+      <article className="liquid-glass min-w-0 rounded-xl border p-4 sm:p-5 transition-colors duration-150 hover:border-[#D0CEC4] dark:hover:border-[#2E3035]">
         {/* Author + Category Header */}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -929,14 +929,14 @@ export default function PostCard({
                       {isReplyingHere && (
                         <form
                           onSubmit={handleSubmitReply}
-                          className="ml-8 space-y-1.5 border-l-2 border-[#E6E4DD] pl-3 dark:border-[#222326]"
+                          className="ml-3.5 space-y-1.5 border-l-2 border-[#E6E4DD] pl-2.5 sm:ml-8 sm:pl-3 dark:border-[#222326]"
                         >
                           {replyError && (
                             <p className="rounded-md border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-[11px] font-medium text-rose-700 dark:text-rose-400">
                               {replyError}
                             </p>
                           )}
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap">
                             <input
                               type="text"
                               autoFocus
@@ -946,7 +946,7 @@ export default function PostCard({
                                 if (replyError) setReplyError('');
                               }}
                               placeholder={`Reply to ${replyingTo.targetName}...`}
-                              className="flex-1 rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-1.5 text-xs text-[#141517] placeholder-[#6E7075] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#101113] dark:text-[#F7F8F8] dark:placeholder-[#8A8F98]"
+                              className="min-w-0 flex-1 rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-1.5 text-xs text-[#141517] placeholder-[#6E7075] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#101113] dark:text-[#F7F8F8] dark:placeholder-[#8A8F98]"
                             />
                             <button
                               type="button"
@@ -972,7 +972,7 @@ export default function PostCard({
                       )}
 
                       {replies.length > 0 && (
-                        <div className="ml-8 border-l-2 border-[#E6E4DD] pl-3 dark:border-[#222326]">
+                        <div className="ml-3.5 border-l-2 border-[#E6E4DD] pl-2.5 sm:ml-8 sm:pl-3 dark:border-[#222326]">
                           <button
                             type="button"
                             onClick={() => {
@@ -1031,7 +1031,7 @@ export default function PostCard({
                       if (commentError) setCommentError('');
                     }}
                     placeholder="Write a reply..."
-                    className="flex-1 rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-2 text-xs text-[#141517] placeholder-[#6E7075] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#101113] dark:text-[#F7F8F8] dark:placeholder-[#8A8F98]"
+                    className="min-w-0 flex-1 rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-2 text-xs text-[#141517] placeholder-[#6E7075] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#101113] dark:text-[#F7F8F8] dark:placeholder-[#8A8F98]"
                   />
                   <button
                     type="submit"
