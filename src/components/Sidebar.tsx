@@ -122,7 +122,7 @@ export default function Sidebar({
   };
 
   return (
-    <aside className="space-y-4 lg:sticky lg:top-20">
+    <aside className="hidden lg:block space-y-4 lg:sticky lg:top-20">
       {/* Club Overview & Stats Card */}
       <section className="liquid-glass-sm rounded-xl border">
         <div className="border-b border-[#E6E4DD]/60 px-4 py-3.5 dark:border-[#222326]/80">
