@@ -1,7 +1,8 @@
 'use client';
 
+import { motion } from 'motion/react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { playClick } from '@/lib/sound';
+import { BACKDROP_VARIANTS, MODAL_VARIANTS } from '@/lib/motion';
 
 interface ImageLightboxModalProps {
   images: string[];
@@ -22,18 +23,25 @@ export default function ImageLightboxModal({
   if (!src) return null;
 
   return (
-    <div
+    <motion.div
+      variants={BACKDROP_VARIANTS}
+      initial="initial"
+      animate="animate"
+      exit="exit"
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label="Photo viewer"
       onClick={() => {
-        playClick();
         onClose();
       }}
     >
-      <div
-        className="animate-modal-in relative flex max-h-[90vh] max-w-4xl flex-col items-center"
+      <motion.div
+        variants={MODAL_VARIANTS}
+        initial="initial"
+        animate="animate"
+        exit="exit"
+        className="relative flex max-h-[90vh] max-w-4xl flex-col items-center"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-3 flex w-full items-center justify-between text-xs text-white/85">
@@ -43,7 +51,6 @@ export default function ImageLightboxModal({
           <button
             type="button"
             onClick={() => {
-              playClick();
               onClose();
             }}
             aria-label="Close photo viewer"
@@ -58,7 +65,6 @@ export default function ImageLightboxModal({
             <button
               type="button"
               onClick={() => {
-                playClick();
                 onChangeIndex((currentIndex - 1 + images.length) % images.length);
               }}
               aria-label="Previous photo"
@@ -81,7 +87,6 @@ export default function ImageLightboxModal({
             <button
               type="button"
               onClick={() => {
-                playClick();
                 onChangeIndex((currentIndex + 1) % images.length);
               }}
               aria-label="Next photo"
@@ -91,7 +96,7 @@ export default function ImageLightboxModal({
             </button>
           )}
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

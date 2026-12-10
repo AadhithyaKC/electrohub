@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { AnimatePresence, motion } from 'motion/react';
+import { APPLE_SPRING, MODAL_ENTER_TRANSITION, TAP_FEEDBACK } from '@/lib/motion';
 import {
   CalendarDays,
   Compass,
@@ -15,6 +17,8 @@ import {
 } from 'lucide-react';
 import type { CreatePostPayload } from '@/components/CreatePostModal';
 import PostCard from '@/components/PostCard';
+import { useSpiralRevealed } from '@/components/MotionProvider';
+import TypewriterTitle from '@/components/TypewriterTitle';
 
 const CreatePostModal = dynamic(() => import('@/components/CreatePostModal'), {
   ssr: false,
@@ -35,7 +39,6 @@ import {
   type ActiveModeration,
 } from '@/lib/supabase/feed';
 import { createClient } from '@/lib/supabase/client';
-import { playClick, playError, playSuccess, playTabSwitch } from '@/lib/sound';
 
 type FeedFilter = 'All' | PostCategory;
 
@@ -76,6 +79,7 @@ export default function FeedClient({
   const router = useRouter();
   const searchParams = useSearchParams();
   const { user, isAuthenticated, isAdmin, requireAuth } = useAuth();
+  const spiralRevealed = useSpiralRevealed();
 
   const [posts, setPosts] = useState<Post[]>(initialData.posts);
   const [events, setEvents] = useState<ClubEvent[]>(initialData.events);
@@ -92,6 +96,76 @@ export default function FeedClient({
   >(initialData.moderationsByUser);
   const [loadingFeed, setLoadingFeed] = useState(false);
   const prevUserIdRef = useRef<string | null>(initialData.userId);
+  const [savedPostIds, setSavedPostIds] = useState<string[]>([]);
+  const [editedCommentIds, setEditedCommentIds] = useState<string[]>([]);
+
+  const savedStorageKey = `electrohub_saved_posts_v1_${user?.id ?? 'guest'}`;
+  const editedCommentsStorageKey = 'electrohub_edited_comments_v1';
+
+  useEffect(() => {
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      try {
+        const rawEdited = localStorage.getItem(editedCommentsStorageKey);
+        if (rawEdited) {
+          const parsed = JSON.parse(rawEdited);
+          if (Array.isArray(parsed)) setEditedCommentIds(parsed);
+        }
+      } catch {
+        // ignore storage errors
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return;
+      try {
+        const rawSaved = localStorage.getItem(savedStorageKey);
+        if (!rawSaved) {
+          setSavedPostIds([]);
+          return;
+        }
+        const parsed = JSON.parse(rawSaved);
+        if (Array.isArray(parsed)) {
+          setSavedPostIds(parsed);
+        } else if (parsed && typeof parsed === 'object') {
+          setSavedPostIds(Object.keys(parsed));
+        } else {
+          setSavedPostIds([]);
+        }
+      } catch {
+        setSavedPostIds([]);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [savedStorageKey]);
+
+  const handleToggleSavePost = useCallback(
+    (postId: string, nextSaved: boolean) => {
+      setSavedPostIds((prev) => {
+        const next = nextSaved
+          ? prev.includes(postId)
+            ? prev
+            : [...prev, postId]
+          : prev.filter((id) => id !== postId);
+        try {
+          localStorage.setItem(savedStorageKey, JSON.stringify(next));
+        } catch {
+          // ignore storage quota errors
+        }
+        return next;
+      });
+    },
+    [savedStorageKey]
+  );
 
   const categoryParam = searchParams.get('category');
   const composeParam = searchParams.get('compose');
@@ -103,6 +177,7 @@ export default function FeedClient({
     category: PostCategory;
     eventId: string;
   } | null>(null);
+  const [hasOpenedModal, setHasOpenedModal] = useState(false);
 
   const loadFeed = useCallback(async () => {
     const supabase = createClient();
@@ -171,7 +246,7 @@ export default function FeedClient({
 
   const openComposer = (cat: PostCategory = 'Need Help', evtId = '') => {
     if (!requireAuth('create a community post')) return;
-    playClick();
+    setHasOpenedModal(true);
     setManualModalState({ open: true, category: cat, eventId: evtId });
   };
 
@@ -255,7 +330,6 @@ export default function FeedClient({
           .eq('user_id', user.id);
 
     if (error) {
-      playError();
       await loadFeed();
     }
   };
@@ -279,7 +353,6 @@ export default function FeedClient({
       .single();
 
     if (error) {
-      playError();
       return;
     }
 
@@ -305,6 +378,78 @@ export default function FeedClient({
               isUpvoted: false,
             },
           ],
+        };
+      })
+    );
+  };
+
+  const handleEditComment = async (
+    postId: string,
+    commentId: string,
+    content: string
+  ) => {
+    if (!user) return;
+    const supabase = createClient();
+    const { error } = await supabase
+      .from('comments')
+      .update({ content })
+      .eq('id', commentId);
+
+    if (error) {
+      throw new Error(error.message || 'Could not update comment.');
+    }
+
+    setEditedCommentIds((prev) => {
+      if (prev.includes(commentId)) return prev;
+      const next = [...prev, commentId];
+      try {
+        localStorage.setItem(editedCommentsStorageKey, JSON.stringify(next));
+      } catch {
+        // ignore storage quota errors
+      }
+      return next;
+    });
+
+    setPosts((prev) =>
+      prev.map((post) => {
+        if (post.id !== postId) return post;
+        return {
+          ...post,
+          comments: post.comments.map((cm) =>
+            cm.id === commentId ? { ...cm, content, isEdited: true } : cm
+          ),
+        };
+      })
+    );
+  };
+
+  const handleDeleteComment = async (postId: string, commentId: string) => {
+    if (!user) return;
+    const supabase = createClient();
+    const { error } = await supabase
+      .from('comments')
+      .delete()
+      .eq('id', commentId);
+
+    if (error) return;
+
+    setPosts((prev) =>
+      prev.map((post) => {
+        if (post.id !== postId) return post;
+        const toRemove = new Set<string>([commentId]);
+        let added = true;
+        while (added) {
+          added = false;
+          for (const cm of post.comments) {
+            if (cm.parentId && toRemove.has(cm.parentId) && !toRemove.has(cm.id)) {
+              toRemove.add(cm.id);
+              added = true;
+            }
+          }
+        }
+        return {
+          ...post,
+          comments: post.comments.filter((cm) => !toRemove.has(cm.id)),
         };
       })
     );
@@ -353,7 +498,6 @@ export default function FeedClient({
           .eq('user_id', user.id);
 
     if (error) {
-      playError();
       await loadFeed();
     }
   };
@@ -435,7 +579,6 @@ export default function FeedClient({
     setPosts((prev) => prev.filter((p) => p.id !== postId));
     const { error } = await supabase.from('posts').delete().eq('id', postId);
     if (error) {
-      playError();
       await loadFeed();
     }
   };
@@ -446,7 +589,6 @@ export default function FeedClient({
     const exists = friendRequestIds.includes(memberId);
 
     if (exists) {
-      playClick();
       setFriendRequestIds((prev) => prev.filter((id) => id !== memberId));
       await supabase
         .from('friend_requests')
@@ -454,7 +596,6 @@ export default function FeedClient({
         .eq('sender_id', user.id)
         .eq('receiver_id', memberId);
     } else {
-      playSuccess();
       setFriendRequestIds((prev) => [...prev, memberId]);
       await supabase.from('friend_requests').insert({
         sender_id: user.id,
@@ -526,63 +667,69 @@ export default function FeedClient({
 
   return (
     <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
-      {/* Crisp Page Heading */}
-      <div className="mb-5 flex items-center justify-between gap-3">
-        <h1 className="text-xl font-semibold tracking-tight text-[#141517] dark:text-[#F7F8F8]">
-          Community Feed
-        </h1>
+      {/* Centered Page Heading with Typewriter Effect */}
+      <div className="mb-8 text-center">
+        <TypewriterTitle
+          as="h1"
+          sequences={[{ text: 'Community Feed', deleteAfter: false }]}
+          autoLoop={false}
+          paused={!spiralRevealed}
+          typingSpeed={65}
+          typos
+          naturalVariance
+          textClassName="text-2xl sm:text-3xl font-semibold tracking-tight text-[#FAF9F6]"
+        />
       </div>
 
       {/* Full-Width 3-Column Desktop Grid: 240px Channels | Center Feed | 300px Telemetry */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)_300px]">
-        {/* Left Feed Channels */}
-        <aside className="hidden lg:block lg:sticky lg:top-20 space-y-4">
-          <div className="liquid-glass-legacy rounded-xl border p-3.5">
-            <p className="px-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#6E7075] dark:text-[#8A8F98]">
-              Channels
-            </p>
-            <nav className="mt-2.5 space-y-0.5" aria-label="Feed categories">
-              {FILTER_OPTIONS.map(({ value, label, icon: Icon }) => {
-                const active = activeFilter === value;
-                return (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => {
-                      playTabSwitch();
-                      setSelectedFilter(value);
-                    }}
-                    className={`flex w-full items-center justify-between rounded-md px-2.5 py-2 text-xs font-medium transition-all active:scale-[0.97] cursor-pointer ${
-                      active
-                        ? 'bg-[#141517] text-[#FAF9F6] dark:bg-[#E2E4E9] dark:text-[#08090A]'
-                        : 'text-[#6E7075] hover:bg-[#F4F3EF] hover:text-[#141517] dark:text-[#8A8F98] dark:hover:bg-[#17181B] dark:hover:text-[#F7F8F8]'
-                    }`}
-                  >
-                    <span className="flex items-center gap-2">
-                      <Icon className="h-3.5 w-3.5" strokeWidth={1.8} />
-                      <span>{label}</span>
-                    </span>
-                    <span
-                      className={`rounded px-1.5 py-0.2 font-mono text-[11px] tabular-nums ${
-                        active
-                          ? 'bg-white/15 text-[#FAF9F6] dark:bg-[#08090A]/15 dark:text-[#08090A]'
-                          : 'bg-[#F4F3EF] text-[#6E7075] dark:bg-[#17181B] dark:text-[#8A8F98]'
-                      }`}
-                    >
-                      {categoryCounts[value]}
-                    </span>
-                  </button>
-                );
-              })}
-            </nav>
-          </div>
+        {/* Left Feed Channels (de-boxed, floating on canvas) */}
+        <aside className="hidden lg:block lg:sticky lg:top-20 space-y-2.5 py-1">
+          <p className="px-2.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-300">
+            Channels
+          </p>
+          <nav className="space-y-1" aria-label="Feed categories">
+            {FILTER_OPTIONS.map(({ value, label, icon: Icon }) => {
+              const active = activeFilter === value;
+              return (
+                <motion.button
+                  key={value}
+                  type="button"
+                  whileTap={TAP_FEEDBACK}
+                  onClick={() => {
+                    setSelectedFilter(value);
+                  }}
+                  className={`relative flex w-full items-center justify-between py-1.5 pl-2.5 pr-1 text-xs font-medium transition-colors cursor-pointer ${
+                    active
+                      ? 'text-[#FAF9F6]'
+                      : 'text-[#B2B7C0] hover:text-[#FAF9F6]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="feed-channel-indicator"
+                      transition={APPLE_SPRING}
+                      className="absolute inset-y-1 left-0 w-0.5 rounded-full bg-[#FAF9F6]"
+                    />
+                  )}
+                  <span className="flex items-center gap-2">
+                    <Icon className="h-3.5 w-3.5" strokeWidth={1.8} />
+                    <span>{label}</span>
+                  </span>
+                  <span className="font-mono text-[11px] tabular-nums text-[#B2B7C0]">
+                    {categoryCounts[value]}
+                  </span>
+                </motion.button>
+              );
+            })}
+          </nav>
         </aside>
 
         {/* Center Feed Column */}
-        <div className="min-w-0 space-y-4">
+        <div className="relative min-w-0 space-y-4">
           {/* Linked Event Recruiting Banner */}
           {linkedBannerEvent && (
-            <div className="liquid-glass flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs text-[#141517] dark:text-[#F7F8F8]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-y border-white/[0.08] px-1 py-3 text-xs text-[#F7F8F8]">
               <div className="flex items-center gap-2.5">
                 <CalendarDays className="h-4 w-4 shrink-0 text-[#3B82F6]" />
                 <span>
@@ -604,12 +751,11 @@ export default function FeedClient({
                 <button
                   type="button"
                   onClick={() => {
-                    playClick();
                     setSelectedFilter('All');
                     router.replace('/', { scroll: false });
                   }}
                   aria-label="Clear event filter"
-                  className="rounded p-1 text-[#6E7075] hover:bg-[#F4F3EF] cursor-pointer dark:text-[#8A8F98] dark:hover:bg-[#17181B]"
+                  className="rounded p-1 text-[#6E7075] hover:bg-[#F4F3EF] cursor-pointer dark:text-[#B2B7C0] dark:hover:bg-[#17181B]"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
@@ -617,8 +763,8 @@ export default function FeedClient({
             </div>
           )}
 
-          {/* Inline Post Composer Card */}
-          <div className="liquid-glass-legacy rounded-xl border p-4">
+          {/* Inline Post Composer */}
+          <div className="border-b border-white/[0.08] pb-4">
             <div className="flex items-center gap-3">
               {user?.avatarUrl ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
@@ -634,54 +780,56 @@ export default function FeedClient({
                   {user?.initials || 'EH'}
                 </span>
               )}
-              <button
+              <motion.button
                 type="button"
+                whileTap={TAP_FEEDBACK}
                 onClick={() => openComposer('Need Help')}
-                className="flex flex-1 items-center justify-between rounded-lg border border-[#E6E4DD] bg-[#F4F3EF]/80 px-3.5 py-2 text-left text-sm text-[#6E7075] transition-all hover:bg-[#EAE8E1] active:scale-[0.99] cursor-pointer dark:border-[#222326] dark:bg-[#17181B]/80 dark:text-[#8A8F98] dark:hover:bg-[#1F2024]"
+                className="flex flex-1 items-center justify-between px-1 py-1.5 text-left text-sm text-[#B2B7C0] transition-colors hover:text-[#FAF9F6] cursor-pointer"
               >
                 <span>
                   Share a build, ask for circuit help, or recruit for a hackathon...
                 </span>
-                <PenSquare className="ml-2 h-4 w-4 shrink-0 text-[#6E7075] dark:text-[#8A8F98]" />
-              </button>
+                <PenSquare className="ml-2 h-4 w-4 shrink-0 text-[#B2B7C0]" />
+              </motion.button>
             </div>
           </div>
 
-          {/* Mobile Horizontal Category Pills */}
+          {/* Mobile Horizontal Category Tabs */}
           <div
-            className="flex lg:hidden items-center gap-2 overflow-x-auto pb-1"
+            className="flex lg:hidden items-center gap-4 overflow-x-auto border-b border-white/[0.08] pb-2"
             role="tablist"
             aria-label="Filter posts by category"
           >
             {(['All', ...POST_CATEGORIES] as FeedFilter[]).map((category) => {
               const active = activeFilter === category;
               return (
-                <button
+                <motion.button
                   key={category}
                   type="button"
                   role="tab"
                   aria-selected={active}
+                  whileTap={TAP_FEEDBACK}
                   onClick={() => {
-                    playTabSwitch();
                     setSelectedFilter(category);
                   }}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-all active:scale-[0.97] cursor-pointer ${
+                  className={`relative inline-flex shrink-0 items-center gap-1.5 pb-1.5 text-xs font-medium transition-colors cursor-pointer ${
                     active
-                      ? 'border-[#141517] bg-[#141517] text-[#FAF9F6] dark:border-[#E2E4E9] dark:bg-[#E2E4E9] dark:text-[#08090A]'
-                      : 'border-[#E6E4DD] bg-[#FFFFFF]/80 text-[#6E7075] hover:bg-[#F4F3EF] dark:border-[#222326] dark:bg-[#101113]/80 dark:text-[#8A8F98]'
+                      ? 'text-[#FAF9F6]'
+                      : 'text-[#B2B7C0] hover:text-[#FAF9F6]'
                   }`}
                 >
                   <span>{category}</span>
-                  <span
-                    className={`rounded px-1.5 py-0.2 font-mono text-[11px] tabular-nums ${
-                      active
-                        ? 'bg-white/15 text-[#FAF9F6] dark:bg-[#08090A]/15 dark:text-[#08090A]'
-                        : 'bg-[#F4F3EF] text-[#6E7075] dark:bg-[#17181B] dark:text-[#8A8F98]'
-                    }`}
-                  >
+                  <span className="font-mono text-[11px] tabular-nums text-[#B2B7C0]">
                     {categoryCounts[category]}
                   </span>
-                </button>
+                  {active && (
+                    <motion.span
+                      layoutId="feed-mobile-tab"
+                      transition={APPLE_SPRING}
+                      className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
+                    />
+                  )}
+                </motion.button>
               );
             })}
           </div>
@@ -693,34 +841,55 @@ export default function FeedClient({
               <div className="h-44 animate-pulse rounded-xl bg-[#FFFFFF]/80 dark:bg-[#101113]/80" />
             </div>
           ) : filteredPosts.length > 0 ? (
-            <div className="space-y-4">
-              {filteredPosts.map((post) => (
-                <PostCard
-                  key={post.id}
-                  post={post}
-                  bannedWords={bannedWords}
-                  authorModeration={
-                    post.authorId ? moderationsByUser[post.authorId] ?? null : null
-                  }
-                  currentUserModeration={currentUserModeration}
-                  isFriendRequested={Boolean(
-                    post.authorId && friendRequestIds.includes(post.authorId)
-                  )}
-                  onToggleUpvote={handleToggleUpvote}
-                  onAddComment={handleAddComment}
-                  onToggleCommentUpvote={handleToggleCommentUpvote}
-                  onToggleConnect={handleToggleConnect}
-                  onEditPost={handleEditPost}
-                  onTogglePin={handleTogglePin}
-                  onToggleLock={handleToggleLock}
-                  onDeletePost={handleDeletePost}
-                  onApplyModeration={handleApplyModeration}
-                  onRemoveModeration={handleRemoveModeration}
-                />
-              ))}
+            <div className="divide-y divide-white/[0.08]">
+              <AnimatePresence initial={false}>
+                {filteredPosts.map((post) => (
+                  <motion.div
+                    key={post.id}
+                    layout="position"
+                    initial={{ opacity: 0, y: 12, scale: 0.985 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -8, scale: 0.985 }}
+                    transition={MODAL_ENTER_TRANSITION}
+                  >
+                    <PostCard
+                      post={{
+                        ...post,
+                        comments: post.comments.map((cm) =>
+                          editedCommentIds.includes(cm.id)
+                            ? { ...cm, isEdited: true }
+                            : cm
+                        ),
+                      }}
+                      bannedWords={bannedWords}
+                      authorModeration={
+                        post.authorId ? moderationsByUser[post.authorId] ?? null : null
+                      }
+                      currentUserModeration={currentUserModeration}
+                      isFriendRequested={Boolean(
+                        post.authorId && friendRequestIds.includes(post.authorId)
+                      )}
+                      isSaved={savedPostIds.includes(post.id)}
+                      onToggleSave={handleToggleSavePost}
+                      onToggleUpvote={handleToggleUpvote}
+                      onAddComment={handleAddComment}
+                      onEditComment={handleEditComment}
+                      onDeleteComment={handleDeleteComment}
+                      onToggleCommentUpvote={handleToggleCommentUpvote}
+                      onToggleConnect={handleToggleConnect}
+                      onEditPost={handleEditPost}
+                      onTogglePin={handleTogglePin}
+                      onToggleLock={handleToggleLock}
+                      onDeletePost={handleDeletePost}
+                      onApplyModeration={handleApplyModeration}
+                      onRemoveModeration={handleRemoveModeration}
+                    />
+                  </motion.div>
+                ))}
+              </AnimatePresence>
             </div>
           ) : (
-            <div className="liquid-glass rounded-xl border border-dashed p-10 text-center">
+            <div className="py-12 text-center">
               <p className="text-sm font-medium text-[#141517] dark:text-[#F7F8F8]">
                 {activeFilter === 'All'
                   ? 'No community posts yet'
@@ -750,7 +919,7 @@ export default function FeedClient({
       </div>
 
       {/* Create Post Modal */}
-      {isModalOpen && (
+      {(isModalOpen || hasOpenedModal) && (
         <CreatePostModal
           key={`${modalInitialCategory}-${modalInitialEventId}`}
           isOpen={isModalOpen}

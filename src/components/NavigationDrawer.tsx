@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Bug,
   CalendarDays,
@@ -28,8 +29,13 @@ import {
   compressImageFile,
   type CompressedImageResult,
 } from '@/lib/imageCompress';
+import {
+  APPLE_SPRING,
+  BACKDROP_VARIANTS,
+  DRAWER_VARIANTS,
+  MODAL_VARIANTS,
+} from '@/lib/motion';
 import { createClient } from '@/lib/supabase/client';
-import { playClick, playError, playSuccess, playTabSwitch } from '@/lib/sound';
 
 interface NavigationDrawerProps {
   isOpen: boolean;
@@ -81,8 +87,6 @@ export default function NavigationDrawer({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, isFeedbackOpen, onClose]);
 
-  if (!isOpen && !isFeedbackOpen) return null;
-
   const displayName = user?.name || profile.displayName;
   const initials = user?.initials || profile.initials;
   const trackLabel = user?.year || profile.year;
@@ -90,7 +94,6 @@ export default function NavigationDrawer({
   const showAvatarImg = Boolean(avatarUrl && failedAvatarUrl !== avatarUrl);
 
   const handleOpenFeedback = () => {
-    playClick();
     setFeedbackError('');
     setFeedbackPhotoNotice('');
     setFeedbackSuccess(false);
@@ -106,7 +109,6 @@ export default function NavigationDrawer({
 
     const remaining = Math.max(0, 3 - feedbackPhotos.length);
     if (selected.length > remaining) {
-      playError();
       setFeedbackPhotoNotice('Maximum 3 photos per report.');
     } else {
       setFeedbackPhotoNotice('');
@@ -124,9 +126,7 @@ export default function NavigationDrawer({
         toProcess.map((file) => compressImageFile(file))
       );
       setFeedbackPhotos((prev) => [...prev, ...compressed].slice(0, 3));
-      playClick();
     } catch {
-      playError();
       setFeedbackPhotoNotice('Could not process one or more selected images.');
     } finally {
       setFeedbackCompressing(false);
@@ -135,7 +135,6 @@ export default function NavigationDrawer({
   };
 
   const handleRemoveFeedbackPhoto = (index: number) => {
-    playClick();
     setFeedbackPhotoNotice('');
     setFeedbackPhotos((prev) => prev.filter((_, idx) => idx !== index));
   };
@@ -196,7 +195,6 @@ export default function NavigationDrawer({
         return;
       }
 
-      playSuccess();
       setFeedbackSuccess(true);
       setFeedbackTitle('');
       setFeedbackDescription('');
@@ -209,198 +207,225 @@ export default function NavigationDrawer({
     }
   };
 
+  const closeDrawer = () => {
+    onClose();
+  };
+
   return (
     <>
-      {isOpen && (
-        <div
-          className="fixed inset-0 z-50 flex bg-black/40 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Navigation drawer"
-          onClick={() => {
-            playClick();
-            onClose();
-          }}
-        >
-      <aside
-        className="animate-drawer-in flex h-full w-[264px] max-w-[85vw] flex-col border-r border-[#E6E4DD]/80 bg-[#FAF9F6]/95 p-4 backdrop-blur-sm shadow-[inset_-1px_0_0_rgba(255,255,255,0.45)] dark:border-[#242528] dark:bg-[#101113]/95 dark:shadow-[inset_-1px_0_0_rgba(255,255,255,0.04)]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Drawer Header */}
-        <div className="mb-4 flex items-center justify-between border-b border-[#E6E4DD]/80 pb-3 dark:border-[#222326]/90">
-          <div className="flex items-center gap-2">
-            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#141517] text-[#FAF9F6] dark:bg-[#E2E4E9] dark:text-[#08090A]">
-              <Cpu className="h-4 w-4" strokeWidth={2} />
-            </div>
-            <span className="text-sm font-semibold tracking-tight text-[#141517] dark:text-[#F7F8F8]">
-              Electrohub
-            </span>
-          </div>
-          <button
-            type="button"
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            key="nav-drawer-backdrop"
+            variants={BACKDROP_VARIANTS}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="fixed inset-0 z-50 flex bg-black/40 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation drawer"
             onClick={() => {
-              playClick();
               onClose();
             }}
-            aria-label="Close navigation menu"
-            className="rounded-md p-1 text-[#6E7075] transition-colors hover:bg-[#FFFFFF]/70 hover:text-[#141517] active:scale-[0.97] cursor-pointer dark:text-[#8A8F98] dark:hover:bg-[#17181B] dark:hover:text-[#F7F8F8]"
           >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        {/* 1. Profile Pinned at Top (when signed in) */}
-        {isAuthenticated && (
-          <div className="mb-5">
-            <Link
-              href="/profile"
-              onClick={() => {
-                playTabSwitch();
-                onClose();
-              }}
-              className={`flex items-center justify-between gap-2.5 rounded-lg border px-2.5 py-2 transition-all active:scale-[0.98] ${
-                pathname.startsWith('/profile')
-                  ? 'border-[#3B82F6]/50 bg-[#FFFFFF]/90 dark:border-[#3B82F6]/50 dark:bg-[#17181B]/90'
-                  : 'border-[#E6E4DD]/80 bg-[#FFFFFF]/70 hover:bg-[#FFFFFF] dark:border-[#222326] dark:bg-[#17181B]/60 dark:hover:bg-[#17181B]'
-              }`}
+            <motion.aside
+              variants={DRAWER_VARIANTS}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              className="flex h-full w-[264px] max-w-[85vw] flex-col border-r border-white/[0.08] bg-[#08090B]/65 p-4 backdrop-blur-md"
+              onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex min-w-0 items-center gap-2.5">
-                {showAvatarImg ? (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img
-                    src={avatarUrl}
-                    alt={displayName}
-                    loading="lazy"
-                    decoding="async"
-                    onError={() => setFailedAvatarUrl(avatarUrl ?? null)}
-                    className="h-7 w-7 shrink-0 rounded-md border border-[#E6E4DD] object-cover dark:border-[#222326]"
-                  />
-                ) : (
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#141517] text-[11px] font-semibold text-[#FAF9F6] dark:bg-[#E2E4E9] dark:text-[#08090A]">
-                    {initials}
-                  </span>
-                )}
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold text-[#141517] dark:text-[#F7F8F8]">
-                    {displayName}
-                  </p>
-                  <p className="truncate text-[11px] text-[#6E7075] dark:text-[#8A8F98]">
-                    {trackLabel}
-                  </p>
-                </div>
-              </div>
-              <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#6E7075] dark:text-[#8A8F98]" />
-            </Link>
-          </div>
-        )}
-
-        {/* 2. Workspace Routes */}
-        <nav className="space-y-0.5" aria-label="Workspace navigation">
-          <p className="px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-[#6E7075] dark:text-[#8A8F98]">
-            Workspace
-          </p>
-          {MAIN_ROUTES.map(({ href, label, icon: Icon }) => {
-            const isActive =
-              href === '/' ? pathname === '/' : pathname.startsWith(href);
-            return (
+            {/* Drawer Header */}
+            <div className="mb-4 flex items-center justify-between border-b border-white/[0.08] pb-3">
               <Link
-                key={href}
-                href={href}
+                href="/"
                 onClick={() => {
-                  playTabSwitch();
+                  closeDrawer();
+                }}
+                className="flex items-center gap-2 focus:outline-none"
+              >
+                <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#E2E4E9] text-[#08090A]">
+                  <Cpu className="h-4 w-4" strokeWidth={2} />
+                </div>
+                <span className="text-sm font-semibold tracking-tight text-[#FAF9F6]">
+                  Electrohub
+                </span>
+              </Link>
+              <button
+                type="button"
+                onClick={() => {
                   onClose();
                 }}
-                className={`flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] font-medium transition-all active:scale-[0.98] ${
-                  isActive
-                    ? 'border border-[#E6E4DD] bg-[#FFFFFF]/90 text-[#141517] dark:border-[#222326] dark:bg-[#17181B]/90 dark:text-[#F7F8F8]'
-                    : 'border border-transparent text-[#6E7075] hover:bg-[#FFFFFF]/60 hover:text-[#141517] dark:text-[#8A8F98] dark:hover:bg-[#17181B]/70 dark:hover:text-[#F7F8F8]'
-                }`}
+                aria-label="Close navigation menu"
+                className="rounded-md p-1.5 text-[#B2B7C0] transition-colors hover:bg-white/[0.06] hover:text-[#FAF9F6] active:scale-[0.97] cursor-pointer"
               >
-                <Icon
-                  className={`h-4 w-4 ${
-                    isActive
-                      ? 'text-[#3B82F6]'
-                      : 'text-[#6E7075] dark:text-[#8A8F98]'
-                  }`}
-                  strokeWidth={1.8}
-                />
-                <span>{label}</span>
-              </Link>
-            );
-          })}
+                <X className="h-4 w-4" />
+              </button>
+            </div>
 
-          {isAdmin && (
-            <Link
-              href="/admin"
-              onClick={() => {
-                playTabSwitch();
-                onClose();
-              }}
-              className={`flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] font-medium transition-all active:scale-[0.98] ${
-                pathname.startsWith('/admin')
-                  ? 'border border-[#E6E4DD] bg-[#FFFFFF]/90 text-[#141517] dark:border-[#222326] dark:bg-[#17181B]/90 dark:text-[#F7F8F8]'
-                  : 'border border-transparent text-amber-700 hover:bg-[#FFFFFF]/60 dark:text-amber-400 dark:hover:bg-[#17181B]/70'
-              }`}
-            >
-              <ShieldCheck className="h-4 w-4" strokeWidth={1.8} />
-              <span>Admin</span>
-            </Link>
-          )}
-        </nav>
-
-        {/* 3. Report Bug / Feedback & Settings Pinned at Very Bottom */}
-        <div className="mt-auto space-y-1 border-t border-[#E6E4DD]/80 pt-3 dark:border-[#222326]/90">
-          <button
-            type="button"
-            onClick={handleOpenFeedback}
-            className="flex w-full items-center gap-2.5 rounded-md border border-transparent px-2.5 py-2 text-[13px] font-medium text-[#6E7075] transition-all hover:bg-[#FFFFFF]/60 hover:text-[#141517] active:scale-[0.98] cursor-pointer dark:text-[#8A8F98] dark:hover:bg-[#17181B]/70 dark:hover:text-[#F7F8F8]"
-          >
-            <Bug
-              className="h-4 w-4 text-[#6E7075] dark:text-[#8A8F98]"
-              strokeWidth={1.8}
-            />
-            <span>Report Bug / Feedback</span>
-          </button>
-
+      {/* 1. Profile Pinned at Top (when signed in) */}
+      {isAuthenticated && (
+        <div className="mb-5 border-b border-white/[0.08] pb-4">
           <Link
-            href="/settings"
+            href="/profile"
             onClick={() => {
-              playTabSwitch();
-              onClose();
+              closeDrawer();
             }}
-            className={`flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] font-medium transition-all active:scale-[0.98] ${
-              pathname.startsWith('/settings')
-                ? 'border border-[#E6E4DD] bg-[#FFFFFF]/90 text-[#141517] dark:border-[#222326] dark:bg-[#17181B]/90 dark:text-[#F7F8F8]'
-                : 'border border-transparent text-[#6E7075] hover:bg-[#FFFFFF]/60 hover:text-[#141517] dark:text-[#8A8F98] dark:hover:bg-[#17181B]/70 dark:hover:text-[#F7F8F8]'
+            className={`flex items-center justify-between gap-2.5 border-l-2 py-1.5 pl-2.5 pr-1 transition-colors ${
+              pathname.startsWith('/profile')
+                ? 'border-[#FAF9F6] text-[#FAF9F6]'
+                : 'border-transparent text-[#B2B7C0] hover:text-[#FAF9F6]'
             }`}
           >
-            <Settings
-              className={`h-4 w-4 ${
-                pathname.startsWith('/settings')
-                  ? 'text-[#3B82F6]'
-                  : 'text-[#6E7075] dark:text-[#8A8F98]'
-              }`}
-              strokeWidth={1.8}
-            />
-            <span>Settings</span>
+            <div className="flex min-w-0 items-center gap-2.5">
+              {showAvatarImg ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={avatarUrl}
+                  alt={displayName}
+                  loading="lazy"
+                  decoding="async"
+                  onError={() => setFailedAvatarUrl(avatarUrl ?? null)}
+                  className="h-7 w-7 shrink-0 rounded-md border border-white/[0.1] object-cover"
+                />
+              ) : (
+                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-[#E2E4E9] text-[11px] font-semibold text-[#08090A]">
+                  {initials}
+                </span>
+              )}
+              <div className="min-w-0">
+                <p className="truncate text-xs font-semibold text-[#FAF9F6]">
+                  {displayName}
+                </p>
+                <p className="truncate text-[11px] text-[#B2B7C0]">
+                  {trackLabel}
+                </p>
+              </div>
+            </div>
+            <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#B2B7C0]" />
           </Link>
-        </div>
-      </aside>
         </div>
       )}
 
-      {isFeedbackOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Report bug or feedback"
-          onClick={() => setIsFeedbackOpen(false)}
-        >
-          <div
-            className="animate-modal-in max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#E6E4DD]/80 bg-[#FFFFFF]/95 p-5 sm:p-6 backdrop-blur-sm shadow-[0_24px_60px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.65)] dark:border-[#222326] dark:bg-[#101113]/95 dark:shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.05)]"
-            onClick={(e) => e.stopPropagation()}
+      {/* 2. Workspace Routes */}
+      <nav className="space-y-1" aria-label="Workspace navigation">
+        <p className="px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-[#B2B7C0]">
+          Workspace
+        </p>
+        {MAIN_ROUTES.map(({ href, label, icon: Icon }) => {
+          const isActive =
+            href === '/' ? pathname === '/' : pathname.startsWith(href);
+          return (
+            <Link
+              key={href}
+              href={href}
+              onClick={() => {
+                closeDrawer();
+              }}
+              className={`relative flex items-center gap-2.5 py-2 pl-2.5 pr-2 text-[13px] font-medium transition-colors ${
+                isActive
+                  ? 'text-[#FAF9F6]'
+                  : 'text-[#B2B7C0] hover:text-[#FAF9F6]'
+              }`}
+            >
+              {isActive && (
+                <motion.span
+                  layoutId="drawer-active-route"
+                  transition={APPLE_SPRING}
+                  className="absolute inset-y-1 left-0 w-0.5 rounded-full bg-[#FAF9F6]"
+                />
+              )}
+              <Icon
+                className={`h-4 w-4 ${
+                  isActive ? 'text-[#60A5FA]' : 'text-[#B2B7C0]'
+                }`}
+                strokeWidth={1.8}
+              />
+              <span>{label}</span>
+            </Link>
+          );
+        })}
+
+        {isAdmin && (
+          <Link
+            href="/admin"
+            onClick={() => {
+              closeDrawer();
+            }}
+            className={`flex items-center gap-2.5 border-l-2 py-2 pl-2.5 pr-2 text-[13px] font-medium transition-colors ${
+              pathname.startsWith('/admin')
+                ? 'border-amber-400 text-amber-300'
+                : 'border-transparent text-amber-400/85 hover:text-amber-300'
+            }`}
           >
+            <ShieldCheck className="h-4 w-4" strokeWidth={1.8} />
+            <span>Admin</span>
+          </Link>
+        )}
+      </nav>
+
+      {/* 3. Report Bug / Feedback & Settings Pinned at Very Bottom */}
+      <div className="mt-auto space-y-1 border-t border-white/[0.08] pt-3">
+        <button
+          type="button"
+          onClick={handleOpenFeedback}
+          className="flex w-full items-center gap-2.5 border-l-2 border-transparent py-2 pl-2.5 pr-2 text-[13px] font-medium text-[#B2B7C0] transition-colors hover:text-[#FAF9F6] cursor-pointer"
+        >
+          <Bug className="h-4 w-4 text-[#B2B7C0]" strokeWidth={1.8} />
+          <span>Report Bug / Feedback</span>
+        </button>
+
+        <Link
+          href="/settings"
+          onClick={() => {
+            closeDrawer();
+          }}
+          className={`flex items-center gap-2.5 border-l-2 py-2 pl-2.5 pr-2 text-[13px] font-medium transition-colors ${
+            pathname.startsWith('/settings')
+              ? 'border-[#FAF9F6] text-[#FAF9F6]'
+              : 'border-transparent text-[#B2B7C0] hover:text-[#FAF9F6]'
+          }`}
+        >
+          <Settings
+            className={`h-4 w-4 ${
+              pathname.startsWith('/settings')
+                ? 'text-[#60A5FA]'
+                : 'text-[#B2B7C0]'
+            }`}
+            strokeWidth={1.8}
+          />
+          <span>Settings</span>
+        </Link>
+      </div>
+          </motion.aside>
+        </motion.div>
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence>
+        {isFeedbackOpen && (
+          <motion.div
+            key="feedback-modal-backdrop"
+            variants={BACKDROP_VARIANTS}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Report bug or feedback"
+            onClick={() => setIsFeedbackOpen(false)}
+          >
+            <motion.div
+              variants={MODAL_VARIANTS}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[#E6E4DD]/80 bg-[#FFFFFF]/95 p-5 sm:p-6 backdrop-blur-sm shadow-[0_24px_60px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.65)] dark:border-[#222326] dark:bg-[#101113]/95 dark:shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.05)]"
+              onClick={(e) => e.stopPropagation()}
+            >
             <div className="mb-4 flex items-center justify-between border-b border-[#E6E4DD]/80 pb-3 dark:border-[#222326]/90">
               <div className="flex items-center gap-2">
                 <Bug className="h-4 w-4 text-[#3B82F6]" />
@@ -412,7 +437,7 @@ export default function NavigationDrawer({
                 type="button"
                 onClick={() => setIsFeedbackOpen(false)}
                 aria-label="Close modal"
-                className="rounded-md p-1 text-[#6E7075] hover:bg-[#FAF9F6] hover:text-[#141517] cursor-pointer dark:text-[#8A8F98] dark:hover:bg-[#17181B] dark:hover:text-[#F7F8F8]"
+                className="rounded-md p-1 text-[#6E7075] hover:bg-[#FAF9F6] hover:text-[#141517] cursor-pointer dark:text-[#B2B7C0] dark:hover:bg-[#17181B] dark:hover:text-[#F7F8F8]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -425,7 +450,7 @@ export default function NavigationDrawer({
                   <p className="text-sm font-semibold text-[#141517] dark:text-[#F7F8F8]">
                     Submitted to Admins
                   </p>
-                  <p className="mt-1 text-xs text-[#6E7075] dark:text-[#8A8F98]">
+                  <p className="mt-1 text-xs text-[#6E7075] dark:text-[#B2B7C0]">
                     Thank you! Admins can review your report in the Admin Dashboard.
                   </p>
                 </div>
@@ -446,7 +471,7 @@ export default function NavigationDrawer({
                     className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-all cursor-pointer ${
                       feedbackType === 'bug'
                         ? 'border-[#EF4444]/60 bg-[#EF4444]/10 text-[#EF4444]'
-                        : 'border-[#E6E4DD] text-[#6E7075] hover:border-[#3B82F6]/40 dark:border-[#222326] dark:text-[#8A8F98]'
+                        : 'border-[#E6E4DD] text-[#6E7075] hover:border-[#3B82F6]/40 dark:border-[#222326] dark:text-[#B2B7C0]'
                     }`}
                   >
                     Bug Report
@@ -457,7 +482,7 @@ export default function NavigationDrawer({
                     className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-all cursor-pointer ${
                       feedbackType === 'feedback'
                         ? 'border-[#3B82F6]/60 bg-[#3B82F6]/10 text-[#3B82F6]'
-                        : 'border-[#E6E4DD] text-[#6E7075] hover:border-[#3B82F6]/40 dark:border-[#222326] dark:text-[#8A8F98]'
+                        : 'border-[#E6E4DD] text-[#6E7075] hover:border-[#3B82F6]/40 dark:border-[#222326] dark:text-[#B2B7C0]'
                     }`}
                   >
                     Feedback
@@ -493,7 +518,7 @@ export default function NavigationDrawer({
                 {/* Photo Attachments (Max 3, client-side compressed) */}
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-[#6E7075] dark:text-[#8A8F98]">
+                    <span className="text-xs font-medium text-[#6E7075] dark:text-[#B2B7C0]">
                       Screenshots ({feedbackPhotos.length}/3)
                     </span>
                     {user ? (
@@ -502,7 +527,6 @@ export default function NavigationDrawer({
                           type="button"
                           disabled={feedbackCompressing}
                           onClick={() => {
-                            playClick();
                             feedbackFileInputRef.current?.click();
                           }}
                           className="inline-flex items-center gap-1.5 rounded-md border border-[#E6E4DD] bg-[#F4F3EF] px-2.5 py-1.5 text-xs font-medium text-[#141517] transition-all hover:bg-[#EAE8E1] active:scale-[0.97] disabled:opacity-50 cursor-pointer dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8] dark:hover:bg-[#222326]"
@@ -516,7 +540,7 @@ export default function NavigationDrawer({
                         </button>
                       )
                     ) : (
-                      <span className="text-[11px] text-[#6E7075] dark:text-[#8A8F98]">
+                      <span className="text-[11px] text-[#6E7075] dark:text-[#B2B7C0]">
                         Sign in to attach photos
                       </span>
                     )}
@@ -573,7 +597,7 @@ export default function NavigationDrawer({
                   <button
                     type="button"
                     onClick={() => setIsFeedbackOpen(false)}
-                    className="rounded-md border border-[#E6E4DD] px-3 py-1.5 text-xs font-medium text-[#6E7075] hover:text-[#141517] cursor-pointer dark:border-[#222326] dark:text-[#8A8F98] dark:hover:text-[#F7F8F8]"
+                    className="rounded-md border border-[#E6E4DD] px-3 py-1.5 text-xs font-medium text-[#6E7075] hover:text-[#141517] cursor-pointer dark:border-[#222326] dark:text-[#B2B7C0] dark:hover:text-[#F7F8F8]"
                   >
                     Cancel
                   </button>
@@ -587,9 +611,10 @@ export default function NavigationDrawer({
                 </div>
               </form>
             )}
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

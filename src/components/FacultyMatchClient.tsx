@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import dynamic from 'next/dynamic';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   GraduationCap,
   Plus,
@@ -11,6 +12,12 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
+import {
+  APPLE_SPRING,
+  BACKDROP_VARIANTS,
+  MODAL_VARIANTS,
+  TAP_FEEDBACK,
+} from '@/lib/motion';
 import type { CreateFacultyPayload } from '@/components/CreateFacultyModal';
 import FacultyCard from '@/components/FacultyCard';
 
@@ -29,7 +36,6 @@ import {
 } from '@/data/mockData';
 import { matchFacultyProblemsFromList } from '@/lib/facultyMatcher';
 import { createClient } from '@/lib/supabase/client';
-import { playClick, playError, playSuccess, playTabSwitch } from '@/lib/sound';
 
 interface RawFacultyRow {
   id: string;
@@ -170,7 +176,6 @@ export default function FacultyMatchClient({
   }, [intakeOpen]);
 
   const handleSelectPrimaryDomain = (domain: TechDomain) => {
-    playTabSwitch();
     const nextSecondary = secondaryDomains.filter((d) => d !== domain);
     setPrimaryDomain(domain);
     setSecondaryDomains(nextSecondary);
@@ -208,7 +213,6 @@ export default function FacultyMatchClient({
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    playSuccess();
     const matched = matchFacultyProblemsFromList(
       {
         primaryDomain,
@@ -258,12 +262,10 @@ export default function FacultyMatchClient({
     if (!primaryDomain) {
       setPrimaryDomain(name);
     }
-    playSuccess();
   };
 
   const handleRemoveDomain = async (domainName: string) => {
     if (!user || !isAdmin) return;
-    playClick();
     const next = domains.filter((d) => d !== domainName);
     setDomains(next);
     if (primaryDomain === domainName) {
@@ -297,7 +299,6 @@ export default function FacultyMatchClient({
           .eq('faculty_id', facultyId);
 
     if (error) {
-      playError();
       await loadFacultyAndInquiries();
     }
   };
@@ -330,20 +331,16 @@ export default function FacultyMatchClient({
 
   return (
     <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E6E4DD] pb-5 dark:border-[#222326]">
-        <div className="flex items-center gap-2.5">
-          <GraduationCap className="h-5 w-5 text-[#3B82F6]" />
-          <h1 className="text-xl font-semibold tracking-tight text-[#141517] dark:text-[#F7F8F8]">
-            Faculty Finder
-          </h1>
-        </div>
+      {/* Centered Header */}
+      <div className="border-b border-white/[0.08] pb-6 text-center">
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#FAF9F6]">
+          Faculty Finder
+        </h1>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
           <button
             type="button"
             onClick={() => {
-              playClick();
               setIntakeOpen(true);
             }}
             className="inline-flex items-center gap-2 rounded-md bg-[#141517] px-3.5 py-2 text-xs font-medium text-[#FAF9F6] transition-all hover:bg-[#2A2C30] active:scale-[0.97] cursor-pointer dark:bg-[#E2E4E9] dark:text-[#08090A] dark:hover:bg-[#FFFFFF]"
@@ -356,7 +353,6 @@ export default function FacultyMatchClient({
             <button
               type="button"
               onClick={() => {
-                playClick();
                 setAddFacultyOpen(true);
               }}
               className="inline-flex items-center gap-1.5 rounded-md border border-[#E6E4DD] bg-[#FFFFFF]/80 px-3.5 py-2 text-xs font-medium text-[#141517] transition-all hover:bg-[#F4F3EF] active:scale-[0.97] cursor-pointer dark:border-[#222326] dark:bg-[#101113]/80 dark:text-[#F7F8F8] dark:hover:bg-[#17181B]"
@@ -369,30 +365,38 @@ export default function FacultyMatchClient({
       </div>
 
       {/* Quick Domain Switcher + Active Problem Summary */}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 py-1">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-2.5">
+        <div className="flex flex-wrap items-center gap-5">
           {domains.length > 0 ? (
             domains.map((domain) => {
               const active = primaryDomain === domain;
               return (
                 <span key={domain} className="inline-flex items-center gap-1">
-                  <button
+                  <motion.button
                     type="button"
+                    whileTap={TAP_FEEDBACK}
                     onClick={() => handleSelectPrimaryDomain(domain)}
-                    className={`rounded-md border px-2.5 py-1.5 text-xs font-medium transition-all active:scale-[0.97] cursor-pointer ${
+                    className={`relative pb-1.5 text-xs font-medium transition-colors cursor-pointer ${
                       active
-                        ? 'border-[#141517] bg-[#141517] text-[#FAF9F6] dark:border-[#E2E4E9] dark:bg-[#E2E4E9] dark:text-[#08090A]'
-                        : 'border-[#E6E4DD] bg-[#F4F3EF]/80 text-[#6E7075] hover:text-[#141517] dark:border-[#222326] dark:bg-[#17181B]/80 dark:text-[#8A8F98] dark:hover:text-[#F7F8F8]'
+                        ? 'text-[#FAF9F6]'
+                        : 'text-[#B2B7C0] hover:text-[#FAF9F6]'
                     }`}
                   >
                     {domain}
-                  </button>
+                    {active && (
+                      <motion.span
+                        layoutId="faculty-domain-tab"
+                        transition={APPLE_SPRING}
+                        className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
+                      />
+                    )}
+                  </motion.button>
                   {isAdmin && (
                     <button
                       type="button"
                       onClick={() => void handleRemoveDomain(domain)}
                       aria-label={`Remove ${domain}`}
-                      className="rounded p-0.5 text-[#6E7075] hover:bg-rose-500/10 hover:text-rose-600 cursor-pointer dark:text-[#8A8F98]"
+                      className="rounded p-0.5 text-[#6E7075] hover:bg-rose-500/10 hover:text-rose-600 cursor-pointer dark:text-[#B2B7C0]"
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -401,7 +405,7 @@ export default function FacultyMatchClient({
               );
             })
           ) : (
-            <span className="text-xs text-[#6E7075] dark:text-[#8A8F98]">
+            <span className="text-xs text-[#6E7075] dark:text-[#B2B7C0]">
               No technical domains added yet.
             </span>
           )}
@@ -438,7 +442,6 @@ export default function FacultyMatchClient({
         <button
           type="button"
           onClick={() => {
-            playClick();
             setIntakeOpen(true);
           }}
           className="text-xs font-medium text-[#3B82F6] hover:underline cursor-pointer"
@@ -477,12 +480,12 @@ export default function FacultyMatchClient({
             ))}
           </div>
         ) : (
-          <div className="liquid-glass rounded-xl border border-dashed p-10 text-center">
-            <GraduationCap className="mx-auto h-6 w-6 text-[#6E7075] dark:text-[#8A8F98]" />
+          <div className="py-12 text-center">
+            <GraduationCap className="mx-auto h-6 w-6 text-[#6E7075] dark:text-[#B2B7C0]" />
             <p className="mt-2 text-sm font-medium text-[#141517] dark:text-[#F7F8F8]">
               No faculty members added yet
             </p>
-            <p className="mt-1 text-xs text-[#6E7075] dark:text-[#8A8F98]">
+            <p className="mt-1 text-xs text-[#6E7075] dark:text-[#B2B7C0]">
               {isAdmin
                 ? 'Add ECE faculty members with domains, lab details, and matching keywords.'
                 : 'Check back soon once club admins add faculty mentors.'}
@@ -491,7 +494,6 @@ export default function FacultyMatchClient({
               <button
                 type="button"
                 onClick={() => {
-                  playClick();
                   setAddFacultyOpen(true);
                 }}
                 className="mt-4 inline-flex items-center gap-1.5 rounded-md bg-[#141517] px-4 py-2 text-xs font-medium text-[#FAF9F6] hover:bg-[#2A2C30] cursor-pointer dark:bg-[#E2E4E9] dark:text-[#08090A]"
@@ -504,29 +506,37 @@ export default function FacultyMatchClient({
         )}
       </section>
 
-      {addFacultyOpen && (
-        <CreateFacultyModal
-          isOpen={addFacultyOpen}
-          availableDomains={domains}
-          onAddDomain={handleAddDomain}
-          onClose={() => setAddFacultyOpen(false)}
-          onSubmit={handleCreateFaculty}
-        />
-      )}
+      <CreateFacultyModal
+        isOpen={addFacultyOpen}
+        availableDomains={domains}
+        onAddDomain={handleAddDomain}
+        onClose={() => setAddFacultyOpen(false)}
+        onSubmit={handleCreateFaculty}
+      />
 
       {/* Problem Intake Modal (styled like CreatePostModal) */}
-      {intakeOpen && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-md"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="problem-intake-modal-title"
-          onClick={() => setIntakeOpen(false)}
-        >
-          <div
-            className="animate-modal-in max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#E6E4DD]/80 bg-[#FFFFFF]/80 p-6 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_24px_60px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.65)] dark:border-[#222326]/90 dark:bg-[#101113]/80 dark:shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.05)]"
-            onClick={(e) => e.stopPropagation()}
+      <AnimatePresence>
+        {intakeOpen && (
+          <motion.div
+            key="problem-intake-backdrop"
+            variants={BACKDROP_VARIANTS}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-md"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="problem-intake-modal-title"
+            onClick={() => setIntakeOpen(false)}
           >
+            <motion.div
+              variants={MODAL_VARIANTS}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#E6E4DD]/80 bg-[#FFFFFF]/80 p-6 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_24px_60px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.65)] dark:border-[#222326]/90 dark:bg-[#101113]/80 dark:shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.05)]"
+              onClick={(e) => e.stopPropagation()}
+            >
             <div className="flex items-center justify-between border-b border-[#E6E4DD] pb-4 dark:border-[#222326]">
               <h2
                 id="problem-intake-modal-title"
@@ -538,7 +548,7 @@ export default function FacultyMatchClient({
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[#6E7075] transition-colors hover:text-[#141517] cursor-pointer dark:text-[#8A8F98] dark:hover:text-[#F7F8F8]"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[#6E7075] transition-colors hover:text-[#141517] cursor-pointer dark:text-[#B2B7C0] dark:hover:text-[#F7F8F8]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                   <span>Reset</span>
@@ -546,11 +556,10 @@ export default function FacultyMatchClient({
                 <button
                   type="button"
                   onClick={() => {
-                    playClick();
                     setIntakeOpen(false);
                   }}
                   aria-label="Close modal"
-                  className="rounded-md p-1.5 text-[#6E7075] transition-colors hover:bg-[#F4F3EF] hover:text-[#141517] cursor-pointer dark:text-[#8A8F98] dark:hover:bg-[#17181B] dark:hover:text-[#F7F8F8]"
+                  className="rounded-md p-1.5 text-[#6E7075] transition-colors hover:bg-[#F4F3EF] hover:text-[#141517] cursor-pointer dark:text-[#B2B7C0] dark:hover:bg-[#17181B] dark:hover:text-[#F7F8F8]"
                 >
                   <X className="h-5 w-5" />
                 </button>
@@ -560,7 +569,7 @@ export default function FacultyMatchClient({
             <form onSubmit={handleSubmit} className="mt-5 space-y-4">
               {/* Step 1: Primary Domain */}
               <div>
-                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#6E7075] dark:text-[#8A8F98]">
+                <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#6E7075] dark:text-[#B2B7C0]">
                   1. Primary Technical Domain
                 </label>
                 {domains.length > 0 ? (
@@ -575,7 +584,7 @@ export default function FacultyMatchClient({
                           className={`rounded-md border px-2.5 py-1.5 text-xs font-medium transition-all active:scale-[0.97] cursor-pointer ${
                             active
                               ? 'border-[#141517] bg-[#141517] text-[#FAF9F6] dark:border-[#E2E4E9] dark:bg-[#E2E4E9] dark:text-[#08090A]'
-                              : 'border-[#E6E4DD] bg-[#F4F3EF] text-[#6E7075] hover:text-[#141517] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#8A8F98] dark:hover:text-[#F7F8F8]'
+                              : 'border-[#E6E4DD] bg-[#F4F3EF] text-[#6E7075] hover:text-[#141517] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#B2B7C0] dark:hover:text-[#F7F8F8]'
                           }`}
                         >
                           {domain}
@@ -584,7 +593,7 @@ export default function FacultyMatchClient({
                     })}
                   </div>
                 ) : (
-                  <p className="mt-2 text-xs text-[#6E7075] dark:text-[#8A8F98]">
+                  <p className="mt-2 text-xs text-[#6E7075] dark:text-[#B2B7C0]">
                     No technical domains added yet.
                   </p>
                 )}
@@ -593,7 +602,7 @@ export default function FacultyMatchClient({
               {/* Optional Secondary Domains */}
               {domains.length > 1 && (
                 <div>
-                  <label className="block text-xs font-medium text-[#6E7075] dark:text-[#8A8F98]">
+                  <label className="block text-xs font-medium text-[#6E7075] dark:text-[#B2B7C0]">
                     Secondary Overlap (optional)
                   </label>
                   <div className="mt-1.5 flex flex-wrap gap-1.5">
@@ -609,7 +618,7 @@ export default function FacultyMatchClient({
                             className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
                               selected
                                 ? 'border-[#3B82F6]/40 bg-[#3B82F6]/10 text-[#2563EB] dark:text-[#60A5FA]'
-                                : 'border-[#E6E4DD] bg-[#FFFFFF] text-[#6E7075] hover:bg-[#F4F3EF] dark:border-[#222326] dark:bg-[#08090A] dark:text-[#8A8F98]'
+                                : 'border-[#E6E4DD] bg-[#FFFFFF] text-[#6E7075] hover:bg-[#F4F3EF] dark:border-[#222326] dark:bg-[#08090A] dark:text-[#B2B7C0]'
                             }`}
                           >
                             + {domain}
@@ -624,7 +633,7 @@ export default function FacultyMatchClient({
               <div>
                 <label
                   htmlFor="project-stage"
-                  className="block text-[11px] font-semibold uppercase tracking-wider text-[#6E7075] dark:text-[#8A8F98]"
+                  className="block text-[11px] font-semibold uppercase tracking-wider text-[#6E7075] dark:text-[#B2B7C0]"
                 >
                   2. Current Project Stage
                 </label>
@@ -646,7 +655,7 @@ export default function FacultyMatchClient({
               <div>
                 <label
                   htmlFor="problem-desc"
-                  className="block text-[11px] font-semibold uppercase tracking-wider text-[#6E7075] dark:text-[#8A8F98]"
+                  className="block text-[11px] font-semibold uppercase tracking-wider text-[#6E7075] dark:text-[#B2B7C0]"
                 >
                   3. Technical Problem or Need
                 </label>
@@ -663,7 +672,6 @@ export default function FacultyMatchClient({
                 <button
                   type="button"
                   onClick={() => {
-                    playClick();
                     setIntakeOpen(false);
                   }}
                   className="rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-4 py-2 text-sm font-medium text-[#141517] hover:bg-[#F4F3EF] cursor-pointer dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8]"
@@ -679,9 +687,10 @@ export default function FacultyMatchClient({
                 </button>
               </div>
             </form>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

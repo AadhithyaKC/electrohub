@@ -12,7 +12,9 @@ import {
 } from 'react';
 import { useRouter } from 'next/navigation';
 import type { User } from '@supabase/supabase-js';
+import { AnimatePresence, motion } from 'motion/react';
 import { CheckCircle2, Cpu, X } from 'lucide-react';
+import { BACKDROP_VARIANTS, MODAL_VARIANTS } from '@/lib/motion';
 import {
   DEFAULT_STUDENT_PROFILE,
   STORAGE_KEYS,
@@ -23,7 +25,6 @@ import {
   readStoredJson,
   writeStoredJson,
 } from '@/data/mockData';
-import { playClick, playError, playSuccess, playTabSwitch } from '@/lib/sound';
 import { createClient } from '@/lib/supabase/client';
 
 export interface AuthUser {
@@ -262,11 +263,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         password: rawPassword,
       });
       if (error) {
-        playError();
         return { error: error.message };
       }
       await loadUserProfile(data.user);
-      playSuccess();
       router.refresh();
       return { error: null };
     },
@@ -301,18 +300,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
 
       if (error) {
-        playError();
         return { error: error.message };
       }
 
       if (data.session && data.user) {
         await loadUserProfile(data.user);
-        playSuccess();
         router.refresh();
         return { error: null, needsEmailVerification: false };
       }
 
-      playSuccess();
       return { error: null, needsEmailVerification: true };
     },
     [getSupabase, loadUserProfile, router]
@@ -333,18 +329,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       );
 
       if (error) {
-        playError();
         return { error: error.message };
       }
 
-      playSuccess();
       return { error: null };
     },
     [getSupabase]
   );
 
   const logout = useCallback(async () => {
-    playClick();
     const supabase = getSupabase();
     await supabase.auth.signOut();
     setUser(null);
@@ -369,7 +362,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const requireAuth = useCallback(
     (actionLabel = 'continue', redirectTo?: string) => {
       if (user) return true;
-      playError();
       openLoginModal(actionLabel, redirectTo);
       return false;
     },
@@ -380,7 +372,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!modalState.open) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        playClick();
         closeModal();
       }
     };
@@ -393,7 +384,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (isSubmitting) return;
 
     if (!email.trim() || !email.includes('@')) {
-      playError();
       setFormError('Enter a valid college email address.');
       return;
     }
@@ -414,14 +404,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       if (password.length < 6) {
-        playError();
         setFormError('Password must be at least 6 characters.');
         return;
       }
 
       if (mode === 'signup') {
         if (!name.trim()) {
-          playError();
           setFormError('Enter your full name.');
           return;
         }
@@ -480,21 +468,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       {children}
 
       {/* Liquid Glass Login Modal over Blurred Previous Page */}
-      {modalState.open && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-md"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="auth-modal-title"
-          onClick={() => {
-            playClick();
-            closeModal();
-          }}
-        >
-          <div
-            className="animate-modal-in w-full max-w-md rounded-2xl border border-[#E6E4DD]/80 bg-[#FFFFFF]/80 p-6 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_24px_60px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.65)] sm:p-7 dark:border-[#222326]/90 dark:bg-[#101113]/80 dark:shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.06)]"
-            onClick={(e) => e.stopPropagation()}
+      <AnimatePresence>
+        {modalState.open && (
+          <motion.div
+            key="auth-modal-backdrop"
+            variants={BACKDROP_VARIANTS}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-md"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="auth-modal-title"
+            onClick={() => {
+              closeModal();
+            }}
           >
+            <motion.div
+              variants={MODAL_VARIANTS}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              className="w-full max-w-md rounded-2xl border border-[#E6E4DD]/80 bg-[#FFFFFF]/80 p-6 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_24px_60px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.65)] sm:p-7 dark:border-[#222326]/90 dark:bg-[#101113]/80 dark:shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.06)]"
+              onClick={(e) => e.stopPropagation()}
+            >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#141517] text-[#FAF9F6] dark:bg-[#E2E4E9] dark:text-[#08090A]">
@@ -512,7 +509,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                       : 'Reset Password'}
                   </h2>
                   {modalState.actionLabel && mode === 'signin' && (
-                    <p className="text-[11px] text-[#6E7075] dark:text-[#8A8F98]">
+                    <p className="text-[11px] text-[#6E7075] dark:text-[#B2B7C0]">
                       Log in to {modalState.actionLabel}
                     </p>
                   )}
@@ -522,11 +519,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               <button
                 type="button"
                 onClick={() => {
-                  playClick();
                   closeModal();
                 }}
                 aria-label="Close login dialog"
-                className="rounded-md p-1 text-[#6E7075] transition-colors hover:bg-[#F4F3EF]/80 hover:text-[#141517] cursor-pointer dark:text-[#8A8F98] dark:hover:bg-[#17181B] dark:hover:text-[#F7F8F8]"
+                className="rounded-md p-1 text-[#6E7075] transition-colors hover:bg-[#F4F3EF]/80 hover:text-[#141517] cursor-pointer dark:text-[#B2B7C0] dark:hover:bg-[#17181B] dark:hover:text-[#F7F8F8]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -544,7 +540,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   onClick={() => {
-                    playTabSwitch();
                     setResetSent(false);
                     setMode('signin');
                   }}
@@ -562,7 +557,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 <button
                   type="button"
                   onClick={() => {
-                    playTabSwitch();
                     setInfoMessage('');
                     setMode('signin');
                   }}
@@ -576,7 +570,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 {mode === 'signup' && (
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div>
-                      <label className="block text-xs font-medium text-[#6E7075] dark:text-[#8A8F98]">
+                      <label className="block text-xs font-medium text-[#6E7075] dark:text-[#B2B7C0]">
                         Full Name
                       </label>
                       <input
@@ -588,7 +582,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-medium text-[#6E7075] dark:text-[#8A8F98]">
+                      <label className="block text-xs font-medium text-[#6E7075] dark:text-[#B2B7C0]">
                         Roll No.
                       </label>
                       <input
@@ -602,7 +596,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 )}
 
                 <div>
-                  <label className="block text-xs font-medium text-[#6E7075] dark:text-[#8A8F98]">
+                  <label className="block text-xs font-medium text-[#6E7075] dark:text-[#B2B7C0]">
                     Email
                   </label>
                   <input
@@ -618,18 +612,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 {mode !== 'forgot' && (
                   <div>
                     <div className="flex items-center justify-between">
-                      <label className="block text-xs font-medium text-[#6E7075] dark:text-[#8A8F98]">
+                      <label className="block text-xs font-medium text-[#6E7075] dark:text-[#B2B7C0]">
                         Password
                       </label>
                       {mode === 'signin' && (
                         <button
                           type="button"
                           onClick={() => {
-                            playTabSwitch();
                             setFormError('');
                             setMode('forgot');
                           }}
-                          className="text-[11px] font-medium text-[#6E7075] hover:text-[#141517] hover:underline cursor-pointer dark:text-[#8A8F98] dark:hover:text-[#F7F8F8]"
+                          className="text-[11px] font-medium text-[#6E7075] hover:text-[#141517] hover:underline cursor-pointer dark:text-[#B2B7C0] dark:hover:text-[#F7F8F8]"
                         >
                           Forgot password?
                         </button>
@@ -668,14 +661,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
               </form>
             )}
 
-            <div className="mt-4 flex items-center justify-center gap-1.5 text-xs text-[#6E7075] dark:text-[#8A8F98]">
+            <div className="mt-4 flex items-center justify-center gap-1.5 text-xs text-[#6E7075] dark:text-[#B2B7C0]">
               {mode === 'signin' ? (
                 <>
                   <span>New to Electrohub?</span>
                   <button
                     type="button"
                     onClick={() => {
-                      playTabSwitch();
                       setFormError('');
                       setInfoMessage('');
                       setMode('signup');
@@ -691,7 +683,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                   <button
                     type="button"
                     onClick={() => {
-                      playTabSwitch();
                       setFormError('');
                       setInfoMessage('');
                       setResetSent(false);
@@ -704,9 +695,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 </>
               )}
             </div>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </AuthContext.Provider>
   );
 }

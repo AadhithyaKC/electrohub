@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
+import BackgroundSpiral from "@/components/BackgroundSpiral";
+import MotionProvider from "@/components/MotionProvider";
 import Navbar from "@/components/Navbar";
 import { AuthProvider } from "@/context/AuthContext";
 import "./globals.css";
@@ -38,41 +40,26 @@ export const metadata: Metadata = {
   },
 };
 
-const themeInitScript = `
-(function () {
-  try {
-    var theme = localStorage.getItem('electrohub-theme');
-    if (!theme) {
-      var prefsRaw = localStorage.getItem('electrohub-preferences-v1');
-      if (prefsRaw) {
-        var prefs = JSON.parse(prefsRaw);
-        if (prefs && prefs.theme) theme = prefs.theme;
-      }
-    }
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
-  } catch (e) {}
-})();
-`;
-
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`dark ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-      </head>
-      <body className="min-h-full flex flex-col overflow-x-hidden bg-[#FAF9F6] text-[#141517] dark:bg-[#111214] dark:text-[#EEEEF0] transition-colors duration-150">
-        <AuthProvider>
-          <Navbar />
-          <main className="w-full min-w-0 flex-1">{children}</main>
-        </AuthProvider>
+      <body
+        suppressHydrationWarning
+        className="min-h-full flex flex-col overflow-x-hidden bg-[#111214] text-[#EEEEF0]"
+      >
+        <BackgroundSpiral />
+        <MotionProvider>
+          <div className="relative z-10 flex min-h-full flex-1 flex-col">
+            <AuthProvider>
+              <Navbar />
+              <main className="w-full min-w-0 flex-1">{children}</main>
+            </AuthProvider>
+          </div>
+        </MotionProvider>
         <SpeedInsights />
       </body>
     </html>

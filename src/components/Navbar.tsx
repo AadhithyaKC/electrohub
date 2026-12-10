@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { Cpu, LogIn, Menu } from 'lucide-react';
 import NavigationDrawer from '@/components/NavigationDrawer';
 import { useAuth } from '@/context/AuthContext';
-import { playClick, playTabSwitch } from '@/lib/sound';
 
 export default function Navbar() {
   const { isAuthenticated, openLoginModal } = useAuth();
@@ -13,14 +12,13 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 h-14 border-b border-[#E6E4DD]/80 bg-[#FAF9F6]/90 backdrop-blur-sm shadow-[inset_0_-1px_0_rgba(255,255,255,0.4)] dark:border-[#242528] dark:bg-[#0F1011]/90 dark:shadow-[inset_0_-1px_0_rgba(255,255,255,0.03)]">
+      <header className="sticky top-0 z-40 h-14 bg-transparent">
         <div className="flex h-full w-full items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           {/* Top-Left: Hamburger + Brand */}
           <div className="flex items-center gap-2.5">
             <button
               type="button"
               onClick={() => {
-                playClick();
                 setDrawerOpen(true);
               }}
               aria-label="Open navigation menu"
@@ -31,7 +29,6 @@ export default function Navbar() {
 
             <Link
               href="/"
-              onClick={() => playTabSwitch()}
               className="flex items-center gap-2 rounded-md transition-transform active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6]"
             >
               <div className="flex h-7 w-7 items-center justify-center rounded-md bg-[#141517] text-[#FAF9F6] dark:bg-[#E2E4E9] dark:text-[#08090A]">
@@ -40,7 +37,7 @@ export default function Navbar() {
               <span className="text-[15px] font-semibold tracking-tight text-[#141517] dark:text-[#F7F8F8]">
                 Electrohub
               </span>
-              <span className="hidden sm:inline-flex items-center rounded border border-[#E6E4DD] bg-[#F4F3EF]/80 px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#6E7075] dark:border-[#222326] dark:bg-[#101113]/80 dark:text-[#8A8F98]">
+              <span className="hidden sm:inline-flex items-center rounded border border-[#E6E4DD] bg-[#F4F3EF]/80 px-1.5 py-0.5 font-mono text-[10px] font-medium text-[#6E7075] dark:border-[#222326] dark:bg-[#101113]/80 dark:text-[#B2B7C0]">
                 ECE
               </span>
             </Link>
@@ -52,7 +49,6 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={() => {
-                  playClick();
                   openLoginModal();
                 }}
                 className="inline-flex items-center gap-1.5 rounded-md bg-[#141517] px-3 py-1.5 text-xs font-medium text-[#FAF9F6] transition-all hover:bg-[#2A2C30] active:scale-[0.97] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] dark:bg-[#E2E4E9] dark:text-[#08090A] dark:hover:bg-[#FFFFFF]"

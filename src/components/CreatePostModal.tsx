@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   CalendarDays,
   HelpCircle,
@@ -11,6 +12,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { BACKDROP_VARIANTS, MODAL_VARIANTS } from '@/lib/motion';
 import {
   DEFAULT_BANNED_WORDS,
   type ClubEvent,
@@ -22,7 +24,6 @@ import {
   compressImageFile,
   type CompressedImageResult,
 } from '@/lib/imageCompress';
-import { playClick, playError, playSuccess, playTabSwitch } from '@/lib/sound';
 
 const CATEGORY_OPTIONS: {
   value: PostCategory;
@@ -135,15 +136,12 @@ export default function CreatePostModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
-
   const handleFilesSelected = async (e: ChangeEvent<HTMLInputElement>) => {
     const fileList = e.target.files;
     if (!fileList || fileList.length === 0) return;
 
     const remaining = 3 - attachedPhotos.length;
     if (remaining <= 0) {
-      playError();
       setPhotoNotice('Maximum 3 photos per post.');
       e.target.value = '';
       return;
@@ -153,7 +151,6 @@ export default function CreatePostModal({
       f.type.startsWith('image/')
     );
     if (selected.length > remaining) {
-      playError();
       setPhotoNotice('Maximum 3 photos per post.');
     } else {
       setPhotoNotice('');
@@ -171,9 +168,7 @@ export default function CreatePostModal({
         toProcess.map((file) => compressImageFile(file))
       );
       setAttachedPhotos((prev) => [...prev, ...compressed].slice(0, 3));
-      playClick();
     } catch {
-      playError();
       setPhotoNotice('Could not process one or more selected images.');
     } finally {
       setCompressing(false);
@@ -182,7 +177,6 @@ export default function CreatePostModal({
   };
 
   const handleRemovePhoto = (index: number) => {
-    playClick();
     setPhotoNotice('');
     setAttachedPhotos((prev) => prev.filter((_, idx) => idx !== index));
   };
@@ -192,7 +186,6 @@ export default function CreatePostModal({
     if (!title.trim() || !content.trim() || submitting) return;
 
     if (user && currentUserModeration) {
-      playError();
       setErrorMsg(
         currentUserModeration.status === 'banned'
           ? 'Your account is permanently banned from posting.'
@@ -206,7 +199,6 @@ export default function CreatePostModal({
       bannedWords
     );
     if (matchedWord) {
-      playError();
       setErrorMsg(`Post contains a restricted word: "${matchedWord}"`);
       return;
     }
@@ -239,10 +231,8 @@ export default function CreatePostModal({
         linkedEventId: linkedEvent?.id,
         linkedEventTitle: linkedEvent?.title,
       });
-      playSuccess();
       onClose();
     } catch (err) {
-      playError();
       setErrorMsg(
         err instanceof Error ? err.message : 'Could not publish post.'
       );
@@ -252,15 +242,26 @@ export default function CreatePostModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-md"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="create-post-modal-title"
-      onClick={onClose}
-    >
-      <div
-        className="animate-modal-in max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#E6E4DD]/80 bg-[#FFFFFF]/85 p-5 sm:p-6 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_24px_60px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.65)] dark:border-[#222326] dark:bg-[#101113]/85 dark:shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.05)]"
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          key="create-post-backdrop"
+          variants={BACKDROP_VARIANTS}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="create-post-modal-title"
+          onClick={onClose}
+        >
+      <motion.div
+        variants={MODAL_VARIANTS}
+        initial="initial"
+        animate="animate"
+        exit="exit"
+        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#E6E4DD]/80 bg-[#FFFFFF]/85 p-5 sm:p-6 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_24px_60px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.65)] dark:border-[#222326] dark:bg-[#101113]/85 dark:shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.05)]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[#E6E4DD] pb-4 dark:border-[#222326]">
@@ -274,7 +275,7 @@ export default function CreatePostModal({
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="rounded-md p-1.5 text-[#6E7075] transition-colors hover:bg-[#F4F3EF] hover:text-[#141517] cursor-pointer dark:text-[#8A8F98] dark:hover:bg-[#17181B] dark:hover:text-[#F7F8F8]"
+            className="rounded-md p-1.5 text-[#6E7075] transition-colors hover:bg-[#F4F3EF] hover:text-[#141517] cursor-pointer dark:text-[#B2B7C0] dark:hover:bg-[#17181B] dark:hover:text-[#F7F8F8]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -283,7 +284,7 @@ export default function CreatePostModal({
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           {/* Category Selector */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#6B7280] dark:text-[#9CA3AF]">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#6B7280] dark:text-[#B8BDC7]">
               Category
             </label>
             <div className="mt-2 flex flex-wrap gap-2">
@@ -295,7 +296,6 @@ export default function CreatePostModal({
                       key={value}
                       type="button"
                       onClick={() => {
-                        playTabSwitch();
                         setCategory(value);
                       }}
                       className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-all active:scale-[0.97] cursor-pointer ${
@@ -393,7 +393,7 @@ export default function CreatePostModal({
           {/* Photo Attachments (Max 3) */}
           <div>
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-[#6E7075] dark:text-[#8A8F98]">
+              <span className="text-xs font-medium text-[#6E7075] dark:text-[#B2B7C0]">
                 Photos ({attachedPhotos.length}/3)
               </span>
               {attachedPhotos.length < 3 && (
@@ -401,7 +401,6 @@ export default function CreatePostModal({
                   type="button"
                   disabled={compressing}
                   onClick={() => {
-                    playClick();
                     fileInputRef.current?.click();
                   }}
                   className="inline-flex items-center gap-1.5 rounded-md border border-[#E6E4DD] bg-[#F4F3EF] px-2.5 py-1.5 text-xs font-medium text-[#141517] transition-all hover:bg-[#EAE8E1] active:scale-[0.97] disabled:opacity-50 cursor-pointer dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8] dark:hover:bg-[#222326]"
@@ -470,7 +469,6 @@ export default function CreatePostModal({
             <button
               type="button"
               onClick={() => {
-                playClick();
                 onClose();
               }}
               className="rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-4 py-2 text-sm font-medium text-[#141517] transition-all hover:bg-[#F4F3EF] active:scale-[0.97] cursor-pointer dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8] dark:hover:bg-[#222326]"
@@ -486,7 +484,9 @@ export default function CreatePostModal({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+        </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

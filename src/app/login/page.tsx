@@ -3,9 +3,10 @@
 import { Suspense, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { motion } from 'motion/react';
 import { ArrowLeft, CheckCircle2, Cpu } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { playClick, playError, playTabSwitch } from '@/lib/sound';
+import { MODAL_VARIANTS } from '@/lib/motion';
 
 function LoginContent() {
   const router = useRouter();
@@ -36,7 +37,6 @@ function LoginContent() {
     if (isSubmitting) return;
 
     if (!email.trim() || !email.includes('@')) {
-      playError();
       setFormError('Enter a valid college email address.');
       return;
     }
@@ -57,14 +57,12 @@ function LoginContent() {
       }
 
       if (password.length < 6) {
-        playError();
         setFormError('Password must be at least 6 characters.');
         return;
       }
 
       if (mode === 'signup') {
         if (!name.trim()) {
-          playError();
           setFormError('Enter your full name.');
           return;
         }
@@ -105,7 +103,6 @@ function LoginContent() {
         <div className="mb-3">
           <Link
             href="/"
-            onClick={() => playClick()}
             className="inline-flex items-center gap-1.5 text-xs font-medium text-[#FAF9F6]/90 transition-colors hover:text-[#FFFFFF]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
@@ -114,7 +111,12 @@ function LoginContent() {
         </div>
 
         {/* Centered Liquid Glass Login Card */}
-        <div className="animate-modal-in rounded-2xl border border-[#E6E4DD]/80 bg-[#FFFFFF]/85 p-6 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_24px_60px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.65)] sm:p-7 dark:border-[#222326]/90 dark:bg-[#101113]/85 dark:shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.06)]">
+        <motion.div
+          variants={MODAL_VARIANTS}
+          initial="initial"
+          animate="animate"
+          className="rounded-2xl border border-[#E6E4DD]/80 bg-[#FFFFFF]/85 p-6 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_24px_60px_rgba(0,0,0,0.22),inset_0_1px_0_rgba(255,255,255,0.65)] sm:p-7 dark:border-[#222326]/90 dark:bg-[#101113]/85 dark:shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.06)]"
+        >
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#141517] text-[#FAF9F6] dark:bg-[#E2E4E9] dark:text-[#08090A]">
               <Cpu className="h-4 w-4" />
@@ -140,7 +142,6 @@ function LoginContent() {
               <button
                 type="button"
                 onClick={() => {
-                  playTabSwitch();
                   setResetSent(false);
                   setMode('signin');
                 }}
@@ -158,7 +159,6 @@ function LoginContent() {
               <button
                 type="button"
                 onClick={() => {
-                  playTabSwitch();
                   setInfoMessage('');
                   setMode('signin');
                 }}
@@ -174,7 +174,7 @@ function LoginContent() {
                   <div>
                     <label
                       htmlFor="auth-name"
-                      className="block text-xs font-medium text-[#6E7075] dark:text-[#8A8F98]"
+                      className="block text-xs font-medium text-[#6E7075] dark:text-[#B2B7C0]"
                     >
                       Full Name
                     </label>
@@ -190,7 +190,7 @@ function LoginContent() {
                   <div>
                     <label
                       htmlFor="auth-roll"
-                      className="block text-xs font-medium text-[#6E7075] dark:text-[#8A8F98]"
+                      className="block text-xs font-medium text-[#6E7075] dark:text-[#B2B7C0]"
                     >
                       Roll No.
                     </label>
@@ -208,7 +208,7 @@ function LoginContent() {
               <div>
                 <label
                   htmlFor="auth-email"
-                  className="block text-xs font-medium text-[#6E7075] dark:text-[#8A8F98]"
+                  className="block text-xs font-medium text-[#6E7075] dark:text-[#B2B7C0]"
                 >
                   Email
                 </label>
@@ -228,7 +228,7 @@ function LoginContent() {
                   <div className="flex items-center justify-between">
                     <label
                       htmlFor="auth-password"
-                      className="block text-xs font-medium text-[#6E7075] dark:text-[#8A8F98]"
+                      className="block text-xs font-medium text-[#6E7075] dark:text-[#B2B7C0]"
                     >
                       Password
                     </label>
@@ -236,11 +236,10 @@ function LoginContent() {
                       <button
                         type="button"
                         onClick={() => {
-                          playTabSwitch();
                           setFormError('');
                           setMode('forgot');
                         }}
-                        className="text-[11px] font-medium text-[#6E7075] hover:text-[#141517] hover:underline cursor-pointer dark:text-[#8A8F98] dark:hover:text-[#F7F8F8]"
+                        className="text-[11px] font-medium text-[#6E7075] hover:text-[#141517] hover:underline cursor-pointer dark:text-[#B2B7C0] dark:hover:text-[#F7F8F8]"
                       >
                         Forgot password?
                       </button>
@@ -281,14 +280,13 @@ function LoginContent() {
           )}
 
           {/* Mode Switch Links */}
-          <div className="mt-4 flex items-center justify-center gap-1.5 text-xs text-[#6E7075] dark:text-[#8A8F98]">
+          <div className="mt-4 flex items-center justify-center gap-1.5 text-xs text-[#6E7075] dark:text-[#B2B7C0]">
             {mode === 'signin' ? (
               <>
                 <span>New to Electrohub?</span>
                 <button
                   type="button"
                   onClick={() => {
-                    playTabSwitch();
                     setFormError('');
                     setInfoMessage('');
                     setMode('signup');
@@ -304,7 +302,6 @@ function LoginContent() {
                 <button
                   type="button"
                   onClick={() => {
-                    playTabSwitch();
                     setFormError('');
                     setInfoMessage('');
                     setResetSent(false);
@@ -317,7 +314,7 @@ function LoginContent() {
               </>
             )}
           </div>
-        </div>
+        </motion.div>
       </div>
     </div>
   );

@@ -3,6 +3,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { motion } from 'motion/react';
+import { APPLE_SPRING, TAP_FEEDBACK } from '@/lib/motion';
 import {
   Ban,
   Bug,
@@ -35,7 +37,6 @@ import {
 } from '@/data/mockData';
 import { computeExpiresIso, formatRelativeTimestamp } from '@/lib/supabase/feed';
 import { createClient } from '@/lib/supabase/client';
-import { playClick, playError, playSuccess, playTabSwitch } from '@/lib/sound';
 
 type AdminTab = 'posts' | 'events' | 'members' | 'restricted' | 'words' | 'feedback';
 
@@ -171,13 +172,13 @@ function AdminEventFormCard({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="liquid-glass rounded-xl border p-5">
+    <form onSubmit={handleSubmit} className="rounded-xl border border-white/[0.08] p-5">
       <h2 className="text-base font-semibold text-[#141517] dark:text-[#F7F8F8]">
         {heading}
       </h2>
       <div className="mt-4 space-y-3.5">
         <div>
-          <label className="block text-xs font-semibold uppercase tracking-wider text-[#6E7075] dark:text-[#8A8F98]">
+          <label className="block text-xs font-semibold uppercase tracking-wider text-[#6E7075] dark:text-[#B2B7C0]">
             Event Type
           </label>
           <div className="mt-1.5 flex flex-wrap gap-2">
@@ -188,13 +189,12 @@ function AdminEventFormCard({
                   key={item}
                   type="button"
                   onClick={() => {
-                    playTabSwitch();
                     setType(item);
                   }}
                   className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-all active:scale-[0.97] cursor-pointer ${
                     active
                       ? 'border-[#141517] bg-[#141517] text-[#FAF9F6] dark:border-[#E2E4E9] dark:bg-[#E2E4E9] dark:text-[#08090A]'
-                      : 'border-[#E6E4DD] bg-[#F4F3EF] text-[#6E7075] hover:text-[#141517] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#8A8F98]'
+                      : 'border-[#E6E4DD] bg-[#F4F3EF] text-[#6E7075] hover:text-[#141517] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#B2B7C0]'
                   }`}
                 >
                   {item}
@@ -535,7 +535,7 @@ export default function AdminPage() {
           <h1 className="mt-3 text-lg font-semibold text-[#111827] dark:text-[#F9FAFB]">
             Admin Access Required
           </h1>
-          <p className="mt-1 text-sm text-[#6B7280] dark:text-[#9CA3AF]">
+          <p className="mt-1 text-sm text-[#6B7280] dark:text-[#B8BDC7]">
             Redirecting you to the appropriate page...
           </p>
           <Link
@@ -553,7 +553,6 @@ export default function AdminPage() {
     const target = feedbackReports.find((r) => r.id === reportId);
     if (!target) return;
     const nextStatus = target.status === 'open' ? 'resolved' : 'open';
-    playClick();
     setFeedbackReports((prev) =>
       prev.map((r) => (r.id === reportId ? { ...r, status: nextStatus } : r))
     );
@@ -565,7 +564,6 @@ export default function AdminPage() {
   };
 
   const deleteFeedbackReport = async (reportId: string) => {
-    playClick();
     setFeedbackReports((prev) => prev.filter((r) => r.id !== reportId));
     const supabase = createClient();
     await supabase.from('feedback_reports').delete().eq('id', reportId);
@@ -575,7 +573,6 @@ export default function AdminPage() {
     const target = posts.find((p) => p.id === postId);
     if (!target) return;
     const nextPinned = !target.isPinned;
-    playClick();
     setPosts((prev) =>
       prev.map((p) => (p.id === postId ? { ...p, isPinned: nextPinned } : p))
     );
@@ -585,7 +582,6 @@ export default function AdminPage() {
       .update({ is_pinned: nextPinned })
       .eq('id', postId);
     if (error) {
-      playError();
       setPosts((prev) =>
         prev.map((p) =>
           p.id === postId ? { ...p, isPinned: target.isPinned } : p
@@ -598,7 +594,6 @@ export default function AdminPage() {
     const target = posts.find((p) => p.id === postId);
     if (!target) return;
     const nextLocked = !target.isLocked;
-    playClick();
     setPosts((prev) =>
       prev.map((p) => (p.id === postId ? { ...p, isLocked: nextLocked } : p))
     );
@@ -608,7 +603,6 @@ export default function AdminPage() {
       .update({ is_locked: nextLocked })
       .eq('id', postId);
     if (error) {
-      playError();
       setPosts((prev) =>
         prev.map((p) =>
           p.id === postId ? { ...p, isLocked: target.isLocked } : p
@@ -619,12 +613,10 @@ export default function AdminPage() {
 
   const deletePost = async (postId: string) => {
     const snapshot = posts;
-    playClick();
     setPosts((prev) => prev.filter((p) => p.id !== postId));
     const supabase = createClient();
     const { error } = await supabase.from('posts').delete().eq('id', postId);
     if (error) {
-      playError();
       setPosts(snapshot);
     }
   };
@@ -634,7 +626,6 @@ export default function AdminPage() {
     if (!target) return;
     const order: ClubEvent['status'][] = ['Open', 'Closing Soon', 'Closed'];
     const nextStatus = order[(order.indexOf(target.status) + 1) % order.length];
-    playClick();
     setEvents((prev) =>
       prev.map((ev) => (ev.id === eventId ? { ...ev, status: nextStatus } : ev))
     );
@@ -644,7 +635,6 @@ export default function AdminPage() {
       .update({ status: nextStatus })
       .eq('id', eventId);
     if (error) {
-      playError();
       setEvents((prev) =>
         prev.map((ev) =>
           ev.id === eventId ? { ...ev, status: target.status } : ev
@@ -700,7 +690,6 @@ export default function AdminPage() {
       .single();
 
     if (error || !data) {
-      playError();
       return false;
     }
 
@@ -723,12 +712,10 @@ export default function AdminPage() {
       status: data.status as ClubEvent['status'],
     };
     setEvents((prev) => [newEvent, ...prev]);
-    playSuccess();
     return true;
   };
 
   const handleDeleteEvent = async (eventId: string) => {
-    playClick();
     setEvents((prev) => prev.filter((ev) => ev.id !== eventId));
     const supabase = createClient();
     await supabase.from('events').delete().eq('id', eventId);
@@ -742,7 +729,6 @@ export default function AdminPage() {
     if (target.role === 'admin' && !isHeadAdmin) return;
 
     const nextRole: UserRole = target.role === 'admin' ? 'member' : 'admin';
-    playClick();
     setMembers((prev) =>
       prev.map((m) => (m.id === memberId ? { ...m, role: nextRole } : m))
     );
@@ -752,7 +738,6 @@ export default function AdminPage() {
       .update({ role: nextRole })
       .eq('id', memberId);
     if (error) {
-      playError();
       setMembers((prev) =>
         prev.map((m) => (m.id === memberId ? { ...m, role: target.role } : m))
       );
@@ -783,7 +768,6 @@ export default function AdminPage() {
     );
 
     if (error) {
-      playError();
       return;
     }
 
@@ -798,11 +782,9 @@ export default function AdminPage() {
       ...prev.filter((r) => r.userId !== targetUserId),
       record,
     ]);
-    playSuccess();
   };
 
   const removeModerationFromUser = async (targetUserId: string) => {
-    playClick();
     const snapshot = userModerations;
     setUserModerations((prev) => prev.filter((r) => r.userId !== targetUserId));
     const supabase = createClient();
@@ -811,7 +793,6 @@ export default function AdminPage() {
       .delete()
       .eq('user_id', targetUserId);
     if (error) {
-      playError();
       setUserModerations(snapshot);
     }
   };
@@ -821,7 +802,6 @@ export default function AdminPage() {
     const clean = newWordInput.trim().toLowerCase();
     if (!clean) return;
     if (bannedWords.some((w) => w.toLowerCase() === clean)) {
-      playError();
       return;
     }
     const supabase = createClient();
@@ -830,16 +810,13 @@ export default function AdminPage() {
       added_by: user.id,
     });
     if (error) {
-      playError();
       return;
     }
-    playSuccess();
     setBannedWords((prev) => [...prev, clean].sort());
     setNewWordInput('');
   };
 
   const handleRemoveBannedWord = async (word: string) => {
-    playClick();
     const snapshot = bannedWords;
     setBannedWords((prev) => prev.filter((w) => w !== word));
     const supabase = createClient();
@@ -848,42 +825,39 @@ export default function AdminPage() {
       .delete()
       .eq('word', word);
     if (error) {
-      playError();
       setBannedWords(snapshot);
     }
   };
 
   return (
     <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
-      {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#E6E4DD] pb-5 dark:border-[#222326]">
-        <div>
-          <div className="inline-flex items-center gap-1.5 rounded-md border border-amber-500/30 bg-amber-500/10 px-2.5 py-0.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            <span>
-              {isHeadAdmin ? 'Head Admin' : 'Club Lead'} · {user.name}
-            </span>
-          </div>
-          <h1 className="mt-2.5 text-xl font-semibold tracking-tight text-[#141517] dark:text-[#F7F8F8]">
-            Admin Dashboard
-          </h1>
+      {/* Centered Header */}
+      <div className="border-b border-white/[0.08] pb-6 text-center">
+        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400">
+          <ShieldCheck className="h-3.5 w-3.5" />
+          <span>
+            {isHeadAdmin ? 'Head Admin' : 'Club Lead'} · {user.name}
+          </span>
         </div>
+        <h1 className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-[#FAF9F6]">
+          Admin Dashboard
+        </h1>
 
-        <div className="grid grid-cols-3 gap-2.5">
-          <div className="liquid-glass-sm rounded-lg border px-3.5 py-2">
-            <p className="text-[11px] text-[#6E7075] dark:text-[#8A8F98]">Members</p>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-6">
+          <div className="border-l border-white/[0.08] pl-3 py-1">
+            <p className="text-[11px] text-[#6E7075] dark:text-[#B2B7C0]">Members</p>
             <p className="font-mono text-base font-semibold tabular-nums text-[#141517] dark:text-[#F7F8F8]">
               {members.length}
             </p>
           </div>
-          <div className="liquid-glass-sm rounded-lg border px-3.5 py-2">
-            <p className="text-[11px] text-[#6E7075] dark:text-[#8A8F98]">Posts</p>
+          <div className="border-l border-white/[0.08] pl-3 py-1">
+            <p className="text-[11px] text-[#6E7075] dark:text-[#B2B7C0]">Posts</p>
             <p className="font-mono text-base font-semibold tabular-nums text-[#141517] dark:text-[#F7F8F8]">
               {posts.length}
             </p>
           </div>
-          <div className="liquid-glass-sm rounded-lg border px-3.5 py-2">
-            <p className="text-[11px] text-[#6E7075] dark:text-[#8A8F98]">Events</p>
+          <div className="border-l border-white/[0.08] pl-3 py-1">
+            <p className="text-[11px] text-[#6E7075] dark:text-[#B2B7C0]">Events</p>
             <p className="font-mono text-base font-semibold tabular-nums text-[#141517] dark:text-[#F7F8F8]">
               {events.length}
             </p>
@@ -893,128 +867,57 @@ export default function AdminPage() {
 
       {/* Section Tabs */}
       <div
-        className="mt-5 flex flex-nowrap items-center gap-2 overflow-x-auto pb-1 sm:flex-wrap"
+        className="mt-5 flex flex-nowrap items-center gap-5 overflow-x-auto border-b border-white/[0.08] pb-2 sm:flex-wrap"
         role="tablist"
       >
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'posts'}
-          onClick={() => {
-            playTabSwitch();
-            setActiveTab('posts');
-          }}
-          className={`inline-flex shrink-0 items-center gap-2 rounded-md border px-3.5 py-1.5 text-xs font-semibold transition-all active:scale-[0.97] cursor-pointer ${
-            activeTab === 'posts'
-              ? 'border-[#141517] bg-[#141517] text-[#FAF9F6] dark:border-[#E2E4E9] dark:bg-[#E2E4E9] dark:text-[#08090A]'
-              : 'border-[#E6E4DD] bg-[#FFFFFF] text-[#6E7075] hover:bg-[#F4F3EF] dark:border-[#222326] dark:bg-[#101113] dark:text-[#8A8F98]'
-          }`}
-        >
-          <MessageSquare className="h-3.5 w-3.5" />
-          <span>Moderate Posts ({posts.length})</span>
-        </button>
-
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'events'}
-          onClick={() => {
-            playTabSwitch();
-            setActiveTab('events');
-          }}
-          className={`inline-flex shrink-0 items-center gap-2 rounded-md border px-3.5 py-1.5 text-xs font-semibold transition-all active:scale-[0.97] cursor-pointer ${
-            activeTab === 'events'
-              ? 'border-[#141517] bg-[#141517] text-[#FAF9F6] dark:border-[#E2E4E9] dark:bg-[#E2E4E9] dark:text-[#08090A]'
-              : 'border-[#E6E4DD] bg-[#FFFFFF] text-[#6E7075] hover:bg-[#F4F3EF] dark:border-[#222326] dark:bg-[#101113] dark:text-[#8A8F98]'
-          }`}
-        >
-          <CalendarPlus className="h-3.5 w-3.5" />
-          <span>Manage Events ({events.length})</span>
-        </button>
-
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'members'}
-          onClick={() => {
-            playTabSwitch();
-            setActiveTab('members');
-          }}
-          className={`inline-flex shrink-0 items-center gap-2 rounded-md border px-3.5 py-1.5 text-xs font-semibold transition-all active:scale-[0.97] cursor-pointer ${
-            activeTab === 'members'
-              ? 'border-[#141517] bg-[#141517] text-[#FAF9F6] dark:border-[#E2E4E9] dark:bg-[#E2E4E9] dark:text-[#08090A]'
-              : 'border-[#E6E4DD] bg-[#FFFFFF] text-[#6E7075] hover:bg-[#F4F3EF] dark:border-[#222326] dark:bg-[#101113] dark:text-[#8A8F98]'
-          }`}
-        >
-          <Users className="h-3.5 w-3.5" />
-          <span>Member Roles ({members.length})</span>
-        </button>
-
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'restricted'}
-          onClick={() => {
-            playTabSwitch();
-            setActiveTab('restricted');
-          }}
-          className={`inline-flex shrink-0 items-center gap-2 rounded-md border px-3.5 py-1.5 text-xs font-semibold transition-all active:scale-[0.97] cursor-pointer ${
-            activeTab === 'restricted'
-              ? 'border-[#141517] bg-[#141517] text-[#FAF9F6] dark:border-[#E2E4E9] dark:bg-[#E2E4E9] dark:text-[#08090A]'
-              : 'border-[#E6E4DD] bg-[#FFFFFF] text-[#6E7075] hover:bg-[#F4F3EF] dark:border-[#222326] dark:bg-[#101113] dark:text-[#8A8F98]'
-          }`}
-        >
-          <Ban className="h-3.5 w-3.5" />
-          <span>Restricted &amp; Banned ({activeModerations.length})</span>
-        </button>
-
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'words'}
-          onClick={() => {
-            playTabSwitch();
-            setActiveTab('words');
-          }}
-          className={`inline-flex shrink-0 items-center gap-2 rounded-md border px-3.5 py-1.5 text-xs font-semibold transition-all active:scale-[0.97] cursor-pointer ${
-            activeTab === 'words'
-              ? 'border-[#141517] bg-[#141517] text-[#FAF9F6] dark:border-[#E2E4E9] dark:bg-[#E2E4E9] dark:text-[#08090A]'
-              : 'border-[#E6E4DD] bg-[#FFFFFF] text-[#6E7075] hover:bg-[#F4F3EF] dark:border-[#222326] dark:bg-[#101113] dark:text-[#8A8F98]'
-          }`}
-        >
-          <Ban className="h-3.5 w-3.5" />
-          <span>Banned Words ({bannedWords.length})</span>
-        </button>
-
-        <button
-          type="button"
-          role="tab"
-          aria-selected={activeTab === 'feedback'}
-          onClick={() => {
-            playTabSwitch();
-            setActiveTab('feedback');
-          }}
-          className={`inline-flex shrink-0 items-center gap-2 rounded-md border px-3.5 py-1.5 text-xs font-semibold transition-all active:scale-[0.97] cursor-pointer ${
-            activeTab === 'feedback'
-              ? 'border-[#141517] bg-[#141517] text-[#FAF9F6] dark:border-[#E2E4E9] dark:bg-[#E2E4E9] dark:text-[#08090A]'
-              : 'border-[#E6E4DD] bg-[#FFFFFF] text-[#6E7075] hover:bg-[#F4F3EF] dark:border-[#222326] dark:bg-[#101113] dark:text-[#8A8F98]'
-          }`}
-        >
-          <Bug className="h-3.5 w-3.5" />
-          <span>
-            Bugs &amp; Feedback (
-            {feedbackReports.filter((r) => r.status === 'open').length})
-          </span>
-        </button>
+        {(
+          [
+            { key: 'posts', label: `Moderate Posts (${posts.length})`, icon: MessageSquare },
+            { key: 'events', label: `Manage Events (${events.length})`, icon: CalendarPlus },
+            { key: 'members', label: `Member Roles (${members.length})`, icon: Users },
+            { key: 'restricted', label: `Restricted & Banned (${activeModerations.length})`, icon: Ban },
+            { key: 'words', label: `Banned Words (${bannedWords.length})`, icon: Ban },
+            {
+              key: 'feedback',
+              label: `Bugs & Feedback (${feedbackReports.filter((r) => r.status === 'open').length})`,
+              icon: Bug,
+            },
+          ] as const
+        ).map(({ key, label, icon: Icon }) => {
+          const active = activeTab === key;
+          return (
+            <motion.button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              whileTap={TAP_FEEDBACK}
+              onClick={() => setActiveTab(key)}
+              className={`relative inline-flex shrink-0 items-center gap-2 pb-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                active ? 'text-[#FAF9F6]' : 'text-[#B2B7C0] hover:text-[#FAF9F6]'
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              <span>{label}</span>
+              {active && (
+                <motion.span
+                  layoutId="admin-section-tab"
+                  transition={APPLE_SPRING}
+                  className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
+                />
+              )}
+            </motion.button>
+          );
+        })}
       </div>
 
       {/* Tab 1: Moderate Posts */}
       {activeTab === 'posts' && (
-        <section className="mt-5 space-y-3">
+        <section className="mt-5 divide-y divide-white/[0.08]">
           {posts.map((post) => (
             <div
               key={post.id}
-              className="liquid-glass flex flex-wrap items-center justify-between gap-4 rounded-xl border p-4"
+              className="flex flex-wrap items-center justify-between gap-4 py-4"
             >
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
@@ -1031,7 +934,7 @@ export default function AdminPage() {
                       Locked
                     </span>
                   )}
-                  <span className="text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                  <span className="text-xs text-[#6B7280] dark:text-[#B8BDC7]">
                     by {post.authorName} · {post.timestamp}
                   </span>
                 </div>
@@ -1110,11 +1013,11 @@ export default function AdminPage() {
             />
           </div>
 
-          <div className="space-y-3">
+          <div className="divide-y divide-white/[0.08]">
             {events.map((ev) => (
               <div
                 key={ev.id}
-                className="liquid-glass flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4"
+                className="flex flex-wrap items-center justify-between gap-3 py-4"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
@@ -1126,7 +1029,7 @@ export default function AdminPage() {
                         Other College
                       </span>
                     )}
-                    <span className="font-mono text-xs text-[#6B7280] dark:text-[#9CA3AF]">
+                    <span className="font-mono text-xs text-[#6B7280] dark:text-[#B8BDC7]">
                       {ev.date} · {ev.teamSizeLimit}
                     </span>
                   </div>
@@ -1177,7 +1080,7 @@ export default function AdminPage() {
             return (
               <div
                 key={member.id}
-                className="liquid-glass flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4"
+                className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-4 pb-2"
               >
                 <div className="flex items-center gap-3">
                   <span
@@ -1198,7 +1101,7 @@ export default function AdminPage() {
                         </span>
                       )}
                     </div>
-                    <p className="font-mono text-[11px] text-[#6E7075] dark:text-[#8A8F98]">
+                    <p className="font-mono text-[11px] text-[#6E7075] dark:text-[#B2B7C0]">
                       {member.rollNumber} · {member.track}
                     </p>
                   </div>
@@ -1258,12 +1161,12 @@ export default function AdminPage() {
 
       {/* Tab 4: Restricted & Banned Users */}
       {activeTab === 'restricted' && (
-        <section className="mt-5 space-y-3">
+        <section className="mt-5 divide-y divide-white/[0.08]">
           {activeModerations.length > 0 ? (
             activeModerations.map((rec) => (
               <div
                 key={rec.userId}
-                className="liquid-glass flex flex-wrap items-center justify-between gap-4 rounded-xl border p-4"
+                className="flex flex-wrap items-center justify-between gap-4 py-4"
               >
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -1289,7 +1192,7 @@ export default function AdminPage() {
                       </span>
                     </span>
                   </div>
-                  <p className="mt-1 font-mono text-[11px] text-[#6E7075] dark:text-[#8A8F98]">
+                  <p className="mt-1 font-mono text-[11px] text-[#6E7075] dark:text-[#B2B7C0]">
                     {rec.expiresAt !== null
                       ? `Expires: ${new Date(rec.expiresAt).toLocaleString()}`
                       : 'Duration: Indefinite'}
@@ -1332,7 +1235,7 @@ export default function AdminPage() {
               </div>
             ))
           ) : (
-            <div className="liquid-glass rounded-xl border border-dashed p-10 text-center">
+            <div className="py-12 text-center">
               <p className="text-sm font-medium text-[#141517] dark:text-[#F7F8F8]">
                 No restricted or banned users
               </p>
@@ -1343,7 +1246,7 @@ export default function AdminPage() {
 
       {/* Tab 4: Banned Words Filter */}
       {activeTab === 'words' && (
-        <section className="liquid-glass mt-5 max-w-2xl rounded-xl border p-5">
+        <section className="mt-5 max-w-2xl border-t border-white/[0.08] pt-5">
           <h2 className="text-sm font-semibold text-[#141517] dark:text-[#F7F8F8]">
             Restricted Words &amp; Phrases
           </h2>
@@ -1354,7 +1257,7 @@ export default function AdminPage() {
               value={newWordInput}
               onChange={(e) => setNewWordInput(e.target.value)}
               placeholder="Add restricted word or phrase..."
-              className="flex-1 rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141517] placeholder-[#6E7075] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8] dark:placeholder-[#8A8F98]"
+              className="flex-1 rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141517] placeholder-[#6E7075] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8] dark:placeholder-[#B2B7C0]"
             />
             <button
               type="submit"
@@ -1385,7 +1288,7 @@ export default function AdminPage() {
                 </span>
               ))
             ) : (
-              <p className="text-xs text-[#6E7075] dark:text-[#8A8F98]">
+              <p className="text-xs text-[#6E7075] dark:text-[#B2B7C0]">
                 No restricted words configured.
               </p>
             )}
@@ -1395,12 +1298,12 @@ export default function AdminPage() {
 
       {/* Tab 5: Bugs & Feedback */}
       {activeTab === 'feedback' && (
-        <section className="mt-5 space-y-3">
+        <section className="mt-5 divide-y divide-white/[0.08]">
           {feedbackReports.length > 0 ? (
             feedbackReports.map((report) => (
               <div
                 key={report.id}
-                className="liquid-glass flex flex-wrap items-start justify-between gap-4 rounded-xl border p-4"
+                className="flex flex-wrap items-start justify-between gap-4 py-4"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -1422,7 +1325,7 @@ export default function AdminPage() {
                     >
                       {report.status === 'resolved' ? 'Resolved' : 'Open'}
                     </span>
-                    <span className="text-[11px] text-[#6E7075] dark:text-[#8A8F98]">
+                    <span className="text-[11px] text-[#6E7075] dark:text-[#B2B7C0]">
                       by {report.authorName}
                       {report.authorEmail ? ` (${report.authorEmail})` : ''} ·{' '}
                       {report.timestamp}
@@ -1431,7 +1334,7 @@ export default function AdminPage() {
                   <h3 className="mt-1.5 text-sm font-semibold text-[#141517] dark:text-[#F7F8F8]">
                     {report.title}
                   </h3>
-                  <p className="mt-1 whitespace-pre-wrap text-xs text-[#6E7075] dark:text-[#8A8F98]">
+                  <p className="mt-1 whitespace-pre-wrap text-xs text-[#6E7075] dark:text-[#B2B7C0]">
                     {report.description}
                   </p>
                   {report.imageUrls.length > 0 && (
@@ -1462,7 +1365,7 @@ export default function AdminPage() {
                     onClick={() => toggleFeedbackStatus(report.id)}
                     className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-all active:scale-[0.97] cursor-pointer ${
                       report.status === 'resolved'
-                        ? 'border-[#E6E4DD] bg-[#FFFFFF] text-[#6E7075] hover:text-[#141517] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#8A8F98]'
+                        ? 'border-[#E6E4DD] bg-[#FFFFFF] text-[#6E7075] hover:text-[#141517] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#B2B7C0]'
                         : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-400'
                     }`}
                   >
@@ -1484,7 +1387,7 @@ export default function AdminPage() {
               </div>
             ))
           ) : (
-            <div className="liquid-glass rounded-xl border border-dashed p-10 text-center">
+            <div className="py-12 text-center">
               <p className="text-sm font-medium text-[#141517] dark:text-[#F7F8F8]">
                 No bug reports or feedback yet
               </p>

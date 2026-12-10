@@ -17,6 +17,7 @@ export interface Comment {
   authorAvatarUrl?: string;
   timestamp: string;
   content: string;
+  isEdited?: boolean;
   upvotes?: number;
   isUpvoted?: boolean;
 }
@@ -223,7 +224,6 @@ export interface StudentProfile {
 
 export interface UserPreferences {
   theme: 'light' | 'dark';
-  soundEnabled: boolean;
   hackathonAlerts: boolean;
   weeklyDigest: boolean;
 }
@@ -307,8 +307,7 @@ export const DEFAULT_STUDENT_PROFILE: StudentProfile = {
 };
 
 export const DEFAULT_PREFERENCES: UserPreferences = {
-  theme: 'light',
-  soundEnabled: true,
+  theme: 'dark',
   hackathonAlerts: true,
   weeklyDigest: true,
 };

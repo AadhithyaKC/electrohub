@@ -88,7 +88,7 @@ export default function Image() {
               borderRadius: '8px',
               backgroundColor: '#101113',
               border: '1px solid #222326',
-              color: '#8A8F98',
+              color: '#B2B7C0',
               fontSize: '18px',
               fontWeight: 500,
             }}
@@ -121,7 +121,7 @@ export default function Image() {
             style={{
               fontSize: '26px',
               lineHeight: 1.45,
-              color: '#8A8F98',
+              color: '#B2B7C0',
             }}
           >
             ECE &amp; engineering student collective for hardware builds, hackathon

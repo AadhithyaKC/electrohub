@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { GraduationCap, Plus, X } from 'lucide-react';
 import type { TechDomain } from '@/data/mockData';
-import { playClick, playError, playSuccess, playTabSwitch } from '@/lib/sound';
+import { BACKDROP_VARIANTS, MODAL_VARIANTS } from '@/lib/motion';
 
 export interface CreateFacultyPayload {
   name: string;
@@ -66,10 +67,7 @@ export default function CreateFacultyModal({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
-
   const toggleDomain = (domain: TechDomain) => {
-    playTabSwitch();
     setPrimaryDomains((prev) =>
       prev.includes(domain)
         ? prev.filter((d) => d !== domain)
@@ -88,7 +86,6 @@ export default function CreateFacultyModal({
       );
       setNewDomainInput('');
     } catch (err) {
-      playError();
       setErrorMsg(
         err instanceof Error ? err.message : 'Failed to add technical domain.'
       );
@@ -118,7 +115,6 @@ export default function CreateFacultyModal({
     if (submitting) return;
 
     if (!name.trim() || !email.trim() || !labLocation.trim() || !officeStart || !officeEnd) {
-      playError();
       setErrorMsg('Name, email, lab location, and office hours (start & end) are required.');
       return;
     }
@@ -139,10 +135,8 @@ export default function CreateFacultyModal({
         equipmentAvailable: splitCsv(equipmentInput),
         bio: bio.trim(),
       });
-      playSuccess();
       onClose();
     } catch (err) {
-      playError();
       setErrorMsg(
         err instanceof Error ? err.message : 'Failed to add faculty member.'
       );
@@ -152,15 +146,26 @@ export default function CreateFacultyModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-md"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="create-faculty-modal-title"
-      onClick={onClose}
-    >
-      <div
-        className="animate-modal-in max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#E6E4DD]/80 bg-[#FFFFFF]/85 p-6 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_24px_60px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.65)] dark:border-[#222326] dark:bg-[#101113]/85 dark:shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.05)]"
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          key="create-faculty-backdrop"
+          variants={BACKDROP_VARIANTS}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="create-faculty-modal-title"
+          onClick={onClose}
+        >
+      <motion.div
+        variants={MODAL_VARIANTS}
+        initial="initial"
+        animate="animate"
+        exit="exit"
+        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#E6E4DD]/80 bg-[#FFFFFF]/85 p-6 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_24px_60px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.65)] dark:border-[#222326] dark:bg-[#101113]/85 dark:shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.05)]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[#E6E4DD] pb-4 dark:border-[#222326]">
@@ -176,11 +181,10 @@ export default function CreateFacultyModal({
           <button
             type="button"
             onClick={() => {
-              playClick();
               onClose();
             }}
             aria-label="Close modal"
-            className="rounded-md p-1.5 text-[#6E7075] transition-colors hover:bg-[#F4F3EF] hover:text-[#141517] cursor-pointer dark:text-[#8A8F98] dark:hover:bg-[#17181B] dark:hover:text-[#F7F8F8]"
+            className="rounded-md p-1.5 text-[#6E7075] transition-colors hover:bg-[#F4F3EF] hover:text-[#141517] cursor-pointer dark:text-[#B2B7C0] dark:hover:bg-[#17181B] dark:hover:text-[#F7F8F8]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -248,7 +252,7 @@ export default function CreateFacultyModal({
 
           {/* Primary Domains (matching metric) */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#6E7075] dark:text-[#8A8F98]">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#6E7075] dark:text-[#B2B7C0]">
               Primary Technical Domains
             </label>
             {availableDomains.length > 0 ? (
@@ -263,7 +267,7 @@ export default function CreateFacultyModal({
                       className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-all active:scale-[0.97] cursor-pointer ${
                         active
                           ? 'border-[#141517] bg-[#141517] text-[#FAF9F6] dark:border-[#E2E4E9] dark:bg-[#E2E4E9] dark:text-[#08090A]'
-                          : 'border-[#E6E4DD] bg-[#F4F3EF] text-[#6E7075] hover:text-[#141517] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#8A8F98]'
+                          : 'border-[#E6E4DD] bg-[#F4F3EF] text-[#6E7075] hover:text-[#141517] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#B2B7C0]'
                       }`}
                     >
                       {domain}
@@ -272,7 +276,7 @@ export default function CreateFacultyModal({
                 })}
               </div>
             ) : (
-              <p className="mt-2 text-xs text-[#6E7075] dark:text-[#8A8F98]">
+              <p className="mt-2 text-xs text-[#6E7075] dark:text-[#B2B7C0]">
                 No technical domains added yet. Add one below.
               </p>
             )}
@@ -401,7 +405,6 @@ export default function CreateFacultyModal({
             <button
               type="button"
               onClick={() => {
-                playClick();
                 onClose();
               }}
               className="rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-4 py-2 text-sm font-medium text-[#141517] hover:bg-[#F4F3EF] cursor-pointer dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8]"
@@ -417,7 +420,9 @@ export default function CreateFacultyModal({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+        </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

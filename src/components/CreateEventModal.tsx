@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import { CalendarPlus, ExternalLink, X } from 'lucide-react';
 import { normalizeExternalUrl, type EventScope, type EventType } from '@/data/mockData';
-import { playClick, playError, playSuccess, playTabSwitch } from '@/lib/sound';
+import { BACKDROP_VARIANTS, MODAL_VARIANTS } from '@/lib/motion';
 
 export interface CreateEventPayload {
   title: string;
@@ -92,13 +93,10 @@ export default function CreateEventModal({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen, onClose]);
 
-  if (!isOpen) return null;
-
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (submitting) return;
     if (!title.trim() || !description.trim()) {
-      playError();
       setErrorMsg('Title and description are required.');
       return;
     }
@@ -125,10 +123,8 @@ export default function CreateEventModal({
         description: description.trim(),
         tags,
       });
-      playSuccess();
       onClose();
     } catch (err) {
-      playError();
       setErrorMsg(
         err instanceof Error ? err.message : 'Failed to create event.'
       );
@@ -138,15 +134,26 @@ export default function CreateEventModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-md"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="create-event-modal-title"
-      onClick={onClose}
-    >
-      <div
-        className="animate-modal-in max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#E6E4DD]/80 bg-[#FFFFFF]/85 p-6 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_24px_60px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.65)] dark:border-[#222326] dark:bg-[#101113]/85 dark:shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.05)]"
+    <AnimatePresence>
+      {isOpen && (
+        <motion.div
+          key="create-event-backdrop"
+          variants={BACKDROP_VARIANTS}
+          initial="initial"
+          animate="animate"
+          exit="exit"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-md"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="create-event-modal-title"
+          onClick={onClose}
+        >
+      <motion.div
+        variants={MODAL_VARIANTS}
+        initial="initial"
+        animate="animate"
+        exit="exit"
+        className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#E6E4DD]/80 bg-[#FFFFFF]/85 p-6 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_24px_60px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.65)] dark:border-[#222326] dark:bg-[#101113]/85 dark:shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.05)]"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between border-b border-[#E6E4DD] pb-4 dark:border-[#222326]">
@@ -162,11 +169,10 @@ export default function CreateEventModal({
           <button
             type="button"
             onClick={() => {
-              playClick();
               onClose();
             }}
             aria-label="Close modal"
-            className="rounded-md p-1.5 text-[#6E7075] transition-colors hover:bg-[#F4F3EF] hover:text-[#141517] cursor-pointer dark:text-[#8A8F98] dark:hover:bg-[#17181B] dark:hover:text-[#F7F8F8]"
+            className="rounded-md p-1.5 text-[#6E7075] transition-colors hover:bg-[#F4F3EF] hover:text-[#141517] cursor-pointer dark:text-[#B2B7C0] dark:hover:bg-[#17181B] dark:hover:text-[#F7F8F8]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -175,7 +181,7 @@ export default function CreateEventModal({
         <form onSubmit={handleSubmit} className="mt-5 space-y-4">
           {/* Scope Pills */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#6E7075] dark:text-[#8A8F98]">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#6E7075] dark:text-[#B2B7C0]">
               Host
             </label>
             <div className="mt-2 flex flex-wrap gap-2">
@@ -191,13 +197,12 @@ export default function CreateEventModal({
                     key={opt.value}
                     type="button"
                     onClick={() => {
-                      playTabSwitch();
                       setScope(opt.value);
                     }}
                     className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-all active:scale-[0.97] cursor-pointer ${
                       active
                         ? 'border-[#141517] bg-[#141517] text-[#FAF9F6] dark:border-[#E2E4E9] dark:bg-[#E2E4E9] dark:text-[#08090A]'
-                        : 'border-[#E6E4DD] bg-[#F4F3EF] text-[#6E7075] hover:text-[#141517] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#8A8F98]'
+                        : 'border-[#E6E4DD] bg-[#F4F3EF] text-[#6E7075] hover:text-[#141517] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#B2B7C0]'
                     }`}
                   >
                     {opt.label}
@@ -209,7 +214,7 @@ export default function CreateEventModal({
 
           {/* Type Pills */}
           <div>
-            <label className="block text-xs font-semibold uppercase tracking-wider text-[#6E7075] dark:text-[#8A8F98]">
+            <label className="block text-xs font-semibold uppercase tracking-wider text-[#6E7075] dark:text-[#B2B7C0]">
               Event Type
             </label>
             <div className="mt-2 flex flex-wrap gap-2">
@@ -220,13 +225,12 @@ export default function CreateEventModal({
                     key={item}
                     type="button"
                     onClick={() => {
-                      playTabSwitch();
                       setType(item);
                     }}
                     className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-all active:scale-[0.97] cursor-pointer ${
                       active
                         ? 'border-[#141517] bg-[#141517] text-[#FAF9F6] dark:border-[#E2E4E9] dark:bg-[#E2E4E9] dark:text-[#08090A]'
-                        : 'border-[#E6E4DD] bg-[#F4F3EF] text-[#6E7075] hover:text-[#141517] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#8A8F98]'
+                        : 'border-[#E6E4DD] bg-[#F4F3EF] text-[#6E7075] hover:text-[#141517] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#B2B7C0]'
                     }`}
                   >
                     {item}
@@ -405,7 +409,6 @@ export default function CreateEventModal({
             <button
               type="button"
               onClick={() => {
-                playClick();
                 onClose();
               }}
               className="rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-4 py-2 text-sm font-medium text-[#141517] hover:bg-[#F4F3EF] cursor-pointer dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8]"
@@ -421,7 +424,9 @@ export default function CreateEventModal({
             </button>
           </div>
         </form>
-      </div>
-    </div>
+        </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

@@ -4,8 +4,11 @@ import { Suspense, useEffect, useMemo, useRef, useState, type ChangeEvent, type 
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { motion } from 'motion/react';
+import { APPLE_SPRING, TAP_FEEDBACK } from '@/lib/motion';
 import {
   ArrowUpRight,
+  Bookmark,
   BookmarkMinus,
   CalendarDays,
   Camera,
@@ -20,7 +23,6 @@ import {
   Settings,
   Trash2,
   TrendingUp,
-  User,
   Users,
 } from 'lucide-react';
 
@@ -52,7 +54,6 @@ import {
 import { compressAvatarFile } from '@/lib/imageCompress';
 import { formatRelativeTimestamp } from '@/lib/supabase/feed';
 import { createClient } from '@/lib/supabase/client';
-import { playClick, playError, playSuccess, playTabSwitch } from '@/lib/sound';
 
 const YEAR_OPTIONS = ['1st Year', '2nd Year', '3rd Year', '4th Year'] as const;
 const DEPARTMENT_OPTIONS = ['ECE'] as const;
@@ -79,7 +80,7 @@ function parseYearAndDepartment(yearLabel: string): {
   return { year: yearMatch, department: deptMatch };
 }
 
-type ActivityTab = 'posts' | 'events' | 'faculty';
+type ActivityTab = 'posts' | 'saved' | 'events' | 'faculty';
 
 const EMPTY_PROFILE: StudentProfile = {
   displayName: 'Member',
@@ -164,6 +165,9 @@ function ProfileContent() {
 
   const [profile, setProfile] = useState<StudentProfile>(EMPTY_PROFILE);
   const [myPosts, setMyPosts] = useState<Post[]>([]);
+  const [savedPosts, setSavedPosts] = useState<
+    Array<{ id: string; title: string; category: string; timestamp: string }>
+  >([]);
   const [myEvents, setMyEvents] = useState<ClubEvent[]>([]);
   const [myFaculty, setMyFaculty] = useState<FacultyMember[]>([]);
   const [postDates, setPostDates] = useState<string[]>([]);
@@ -321,6 +325,39 @@ function ProfileContent() {
       setPostDates(rawPosts.map((p) => p.created_at));
       setCommentDates((commentsRes.data ?? []).map((c) => c.created_at));
 
+      try {
+        const rawSaved = localStorage.getItem(
+          `electrohub_saved_posts_v1_${targetUserId}`
+        );
+        const parsedSaved = rawSaved ? JSON.parse(rawSaved) : [];
+        const savedIds: string[] = Array.isArray(parsedSaved)
+          ? parsedSaved
+          : parsedSaved && typeof parsedSaved === 'object'
+          ? Object.keys(parsedSaved)
+          : [];
+        if (savedIds.length > 0) {
+          const { data: savedRows } = await supabase
+            .from('posts')
+            .select('id, title, category, created_at')
+            .in('id', savedIds)
+            .order('created_at', { ascending: false });
+          if (savedRows) {
+            setSavedPosts(
+              savedRows.map((row) => ({
+                id: row.id,
+                title: row.title,
+                category: row.category,
+                timestamp: formatRelativeTimestamp(row.created_at),
+              }))
+            );
+          }
+        } else {
+          setSavedPosts([]);
+        }
+      } catch {
+        setSavedPosts([]);
+      }
+
       const mappedEvents: ClubEvent[] = [];
       (eventsRegRes.data ?? []).forEach((row) => {
         const ev = Array.isArray(row.event) ? row.event[0] : row.event;
@@ -416,11 +453,9 @@ function ProfileContent() {
       setProfile((prev) => ({ ...prev, avatarUrl: publicUrl }));
       setDraftProfile((prev) => ({ ...prev, avatarUrl: publicUrl }));
       await refreshProfile();
-      playSuccess();
       setSavedBanner(true);
       setTimeout(() => setSavedBanner(false), 2200);
     } catch (err) {
-      playError();
       setProfileError(
         err instanceof Error ? err.message : 'Could not upload profile photo.'
       );
@@ -432,7 +467,6 @@ function ProfileContent() {
 
   const handleRemoveAvatar = async () => {
     if (!user) return;
-    playClick();
     const supabase = createClient();
     await supabase.storage
       .from('post-images')
@@ -485,7 +519,6 @@ function ProfileContent() {
         .maybeSingle();
 
       if (error || !data) {
-        playError();
         setProfileError(error?.message || 'Could not save profile changes.');
         return;
       }
@@ -502,7 +535,6 @@ function ProfileContent() {
       setProfile(nextProfile);
       setDraftProfile(nextProfile);
       await refreshProfile();
-      playSuccess();
       setIsEditing(false);
       setSavedBanner(true);
       setTimeout(() => setSavedBanner(false), 2200);
@@ -516,7 +548,6 @@ function ProfileContent() {
 
   const handleUnsaveFaculty = async (facultyId: string) => {
     if (!user || !isOwnProfile) return;
-    playClick();
     const snapshot = myFaculty;
     setMyFaculty((prev) => prev.filter((f) => f.id !== facultyId));
     const supabase = createClient();
@@ -526,7 +557,6 @@ function ProfileContent() {
       .eq('user_id', user.id)
       .eq('faculty_id', facultyId);
     if (error) {
-      playError();
       setMyFaculty(snapshot);
     }
   };
@@ -602,18 +632,15 @@ function ProfileContent() {
 
   return (
     <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
-      {/* Minimal Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E4DD] pb-5 dark:border-[#222326]">
-        <div className="flex items-center gap-2.5">
-          <User className="h-5 w-5 text-[#3B82F6]" />
-          <h1 className="text-xl font-semibold tracking-tight text-[#141517] dark:text-[#F7F8F8]">
-            Profile &amp; Insights
-          </h1>
-        </div>
+      {/* Centered Header */}
+      <div className="border-b border-white/[0.08] pb-6 text-center">
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#FAF9F6]">
+          Profile &amp; Insights
+        </h1>
 
-        <div className="flex items-center gap-2">
+        <div className="mt-3 flex items-center justify-center gap-3">
           {savedBanner && (
-            <div className="inline-flex items-center gap-1.5 rounded-md border border-emerald-500/30 bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-400">
               <Check className="h-3.5 w-3.5" />
               <span>Saved</span>
             </div>
@@ -621,8 +648,7 @@ function ProfileContent() {
           {isOwnProfile && (
             <Link
               href="/settings"
-              onClick={() => playClick()}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#E6E4DD] bg-[#FFFFFF]/85 px-3 py-1.5 text-xs font-medium text-[#141517] transition-all hover:bg-[#F4F3EF] active:scale-[0.97] dark:border-[#222326] dark:bg-[#101113]/85 dark:text-[#F7F8F8] dark:hover:bg-[#17181B]"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#B2B7C0] transition-colors hover:text-[#FAF9F6]"
             >
               <Settings className="h-3.5 w-3.5" />
               <span>Settings</span>
@@ -633,9 +659,9 @@ function ProfileContent() {
 
       {/* Main Layout */}
       <div className="mt-6 grid grid-cols-1 items-start gap-6 xl:grid-cols-[360px_minmax(0,1fr)]">
-        {/* Left: Student Identity Card & Connection Stats */}
+        {/* Left: Student Identity & Connection Stats */}
         <div className="space-y-4">
-          <section className="liquid-glass-legacy rounded-xl border p-6">
+          <section className="border-b border-white/[0.08] pb-5">
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-center gap-3.5">
                 <div className="relative shrink-0">
@@ -657,7 +683,6 @@ function ProfileContent() {
                         type="button"
                         disabled={avatarCompressing}
                         onClick={() => {
-                          playClick();
                           avatarInputRef.current?.click();
                         }}
                         title="Upload profile picture (WebP compressed)"
@@ -681,7 +706,7 @@ function ProfileContent() {
                     {profile.displayName}
                   </h2>
                   {(profile.rollNumber || profile.year) && (
-                    <p className="font-mono text-xs text-[#6E7075] dark:text-[#8A8F98]">
+                    <p className="font-mono text-xs text-[#6E7075] dark:text-[#B2B7C0]">
                       {[profile.rollNumber, profile.year].filter(Boolean).join(' · ')}
                     </p>
                   )}
@@ -702,7 +727,6 @@ function ProfileContent() {
                 <button
                   type="button"
                   onClick={() => {
-                    playClick();
                     setDraftProfile(profile);
                     const parsed = parseYearAndDepartment(profile.year);
                     setDraftYear(parsed.year);
@@ -719,7 +743,7 @@ function ProfileContent() {
 
             {!isEditing ? (
               <div className="mt-5 space-y-4">
-                <p className="text-sm leading-relaxed text-[#6E7075] dark:text-[#8A8F98]">
+                <p className="text-sm leading-relaxed text-[#6E7075] dark:text-[#B2B7C0]">
                   {profile.bio ||
                     (isOwnProfile
                       ? 'Add your bio and links using Edit.'
@@ -758,7 +782,7 @@ function ProfileContent() {
               >
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs font-medium text-[#6E7075] dark:text-[#8A8F98]">
+                    <label className="block text-xs font-medium text-[#6E7075] dark:text-[#B2B7C0]">
                       Display Name
                     </label>
                     <input
@@ -775,7 +799,7 @@ function ProfileContent() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#6E7075] dark:text-[#8A8F98]">
+                    <label className="block text-xs font-medium text-[#6E7075] dark:text-[#B2B7C0]">
                       Roll Number
                     </label>
                     <input
@@ -796,7 +820,7 @@ function ProfileContent() {
                   <div>
                     <label
                       htmlFor="profile-year-select"
-                      className="block text-xs font-medium text-[#6E7075] dark:text-[#8A8F98]"
+                      className="block text-xs font-medium text-[#6E7075] dark:text-[#B2B7C0]"
                     >
                       Year
                     </label>
@@ -817,7 +841,7 @@ function ProfileContent() {
                   <div>
                     <label
                       htmlFor="profile-dept-select"
-                      className="block text-xs font-medium text-[#6E7075] dark:text-[#8A8F98]"
+                      className="block text-xs font-medium text-[#6E7075] dark:text-[#B2B7C0]"
                     >
                       Department
                     </label>
@@ -838,7 +862,7 @@ function ProfileContent() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-medium text-[#6E7075] dark:text-[#8A8F98]">
+                  <label className="block text-xs font-medium text-[#6E7075] dark:text-[#B2B7C0]">
                     Bio
                   </label>
                   <textarea
@@ -853,7 +877,7 @@ function ProfileContent() {
 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div>
-                    <label className="block text-xs font-medium text-[#6E7075] dark:text-[#8A8F98]">
+                    <label className="block text-xs font-medium text-[#6E7075] dark:text-[#B2B7C0]">
                       GitHub URL
                     </label>
                     <input
@@ -870,7 +894,7 @@ function ProfileContent() {
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium text-[#6E7075] dark:text-[#8A8F98]">
+                    <label className="block text-xs font-medium text-[#6E7075] dark:text-[#B2B7C0]">
                       LinkedIn URL
                     </label>
                     <input
@@ -915,9 +939,9 @@ function ProfileContent() {
           </section>
 
           {/* Connection & Post Stats */}
-          <section className="grid grid-cols-2 gap-3">
-            <div className="liquid-glass-legacy rounded-xl border p-4">
-              <div className="flex items-center justify-between text-xs text-[#6E7075] dark:text-[#8A8F98]">
+          <section className="grid grid-cols-2 gap-4 pt-1">
+            <div className="border-l border-white/[0.08] pl-3.5 py-1">
+              <div className="flex items-center justify-between text-xs text-[#6E7075] dark:text-[#B2B7C0]">
                 <span>Connections</span>
                 <Users className="h-3.5 w-3.5 text-[#3B82F6]" />
               </div>
@@ -925,8 +949,8 @@ function ProfileContent() {
                 {friendsCount}
               </p>
             </div>
-            <div className="liquid-glass-legacy rounded-xl border p-4">
-              <div className="flex items-center justify-between text-xs text-[#6E7075] dark:text-[#8A8F98]">
+            <div className="border-l border-white/[0.08] pl-3.5 py-1">
+              <div className="flex items-center justify-between text-xs text-[#6E7075] dark:text-[#B2B7C0]">
                 <span>Posts</span>
                 <MessageSquare className="h-3.5 w-3.5 text-[#3B82F6]" />
               </div>
@@ -939,18 +963,17 @@ function ProfileContent() {
 
         {/* Right: Linear-Inspired Activity Insights + Itemized Tabs */}
         <div className="space-y-5">
-          {/* 3 KPI Summary Tiles (Bench Hours removed; Score Formula behind chevron) */}
-          <section className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="liquid-glass-legacy rounded-xl border p-4">
-              <div className="flex items-center justify-between text-[11px] font-medium text-[#6E7075] dark:text-[#8A8F98]">
+          {/* 3 KPI Summary Metrics */}
+          <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+            <div className="border-l border-white/[0.08] pl-4 py-1">
+              <div className="flex items-center justify-between text-[11px] font-medium text-[#6E7075] dark:text-[#B2B7C0]">
                 <button
                   type="button"
                   onClick={() => {
-                    playClick();
                     setFormulaOpen((prev) => !prev);
                   }}
                   aria-expanded={formulaOpen}
-                  className="inline-flex items-center gap-1 text-[#6E7075] transition-colors hover:text-[#141517] cursor-pointer dark:text-[#8A8F98] dark:hover:text-[#F7F8F8]"
+                  className="inline-flex items-center gap-1 text-[#6E7075] transition-colors hover:text-[#141517] cursor-pointer dark:text-[#B2B7C0] dark:hover:text-[#F7F8F8]"
                 >
                   <span>Contribution</span>
                   <ChevronRight
@@ -964,12 +987,12 @@ function ProfileContent() {
               <p className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-[#141517] dark:text-[#F7F8F8]">
                 {metrics.score}
               </p>
-              <p className="mt-0.5 font-mono text-[11px] text-[#6E7075] dark:text-[#8A8F98]">
+              <p className="mt-0.5 font-mono text-[11px] text-[#6E7075] dark:text-[#B2B7C0]">
                 Live club score
               </p>
 
               {formulaOpen && (
-                <div className="mt-3 space-y-1 border-t border-[#E6E4DD] pt-2.5 font-mono text-[11px] text-[#6E7075] dark:border-[#222326] dark:text-[#8A8F98]">
+                <div className="mt-3 space-y-1 border-t border-[#E6E4DD] pt-2.5 font-mono text-[11px] text-[#6E7075] dark:border-[#222326] dark:text-[#B2B7C0]">
                   <div className="flex justify-between">
                     <span>
                       {metrics.postsCount} posts × {SCORE_WEIGHTS.post}
@@ -1006,28 +1029,28 @@ function ProfileContent() {
               )}
             </div>
 
-            <div className="liquid-glass-legacy rounded-xl border p-4">
-              <div className="flex items-center justify-between text-[11px] font-medium text-[#6E7075] dark:text-[#8A8F98]">
+            <div className="border-l border-white/[0.08] pl-4 py-1">
+              <div className="flex items-center justify-between text-[11px] font-medium text-[#6E7075] dark:text-[#B2B7C0]">
                 <span>Active Streak</span>
                 <Flame className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
               </div>
               <p className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-[#141517] dark:text-[#F7F8F8]">
                 {streakStats.current}d
               </p>
-              <p className="mt-0.5 font-mono text-[11px] text-[#6E7075] dark:text-[#8A8F98]">
+              <p className="mt-0.5 font-mono text-[11px] text-[#6E7075] dark:text-[#B2B7C0]">
                 Best: {streakStats.best}d
               </p>
             </div>
 
-            <div className="liquid-glass-legacy rounded-xl border p-4">
-              <div className="flex items-center justify-between text-[11px] font-medium text-[#6E7075] dark:text-[#8A8F98]">
+            <div className="border-l border-white/[0.08] pl-4 py-1">
+              <div className="flex items-center justify-between text-[11px] font-medium text-[#6E7075] dark:text-[#B2B7C0]">
                 <span>Replies</span>
                 <MessageSquare className="h-3.5 w-3.5 text-[#3B82F6]" />
               </div>
               <p className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-[#141517] dark:text-[#F7F8F8]">
                 {metrics.helpfulReplies}
               </p>
-              <p className="mt-0.5 font-mono text-[11px] text-[#6E7075] dark:text-[#8A8F98]">
+              <p className="mt-0.5 font-mono text-[11px] text-[#6E7075] dark:text-[#B2B7C0]">
                 {metrics.upvotesReceived} upvotes
               </p>
             </div>
@@ -1042,63 +1065,108 @@ function ProfileContent() {
           />
 
           {/* Itemized Activity Tabs */}
-          <section className="liquid-glass-legacy rounded-xl border p-5">
+          <section className="border-t border-white/[0.08] pt-5">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E4DD] pb-3.5 dark:border-[#222326]">
               <h2 className="text-base font-semibold text-[#141517] dark:text-[#F7F8F8]">
                 Activity Log
               </h2>
-              <div className="flex flex-wrap gap-1.5" role="tablist">
-                <button
+              <div className="flex flex-wrap gap-5" role="tablist">
+                <motion.button
                   type="button"
                   role="tab"
                   aria-selected={activeTab === 'posts'}
+                  whileTap={TAP_FEEDBACK}
                   onClick={() => {
-                    playTabSwitch();
                     setActiveTab('posts');
                   }}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all active:scale-[0.97] cursor-pointer ${
+                  className={`relative inline-flex items-center gap-1.5 pb-1.5 text-xs font-medium transition-colors cursor-pointer ${
                     activeTab === 'posts'
-                      ? 'bg-[#141517] text-[#FAF9F6] dark:bg-[#E2E4E9] dark:text-[#08090A]'
-                      : 'text-[#6E7075] hover:bg-[#F4F3EF] dark:text-[#8A8F98] dark:hover:bg-[#17181B]'
+                      ? 'text-[#FAF9F6]'
+                      : 'text-[#B2B7C0] hover:text-[#FAF9F6]'
                   }`}
                 >
                   <MessageSquare className="h-3.5 w-3.5" />
                   <span>My Posts ({myPosts.length})</span>
-                </button>
-                <button
+                  {activeTab === 'posts' && (
+                    <motion.span
+                      layoutId="profile-activity-tab"
+                      transition={APPLE_SPRING}
+                      className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
+                    />
+                  )}
+                </motion.button>
+                <motion.button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === 'saved'}
+                  whileTap={TAP_FEEDBACK}
+                  onClick={() => {
+                    setActiveTab('saved');
+                  }}
+                  className={`relative inline-flex items-center gap-1.5 pb-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                    activeTab === 'saved'
+                      ? 'text-[#FAF9F6]'
+                      : 'text-[#B2B7C0] hover:text-[#FAF9F6]'
+                  }`}
+                >
+                  <Bookmark className="h-3.5 w-3.5" />
+                  <span>Saved Posts ({savedPosts.length})</span>
+                  {activeTab === 'saved' && (
+                    <motion.span
+                      layoutId="profile-activity-tab"
+                      transition={APPLE_SPRING}
+                      className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
+                    />
+                  )}
+                </motion.button>
+                <motion.button
                   type="button"
                   role="tab"
                   aria-selected={activeTab === 'events'}
+                  whileTap={TAP_FEEDBACK}
                   onClick={() => {
-                    playTabSwitch();
                     setActiveTab('events');
                   }}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all active:scale-[0.97] cursor-pointer ${
+                  className={`relative inline-flex items-center gap-1.5 pb-1.5 text-xs font-medium transition-colors cursor-pointer ${
                     activeTab === 'events'
-                      ? 'bg-[#141517] text-[#FAF9F6] dark:bg-[#E2E4E9] dark:text-[#08090A]'
-                      : 'text-[#6E7075] hover:bg-[#F4F3EF] dark:text-[#8A8F98] dark:hover:bg-[#17181B]'
+                      ? 'text-[#FAF9F6]'
+                      : 'text-[#B2B7C0] hover:text-[#FAF9F6]'
                   }`}
                 >
                   <CalendarDays className="h-3.5 w-3.5" />
                   <span>Registered Events ({myEvents.length})</span>
-                </button>
-                <button
+                  {activeTab === 'events' && (
+                    <motion.span
+                      layoutId="profile-activity-tab"
+                      transition={APPLE_SPRING}
+                      className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
+                    />
+                  )}
+                </motion.button>
+                <motion.button
                   type="button"
                   role="tab"
                   aria-selected={activeTab === 'faculty'}
+                  whileTap={TAP_FEEDBACK}
                   onClick={() => {
-                    playTabSwitch();
                     setActiveTab('faculty');
                   }}
-                  className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all active:scale-[0.97] cursor-pointer ${
+                  className={`relative inline-flex items-center gap-1.5 pb-1.5 text-xs font-medium transition-colors cursor-pointer ${
                     activeTab === 'faculty'
-                      ? 'bg-[#141517] text-[#FAF9F6] dark:bg-[#E2E4E9] dark:text-[#08090A]'
-                      : 'text-[#6E7075] hover:bg-[#F4F3EF] dark:text-[#8A8F98] dark:hover:bg-[#17181B]'
+                      ? 'text-[#FAF9F6]'
+                      : 'text-[#B2B7C0] hover:text-[#FAF9F6]'
                   }`}
                 >
                   <GraduationCap className="h-3.5 w-3.5" />
                   <span>Saved Faculties ({myFaculty.length})</span>
-                </button>
+                  {activeTab === 'faculty' && (
+                    <motion.span
+                      layoutId="profile-activity-tab"
+                      transition={APPLE_SPRING}
+                      className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
+                    />
+                  )}
+                </motion.button>
               </div>
             </div>
 
@@ -1108,14 +1176,15 @@ function ProfileContent() {
                   myPosts.map((post) => (
                     <div
                       key={post.id}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E6E4DD] bg-[#F4F3EF] p-3.5 dark:border-[#222326] dark:bg-[#17181B]"
+                      className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] py-3 first:border-t-0"
                     >
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2">
-                          <span className="rounded border border-[#E6E4DD] bg-[#FFFFFF] px-2 py-0.5 text-[11px] font-medium text-[#6E7075] dark:border-[#222326] dark:bg-[#101113] dark:text-[#8A8F98]">
+                        <div className="flex items-center gap-2 text-[11px] text-[#B2B7C0]">
+                          <span className="font-medium text-[#60A5FA]">
                             {post.category}
                           </span>
-                          <span className="text-[11px] text-[#6E7075] dark:text-[#8A8F98]">
+                          <span>·</span>
+                          <span>
                             {post.timestamp}
                           </span>
                         </div>
@@ -1133,8 +1202,73 @@ function ProfileContent() {
                     </div>
                   ))
                 ) : (
-                  <p className="py-6 text-center text-xs text-[#6E7075] dark:text-[#8A8F98]">
+                  <p className="py-6 text-center text-xs text-[#6E7075] dark:text-[#B2B7C0]">
                     No posts yet.
+                  </p>
+                ))}
+
+              {activeTab === 'saved' &&
+                (savedPosts.length > 0 ? (
+                  savedPosts.map((post) => (
+                    <div
+                      key={post.id}
+                      className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] py-3 first:border-t-0"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2 text-[11px] text-[#B2B7C0]">
+                          <span className="font-medium text-[#60A5FA]">
+                            {post.category}
+                          </span>
+                          <span>·</span>
+                          <span>{post.timestamp}</span>
+                        </div>
+                        <p className="mt-1 truncate text-sm font-semibold text-[#FAF9F6]">
+                          {post.title}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <Link
+                          href="/"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-[#FAF9F6] hover:underline"
+                        >
+                          <span>View</span>
+                          <ArrowUpRight className="h-3.5 w-3.5" />
+                        </Link>
+                        {isOwnProfile && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSavedPosts((prev) =>
+                                prev.filter((item) => item.id !== post.id)
+                              );
+                              try {
+                                const key = `electrohub_saved_posts_v1_${targetUserId}`;
+                                const raw = localStorage.getItem(key);
+                                const parsed = raw ? JSON.parse(raw) : [];
+                                const nextIds = (
+                                  Array.isArray(parsed)
+                                    ? parsed
+                                    : parsed && typeof parsed === 'object'
+                                    ? Object.keys(parsed)
+                                    : []
+                                ).filter((id: string) => id !== post.id);
+                                localStorage.setItem(key, JSON.stringify(nextIds));
+                              } catch {
+                                // ignore storage errors
+                              }
+                            }}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-rose-400 hover:text-rose-300 cursor-pointer"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                            <span>Remove</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <p className="py-6 text-center text-xs text-[#B2B7C0]">
+                    No saved posts yet.
                   </p>
                 ))}
 
@@ -1149,7 +1283,7 @@ function ProfileContent() {
                         <p className="text-sm font-semibold text-[#141517] dark:text-[#F7F8F8]">
                           {ev.title}
                         </p>
-                        <p className="mt-0.5 font-mono text-xs text-[#6E7075] dark:text-[#8A8F98]">
+                        <p className="mt-0.5 font-mono text-xs text-[#6E7075] dark:text-[#B2B7C0]">
                           {ev.date} · {ev.venue}
                         </p>
                       </div>
@@ -1163,7 +1297,7 @@ function ProfileContent() {
                     </div>
                   ))
                 ) : (
-                  <p className="py-6 text-center text-xs text-[#6E7075] dark:text-[#8A8F98]">
+                  <p className="py-6 text-center text-xs text-[#6E7075] dark:text-[#B2B7C0]">
                     No registered events yet.
                   </p>
                 ))}
@@ -1179,7 +1313,7 @@ function ProfileContent() {
                         <p className="text-sm font-semibold text-[#141517] dark:text-[#F7F8F8]">
                           {fac.name}
                         </p>
-                        <p className="mt-0.5 text-xs text-[#6E7075] dark:text-[#8A8F98]">
+                        <p className="mt-0.5 text-xs text-[#6E7075] dark:text-[#B2B7C0]">
                           {fac.labLocation} · {fac.officeHours}
                         </p>
                       </div>
@@ -1205,7 +1339,7 @@ function ProfileContent() {
                     </div>
                   ))
                 ) : (
-                  <p className="py-6 text-center text-xs text-[#6E7075] dark:text-[#8A8F98]">
+                  <p className="py-6 text-center text-xs text-[#6E7075] dark:text-[#B2B7C0]">
                     No saved faculties yet.
                   </p>
                 ))}

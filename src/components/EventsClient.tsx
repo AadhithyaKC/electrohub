@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { CalendarDays, CheckCircle2, Plus, Sparkles } from 'lucide-react';
+import { motion } from 'motion/react';
+import { CheckCircle2, Plus, Sparkles } from 'lucide-react';
+import { APPLE_SPRING, TAP_FEEDBACK } from '@/lib/motion';
 import type { CreateEventPayload } from '@/components/CreateEventModal';
 import EventCard from '@/components/EventCard';
 
@@ -12,7 +14,6 @@ const CreateEventModal = dynamic(() => import('@/components/CreateEventModal'), 
 import { useAuth } from '@/context/AuthContext';
 import type { ClubEvent, EventScope, EventType } from '@/data/mockData';
 import { createClient } from '@/lib/supabase/client';
-import { playClick, playError, playTabSwitch } from '@/lib/sound';
 
 type EventFilter = 'All' | EventType | 'Other Colleges';
 
@@ -140,7 +141,6 @@ export default function EventsClient({
           .eq('user_id', user.id);
 
     if (error) {
-      playError();
       await loadEvents();
     }
   };
@@ -152,7 +152,6 @@ export default function EventsClient({
     const supabase = createClient();
     const { error } = await supabase.from('events').delete().eq('id', eventId);
     if (error) {
-      playError();
       await loadEvents();
     }
   };
@@ -204,30 +203,27 @@ export default function EventsClient({
 
   return (
     <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
-      {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#E6E4DD] pb-5 dark:border-[#222326]">
-        <div className="flex items-center gap-2.5">
-          <CalendarDays className="h-5 w-5 text-[#3B82F6]" />
-          <h1 className="text-xl font-semibold tracking-tight text-[#141517] dark:text-[#F7F8F8]">
-            Events &amp; Hackathons
-          </h1>
-        </div>
+      {/* Centered Header */}
+      <div className="border-b border-white/[0.08] pb-6 text-center">
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#FAF9F6]">
+          Events &amp; Hackathons
+        </h1>
 
-        {/* Summary Chips & Admin Add Button */}
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="liquid-glass-sm rounded-lg border px-3 py-1.5 text-xs">
-            <span className="text-[#6E7075] dark:text-[#8A8F98]">
+        {/* Summary Metrics & Admin Add Button */}
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-4">
+          <div className="border-l border-white/[0.08] pl-3 py-0.5 text-xs">
+            <span className="text-[#B2B7C0]">
               Closing soon:{' '}
             </span>
-            <span className="font-mono font-semibold tabular-nums text-amber-600 dark:text-amber-400">
+            <span className="font-mono font-semibold tabular-nums text-amber-400">
               {closingSoonCount}
             </span>
           </div>
-          <div className="liquid-glass-sm rounded-lg border px-3 py-1.5 text-xs">
-            <span className="text-[#6E7075] dark:text-[#8A8F98]">
+          <div className="border-l border-white/[0.08] pl-3 py-0.5 text-xs">
+            <span className="text-[#B2B7C0]">
               Registered:{' '}
             </span>
-            <span className="font-mono font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+            <span className="font-mono font-semibold tabular-nums text-emerald-400">
               {registeredIds.length}
             </span>
           </div>
@@ -236,7 +232,6 @@ export default function EventsClient({
             <button
               type="button"
               onClick={() => {
-                playClick();
                 setModalScope('club');
                 setModalOpen(true);
               }}
@@ -250,22 +245,22 @@ export default function EventsClient({
       </div>
 
       {/* Filter Bar */}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-2.5">
+        <div className="flex flex-wrap items-center gap-5">
           {(['All', 'Hackathon', 'Workshop', 'Other Colleges'] as EventFilter[]).map((item) => {
             const active = filter === item;
             return (
-              <button
+              <motion.button
                 key={item}
                 type="button"
+                whileTap={TAP_FEEDBACK}
                 onClick={() => {
-                  playTabSwitch();
                   setFilter(item);
                 }}
-                className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-all active:scale-[0.97] cursor-pointer ${
+                className={`relative pb-1.5 text-xs font-medium transition-colors cursor-pointer ${
                   active
-                    ? 'border-[#141517] bg-[#141517] text-[#FAF9F6] dark:border-[#E2E4E9] dark:bg-[#E2E4E9] dark:text-[#08090A]'
-                    : 'border-[#E6E4DD] bg-[#FFFFFF] text-[#6E7075] hover:bg-[#F4F3EF] dark:border-[#222326] dark:bg-[#101113] dark:text-[#8A8F98] dark:hover:bg-[#17181B]'
+                    ? 'text-[#FAF9F6]'
+                    : 'text-[#B2B7C0] hover:text-[#FAF9F6]'
                 }`}
               >
                 {item === 'All'
@@ -273,7 +268,14 @@ export default function EventsClient({
                   : item === 'Other Colleges'
                   ? 'Other Colleges'
                   : `${item}s`}
-              </button>
+                {active && (
+                  <motion.span
+                    layoutId="events-filter-tab"
+                    transition={APPLE_SPRING}
+                    className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
+                  />
+                )}
+              </motion.button>
             );
           })}
         </div>
@@ -281,14 +283,13 @@ export default function EventsClient({
         <button
           type="button"
           onClick={() => {
-            playClick();
             setRegisteredOnly((prev) => !prev);
           }}
           aria-pressed={registeredOnly}
-          className={`inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-all active:scale-[0.97] cursor-pointer ${
+          className={`inline-flex items-center gap-1.5 border-b-2 pb-1 text-xs font-medium transition-colors cursor-pointer ${
             registeredOnly
-              ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-              : 'border-[#E6E4DD] bg-[#FFFFFF] text-[#6E7075] hover:bg-[#F4F3EF] dark:border-[#222326] dark:bg-[#101113] dark:text-[#8A8F98]'
+              ? 'border-emerald-400 text-emerald-400'
+              : 'border-transparent text-[#B2B7C0] hover:text-[#FAF9F6]'
           }`}
         >
           <CheckCircle2 className="h-3.5 w-3.5" />
@@ -316,12 +317,12 @@ export default function EventsClient({
           ))}
         </div>
       ) : (
-        <div className="liquid-glass mt-8 rounded-xl border border-dashed p-10 text-center">
-          <Sparkles className="mx-auto h-6 w-6 text-[#6E7075] dark:text-[#8A8F98]" />
+        <div className="mt-8 py-12 text-center">
+          <Sparkles className="mx-auto h-6 w-6 text-[#6E7075] dark:text-[#B2B7C0]" />
           <p className="mt-2 text-sm font-medium text-[#141517] dark:text-[#F7F8F8]">
             No events or hackathons scheduled yet
           </p>
-          <p className="mt-1 text-xs text-[#6E7075] dark:text-[#8A8F98]">
+          <p className="mt-1 text-xs text-[#6E7075] dark:text-[#B2B7C0]">
             {isAdmin
               ? 'Add an upcoming hackathon or workshop to publish it to the club.'
               : 'Check back soon for upcoming workshops and hackathons.'}
@@ -331,7 +332,6 @@ export default function EventsClient({
               <button
                 type="button"
                 onClick={() => {
-                  playClick();
                   setFilter('All');
                   setRegisteredOnly(false);
                 }}
@@ -344,7 +344,6 @@ export default function EventsClient({
               <button
                 type="button"
                 onClick={() => {
-                  playClick();
                   setModalOpen(true);
                 }}
                 className="inline-flex items-center gap-1.5 rounded-md bg-[#141517] px-4 py-2 text-xs font-medium text-[#FAF9F6] hover:bg-[#2A2C30] cursor-pointer dark:bg-[#E2E4E9] dark:text-[#08090A]"
@@ -357,15 +356,13 @@ export default function EventsClient({
         </div>
       )}
 
-      {modalOpen && (
-        <CreateEventModal
-          key={modalScope}
-          isOpen={modalOpen}
-          initialScope={modalScope}
-          onClose={() => setModalOpen(false)}
-          onSubmit={handleCreateEvent}
-        />
-      )}
+      <CreateEventModal
+        key={modalScope}
+        isOpen={modalOpen}
+        initialScope={modalScope}
+        onClose={() => setModalOpen(false)}
+        onSubmit={handleCreateEvent}
+      />
     </div>
   );
 }
