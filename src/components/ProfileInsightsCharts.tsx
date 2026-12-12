@@ -35,7 +35,7 @@ export default function ProfileInsightsCharts({
       />
 
       {/* Weekly Velocity */}
-      <div className="flex flex-col justify-between py-2">
+      <div className="flex flex-col justify-between border-t border-white/[0.08] pt-6 pb-2 xl:border-t-0 xl:border-l xl:pt-2 xl:pl-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <BarChart3 className="h-4 w-4 text-[#3B82F6]" />
