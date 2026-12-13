@@ -694,7 +694,7 @@ export default function FeedClient({
   return (
     <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
       {/* Centered Page Heading with Typewriter Effect */}
-      <div className="mb-8 text-center">
+      <div className="mb-6 border-b border-white/[0.08] pb-6 text-center">
         <TypewriterTitle
           as="h1"
           sequences={[{ text: 'Community Feed', deleteAfter: false }]}
@@ -707,8 +707,8 @@ export default function FeedClient({
         />
       </div>
 
-      {/* Full-Width 3-Column Desktop Grid: 240px Channels | Center Feed | 300px Telemetry */}
-      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[240px_minmax(0,1fr)_300px]">
+      {/* Full-Width 3-Column Desktop Grid: 260px Channels | Center Feed | 260px Telemetry */}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[260px_minmax(0,1fr)_260px]">
         {/* Left Feed Channels (de-boxed, floating on canvas) */}
         <aside className="hidden lg:block lg:sticky lg:top-20 space-y-2.5 py-1">
           <p className="px-2.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-300">

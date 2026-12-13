@@ -78,7 +78,7 @@ export default function SettingsPage() {
         </h1>
       </div>
 
-      <div className="mt-6 max-w-3xl divide-y divide-white/[0.08]">
+      <div className="mx-auto mt-6 max-w-3xl divide-y divide-white/[0.08]">
         {/* Notifications */}
         <section className="py-5 first:pt-0">
           <h2 className="text-xs font-semibold uppercase tracking-wider text-[#6E7075] dark:text-[#B2B7C0]">

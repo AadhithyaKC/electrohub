@@ -365,7 +365,7 @@ export default function FacultyMatchClient({
       </div>
 
       {/* Quick Domain Switcher + Active Problem Summary */}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-2.5">
+      <div className="mt-5 flex flex-wrap items-center justify-center sm:justify-between gap-3 border-b border-white/[0.08] pb-2.5">
         <div className="flex flex-wrap items-center gap-5">
           {domains.length > 0 ? (
             domains.map((domain) => {

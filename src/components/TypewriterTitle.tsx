@@ -358,7 +358,7 @@ export default function TypewriterTitle({
       <m.span
         aria-hidden="true"
         className={cn(
-          "inline-grid max-w-full justify-items-start whitespace-pre pr-[0.25em] @2xl:text-6xl @lg:text-5xl text-4xl leading-[1.2]",
+          "inline-grid max-w-full justify-items-center whitespace-pre @2xl:text-6xl @lg:text-5xl text-4xl leading-[1.2]",
           textClassName
         )}
         ref={ref}
