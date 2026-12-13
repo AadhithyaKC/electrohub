@@ -1,14 +1,20 @@
 'use client';
 
 import { useState } from 'react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { Cpu, LogIn, Menu } from 'lucide-react';
-import NavigationDrawer from '@/components/NavigationDrawer';
 import { useAuth } from '@/context/AuthContext';
+
+const NavigationDrawer = dynamic(
+  () => import('@/components/NavigationDrawer'),
+  { ssr: false }
+);
 
 export default function Navbar() {
   const { isAuthenticated, openLoginModal } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [hasOpenedDrawer, setHasOpenedDrawer] = useState(false);
 
   return (
     <>
@@ -19,6 +25,7 @@ export default function Navbar() {
             <button
               type="button"
               onClick={() => {
+                setHasOpenedDrawer(true);
                 setDrawerOpen(true);
               }}
               aria-label="Open navigation menu"
@@ -61,10 +68,12 @@ export default function Navbar() {
         </div>
       </header>
 
-      <NavigationDrawer
-        isOpen={drawerOpen}
-        onClose={() => setDrawerOpen(false)}
-      />
+      {(drawerOpen || hasOpenedDrawer) && (
+        <NavigationDrawer
+          isOpen={drawerOpen}
+          onClose={() => setDrawerOpen(false)}
+        />
+      )}
     </>
   );
 }

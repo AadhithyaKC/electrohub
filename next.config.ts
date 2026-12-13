@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   experimental: {
     turbopackPluginRuntimeStrategy: "forceWorkerThreads",
+    optimizePackageImports: ["lucide-react", "motion"],
+    inlineCss: true,
   },
   turbopack: {
     rules: {

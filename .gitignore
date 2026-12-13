@@ -42,3 +42,5 @@ next-env.d.ts
 
 # local planning notes
 /implementation_plan.md
+
+.vercel

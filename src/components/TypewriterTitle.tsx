@@ -355,15 +355,12 @@ export default function TypewriterTitle({
         {sequences.map((sequence) => sequence.text).join(", ")}
       </span>
       <motion.span
-        animate={{ opacity: 1 }}
         aria-hidden="true"
         className={cn(
-          "inline-grid justify-items-start whitespace-pre pr-[0.25em] @2xl:text-6xl @lg:text-5xl text-4xl leading-[1.2]",
-          textClassName
+          "inline-grid max-w-full justify-items-start whitespace-pre pr-[0.25em] leading-[1.2]",
+          textClassName ?? "@2xl:text-6xl @lg:text-5xl text-4xl"
         )}
-        initial={{ opacity: 0 }}
         ref={ref}
-        transition={{ duration: 0.5 }}
       >
         {sequences.map((sequence, index) => (
           <span

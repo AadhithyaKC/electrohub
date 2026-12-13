@@ -41,24 +41,34 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
+  const supabaseOrigin = process.env.NEXT_PUBLIC_SUPABASE_URL;
+
   return (
     <html
       lang="en"
       suppressHydrationWarning
       className={`dark ${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+      {supabaseOrigin && (
+        <head>
+          <link
+            rel="preconnect"
+            href={supabaseOrigin}
+            crossOrigin="anonymous"
+          />
+          <link rel="dns-prefetch" href={supabaseOrigin} />
+        </head>
+      )}
       <body
         suppressHydrationWarning
         className="min-h-full flex flex-col overflow-x-hidden bg-[#111214] text-[#EEEEF0]"
       >
         <BackgroundSpiral />
         <MotionProvider>
-          <div className="relative z-10 flex min-h-full flex-1 flex-col">
-            <AuthProvider>
-              <Navbar />
-              <main className="w-full min-w-0 flex-1">{children}</main>
-            </AuthProvider>
-          </div>
+          <AuthProvider>
+            <Navbar />
+            <main className="w-full min-w-0 flex-1">{children}</main>
+          </AuthProvider>
         </MotionProvider>
         <SpeedInsights />
       </body>
