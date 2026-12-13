@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion } from 'motion/react';
@@ -11,13 +11,13 @@ import {
   ChevronRight,
   Cpu,
   GraduationCap,
-  ImagePlus,
   MessageSquare,
   Settings,
   ShieldCheck,
   Trophy,
   X,
 } from 'lucide-react';
+import AttachmentUploadField from '@/components/AttachmentUploadField';
 import { useAuth } from '@/context/AuthContext';
 import {
   DEFAULT_STUDENT_PROFILE,
@@ -25,10 +25,7 @@ import {
   type StudentProfile,
   useStoredState,
 } from '@/data/mockData';
-import {
-  compressImageFile,
-  type CompressedImageResult,
-} from '@/lib/imageCompress';
+import { uploadAttachmentsToStorage } from '@/lib/attachments';
 import {
   APPLE_SPRING,
   BACKDROP_VARIANTS,
@@ -67,10 +64,8 @@ export default function NavigationDrawer({
   const [feedbackSubmitting, setFeedbackSubmitting] = useState(false);
   const [feedbackError, setFeedbackError] = useState('');
   const [feedbackSuccess, setFeedbackSuccess] = useState(false);
-  const [feedbackPhotos, setFeedbackPhotos] = useState<CompressedImageResult[]>([]);
-  const [feedbackCompressing, setFeedbackCompressing] = useState(false);
-  const [feedbackPhotoNotice, setFeedbackPhotoNotice] = useState('');
-  const feedbackFileInputRef = useRef<HTMLInputElement>(null);
+  const [feedbackFiles, setFeedbackFiles] = useState<File[]>([]);
+  const [feedbackUploadKey, setFeedbackUploadKey] = useState(0);
 
   useEffect(() => {
     if (!isOpen && !isFeedbackOpen) return;
@@ -95,48 +90,9 @@ export default function NavigationDrawer({
 
   const handleOpenFeedback = () => {
     setFeedbackError('');
-    setFeedbackPhotoNotice('');
     setFeedbackSuccess(false);
     setIsFeedbackOpen(true);
     onClose();
-  };
-
-  const handleFeedbackFilesSelected = async (
-    e: React.ChangeEvent<HTMLInputElement>
-  ) => {
-    const selected = Array.from(e.target.files ?? []);
-    if (selected.length === 0) return;
-
-    const remaining = Math.max(0, 3 - feedbackPhotos.length);
-    if (selected.length > remaining) {
-      setFeedbackPhotoNotice('Maximum 3 photos per report.');
-    } else {
-      setFeedbackPhotoNotice('');
-    }
-
-    const toProcess = selected.slice(0, remaining);
-    if (toProcess.length === 0) {
-      e.target.value = '';
-      return;
-    }
-
-    setFeedbackCompressing(true);
-    try {
-      const compressed = await Promise.all(
-        toProcess.map((file) => compressImageFile(file))
-      );
-      setFeedbackPhotos((prev) => [...prev, ...compressed].slice(0, 3));
-    } catch {
-      setFeedbackPhotoNotice('Could not process one or more selected images.');
-    } finally {
-      setFeedbackCompressing(false);
-      e.target.value = '';
-    }
-  };
-
-  const handleRemoveFeedbackPhoto = (index: number) => {
-    setFeedbackPhotoNotice('');
-    setFeedbackPhotos((prev) => prev.filter((_, idx) => idx !== index));
   };
 
   const handleSubmitFeedback = async (e: React.FormEvent) => {
@@ -156,30 +112,15 @@ export default function NavigationDrawer({
     setFeedbackError('');
     try {
       const supabase = createClient();
-      const imageUrls: string[] = [];
+      let imageUrls: string[] = [];
 
-      if (feedbackPhotos.length > 0 && user?.id) {
+      if (feedbackFiles.length > 0 && user?.id) {
         const draftId = crypto.randomUUID();
-        const limited = feedbackPhotos.slice(0, 3);
-        for (let i = 0; i < limited.length; i += 1) {
-          const item = limited[i];
-          const ext = item.blob.type === 'image/jpeg' ? 'jpg' : 'webp';
-          const path = `feedback/${user.id}/${draftId}/${i}-${Date.now()}.${ext}`;
-          const { error: uploadErr } = await supabase.storage
-            .from('post-images')
-            .upload(path, item.blob, {
-              contentType: item.blob.type || 'image/webp',
-              upsert: false,
-            });
-          if (uploadErr) {
-            setFeedbackError(uploadErr.message || 'Failed to upload screenshot.');
-            return;
-          }
-          const { data: pub } = supabase.storage
-            .from('post-images')
-            .getPublicUrl(path);
-          imageUrls.push(pub.publicUrl);
-        }
+        imageUrls = await uploadAttachmentsToStorage(
+          supabase,
+          `feedback/${user.id}/${draftId}`,
+          feedbackFiles
+        );
       }
 
       const { error } = await supabase.from('feedback_reports').insert({
@@ -198,8 +139,8 @@ export default function NavigationDrawer({
       setFeedbackSuccess(true);
       setFeedbackTitle('');
       setFeedbackDescription('');
-      setFeedbackPhotos([]);
-      setFeedbackPhotoNotice('');
+      setFeedbackFiles([]);
+      setFeedbackUploadKey((prev) => prev + 1);
     } catch {
       setFeedbackError('Unable to submit right now. Please try again.');
     } finally {
@@ -515,75 +456,18 @@ export default function NavigationDrawer({
                   />
                 </div>
 
-                {/* Photo Attachments (Max 3, client-side compressed) */}
+                {/* File Attachments (.docx, .pdf, .jpg, .png) */}
                 <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-medium text-[#6E7075] dark:text-[#B2B7C0]">
-                      Screenshots ({feedbackPhotos.length}/3)
-                    </span>
-                    {user ? (
-                      feedbackPhotos.length < 3 && (
-                        <button
-                          type="button"
-                          disabled={feedbackCompressing}
-                          onClick={() => {
-                            feedbackFileInputRef.current?.click();
-                          }}
-                          className="inline-flex items-center gap-1.5 rounded-md border border-[#E6E4DD] bg-[#F4F3EF] px-2.5 py-1.5 text-xs font-medium text-[#141517] transition-all hover:bg-[#EAE8E1] active:scale-[0.97] disabled:opacity-50 cursor-pointer dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8] dark:hover:bg-[#222326]"
-                        >
-                          <ImagePlus className="h-3.5 w-3.5 text-[#3B82F6]" />
-                          <span>
-                            {feedbackCompressing
-                              ? 'Compressing...'
-                              : `Attach Photos (${feedbackPhotos.length}/3)`}
-                          </span>
-                        </button>
-                      )
-                    ) : (
-                      <span className="text-[11px] text-[#6E7075] dark:text-[#B2B7C0]">
-                        Sign in to attach photos
-                      </span>
-                    )}
-                    <input
-                      ref={feedbackFileInputRef}
-                      type="file"
-                      accept="image/*"
-                      multiple
-                      onChange={handleFeedbackFilesSelected}
-                      className="hidden"
+                  {user ? (
+                    <AttachmentUploadField
+                      key={`feedback-upload-${feedbackUploadKey}`}
+                      onFilesChange={setFeedbackFiles}
+                      disabled={feedbackSubmitting}
                     />
-                  </div>
-
-                  {feedbackPhotoNotice && (
-                    <p className="mt-1.5 text-[11px] font-medium text-amber-700 dark:text-amber-400">
-                      {feedbackPhotoNotice}
-                    </p>
-                  )}
-
-                  {feedbackPhotos.length > 0 && (
-                    <div className="mt-2.5 grid grid-cols-3 gap-2">
-                      {feedbackPhotos.map((item, idx) => (
-                        <div
-                          key={item.previewUrl}
-                          className="group relative aspect-[4/3] overflow-hidden rounded-lg border border-[#E6E4DD] bg-[#F4F3EF] dark:border-[#222326] dark:bg-[#17181B]"
-                        >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={item.previewUrl}
-                            alt={`Screenshot ${idx + 1}`}
-                            className="h-full w-full object-cover"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => handleRemoveFeedbackPhoto(idx)}
-                            aria-label={`Remove screenshot ${idx + 1}`}
-                            className="absolute right-1 top-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/70 text-white transition-opacity hover:bg-black cursor-pointer"
-                          >
-                            <X className="h-3 w-3" />
-                          </button>
-                        </div>
-                      ))}
-                    </div>
+                  ) : (
+                    <span className="text-[11px] text-[#B2B7C0]">
+                      Sign in to attach files (.docx, .pdf, .jpg, .png)
+                    </span>
                   )}
                 </div>
 

@@ -36,9 +36,9 @@ import {
   type Post,
   type PostCategory,
 } from '@/data/mockData';
+import { uploadAttachmentsToStorage } from '@/lib/attachments';
 import {
   fetchFeedBundle,
-  uploadPostImages,
   type ActiveModeration,
 } from '@/lib/supabase/feed';
 import { createClient } from '@/lib/supabase/client';
@@ -280,13 +280,12 @@ export default function FeedClient({
     const supabase = createClient();
 
     let uploadedUrls: string[] = [];
-    if (payload.photos && payload.photos.length > 0) {
+    if (payload.files && payload.files.length > 0) {
       const draftId = crypto.randomUUID();
-      uploadedUrls = await uploadPostImages(
+      uploadedUrls = await uploadAttachmentsToStorage(
         supabase,
-        user.id,
-        draftId,
-        payload.photos
+        `${user.id}/${draftId}`,
+        payload.files
       );
     }
 
@@ -349,10 +348,22 @@ export default function FeedClient({
   const handleAddComment = async (
     postId: string,
     content: string,
-    parentId?: string | null
+    parentId?: string | null,
+    files?: File[]
   ) => {
     if (!user) return;
     const supabase = createClient();
+
+    let attachmentUrls: string[] = [];
+    if (files && files.length > 0) {
+      const draftId = crypto.randomUUID();
+      attachmentUrls = await uploadAttachmentsToStorage(
+        supabase,
+        `${user.id}/comment-${draftId}`,
+        files
+      );
+    }
+
     const { data, error } = await supabase
       .from('comments')
       .insert({
@@ -360,6 +371,7 @@ export default function FeedClient({
         author_id: user.id,
         parent_id: parentId ?? null,
         content,
+        attachments: attachmentUrls,
       })
       .select('id')
       .single();
@@ -386,6 +398,8 @@ export default function FeedClient({
               authorAvatarUrl: user.avatarUrl,
               timestamp: 'Just now',
               content,
+              attachments:
+                attachmentUrls.length > 0 ? attachmentUrls : undefined,
               upvotes: 0,
               isUpvoted: false,
             },

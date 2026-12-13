@@ -43,8 +43,8 @@ async function FeedServer() {
 function FeedShellFallback() {
   return (
     <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
-      <div className="mb-8 text-center">
-        <h1 className="font-mono text-2xl sm:text-3xl font-semibold tracking-tight text-[#FAF9F6]">
+      <div className="@container mb-8 flex w-full items-center justify-center text-center">
+        <h1 className="font-mono text-2xl sm:text-3xl @lg:text-5xl @2xl:text-6xl font-semibold leading-[1.2] tracking-tight text-[#FAF9F6]">
           Community Feed
         </h1>
       </div>

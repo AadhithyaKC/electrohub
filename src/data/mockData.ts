@@ -17,6 +17,7 @@ export interface Comment {
   authorAvatarUrl?: string;
   timestamp: string;
   content: string;
+  attachments?: string[];
   isEdited?: boolean;
   upvotes?: number;
   isUpvoted?: boolean;

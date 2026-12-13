@@ -16,6 +16,7 @@ export interface CachedCommentRow {
   author_id: string;
   parent_id: string | null;
   content: string;
+  attachments?: string[] | null;
   upvotes_count: number;
   created_at: string;
   author: CachedProfileSummary | CachedProfileSummary[] | null;
@@ -95,6 +96,7 @@ export async function fetchCachedPublicFeed(): Promise<CachedPublicFeedData> {
             author_id,
             parent_id,
             content,
+            attachments,
             upvotes_count,
             created_at,
             author:profiles!comments_author_id_fkey(id, display_name, year_label, initials, avatar_color, avatar_url)

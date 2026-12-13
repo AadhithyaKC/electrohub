@@ -38,7 +38,10 @@ const ImageLightboxModal = dynamic(
   () => import('@/components/ImageLightboxModal'),
   { ssr: false }
 );
+import AttachmentList from '@/components/AttachmentList';
+import AttachmentUploadField from '@/components/AttachmentUploadField';
 import SaveButton from '@/components/SaveButton';
+import { isImageAttachment } from '@/lib/attachments';
 import { useAuth } from '@/context/AuthContext';
 import {
   DEFAULT_BANNED_WORDS,
@@ -68,7 +71,8 @@ interface PostCardProps {
   onAddComment: (
     postId: string,
     content: string,
-    parentId?: string | null
+    parentId?: string | null,
+    files?: File[]
   ) => Promise<void> | void;
   onEditComment?: (
     postId: string,
@@ -136,6 +140,10 @@ export default function PostCard({
   const [upvoteAnimKey, setUpvoteAnimKey] = useState(0);
   const [commentRocketKey, setCommentRocketKey] = useState(0);
   const [replyRocketKey, setReplyRocketKey] = useState(0);
+  const [commentFiles, setCommentFiles] = useState<File[]>([]);
+  const [commentUploadKey, setCommentUploadKey] = useState(0);
+  const [replyFiles, setReplyFiles] = useState<File[]>([]);
+  const [replyUploadKey, setReplyUploadKey] = useState(0);
   const [restrictModalOpen, setRestrictModalOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [isEditingPost, setIsEditingPost] = useState(false);
@@ -158,7 +166,8 @@ export default function PostCard({
       (user && post.authorId && user.id === post.authorId) ||
       user?.name === post.authorName
   );
-  const images = post.images ?? [];
+  const attachments = post.images ?? [];
+  const images = attachments.filter(isImageAttachment);
 
   useEffect(() => {
     if (lightboxIndex === null || images.length === 0) return;
@@ -218,9 +227,11 @@ export default function PostCard({
     }
 
     const trimmed = commentText.trim();
-    if (!trimmed) return;
+    if (!trimmed && commentFiles.length === 0) return;
 
-    const matchedWord = containsBannedWord(trimmed, bannedWords);
+    const finalContent = trimmed || 'Shared an attachment';
+
+    const matchedWord = containsBannedWord(finalContent, bannedWords);
     if (matchedWord) {
       setCommentError(`Comment contains a restricted word: "${matchedWord}"`);
       return;
@@ -228,8 +239,11 @@ export default function PostCard({
 
     setCommentError('');
     setCommentRocketKey((prev) => prev + 1);
-    await onAddComment(post.id, trimmed, null);
+    const filesToUpload = commentFiles.length > 0 ? [...commentFiles] : undefined;
+    await onAddComment(post.id, finalContent, null, filesToUpload);
     setCommentText('');
+    setCommentFiles([]);
+    setCommentUploadKey((prev) => prev + 1);
     setCommentsOpen(true);
   };
 
@@ -248,9 +262,11 @@ export default function PostCard({
     }
 
     const trimmed = replyText.trim();
-    if (!trimmed) return;
+    if (!trimmed && replyFiles.length === 0) return;
 
-    const matchedWord = containsBannedWord(trimmed, bannedWords);
+    const baseContent = trimmed || 'Shared an attachment';
+
+    const matchedWord = containsBannedWord(baseContent, bannedWords);
     if (matchedWord) {
       setReplyError(`Reply contains a restricted word: "${matchedWord}"`);
       return;
@@ -258,15 +274,18 @@ export default function PostCard({
 
     const finalContent =
       replyingTo.targetId !== replyingTo.rootId &&
-      !trimmed.startsWith(`@${replyingTo.targetName}`)
-        ? `@${replyingTo.targetName} ${trimmed}`
-        : trimmed;
+      !baseContent.startsWith(`@${replyingTo.targetName}`)
+        ? `@${replyingTo.targetName} ${baseContent}`
+        : baseContent;
 
     setReplyError('');
     setReplyRocketKey((prev) => prev + 1);
-    await onAddComment(post.id, finalContent, replyingTo.rootId);
+    const filesToUpload = replyFiles.length > 0 ? [...replyFiles] : undefined;
+    await onAddComment(post.id, finalContent, replyingTo.rootId, filesToUpload);
     setExpandedThreads((prev) => ({ ...prev, [replyingTo.rootId]: true }));
     setReplyText('');
+    setReplyFiles([]);
+    setReplyUploadKey((prev) => prev + 1);
     setReplyingTo(null);
   };
 
@@ -423,9 +442,18 @@ export default function PostCard({
               </div>
             </form>
           ) : (
-            <p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-[#6E7075] dark:text-[#B2B7C0]">
-              {comment.content}
-            </p>
+            <>
+              <p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-[#6E7075] dark:text-[#B2B7C0]">
+                {comment.content}
+              </p>
+              {comment.attachments && comment.attachments.length > 0 && (
+                <AttachmentList
+                  attachments={comment.attachments}
+                  title={comment.authorName}
+                  compact
+                />
+              )}
+            </>
           )}
 
           <div className="mt-2 flex flex-wrap items-center gap-3">
@@ -856,92 +884,13 @@ export default function PostCard({
           </div>
         )}
 
-        {/* Adaptive Photo Grid (1, 2, or 3 images) */}
-        {images.length > 0 && (
-          <div className="mt-3.5">
-            {images.length === 1 && (
-              <button
-                type="button"
-                onClick={() => {
-                  setLightboxIndex(0);
-                }}
-                className="block w-full overflow-hidden rounded-lg border border-[#E6E4DD] bg-[#F4F3EF] transition-opacity hover:opacity-95 cursor-pointer dark:border-[#222326] dark:bg-[#17181B]"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={images[0]}
-                  alt={`${post.title} attachment 1`}
-                  loading="lazy"
-                  decoding="async"
-                  className="aspect-[16/9] max-h-80 w-full object-cover"
-                />
-              </button>
-            )}
-
-            {images.length === 2 && (
-              <div className="grid grid-cols-2 gap-1.5">
-                {images.map((src, idx) => (
-                  <button
-                    key={src + idx}
-                    type="button"
-                    onClick={() => {
-                      setLightboxIndex(idx);
-                    }}
-                    className="overflow-hidden rounded-lg border border-[#E6E4DD] bg-[#F4F3EF] transition-opacity hover:opacity-95 cursor-pointer dark:border-[#222326] dark:bg-[#17181B]"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={src}
-                      alt={`${post.title} attachment ${idx + 1}`}
-                      loading="lazy"
-                      decoding="async"
-                      className="aspect-[4/3] w-full object-cover"
-                    />
-                  </button>
-                ))}
-              </div>
-            )}
-
-            {images.length >= 3 && (
-              <div className="grid grid-cols-2 gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLightboxIndex(0);
-                  }}
-                  className="row-span-2 overflow-hidden rounded-lg border border-[#E6E4DD] bg-[#F4F3EF] transition-opacity hover:opacity-95 cursor-pointer dark:border-[#222326] dark:bg-[#17181B]"
-                >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={images[0]}
-                    alt={`${post.title} attachment 1`}
-                    loading="lazy"
-                    decoding="async"
-                    className="h-full min-h-[210px] w-full object-cover"
-                  />
-                </button>
-                {images.slice(1, 3).map((src, idx) => (
-                  <button
-                    key={src + idx}
-                    type="button"
-                    onClick={() => {
-                      setLightboxIndex(idx + 1);
-                    }}
-                    className="overflow-hidden rounded-lg border border-[#E6E4DD] bg-[#F4F3EF] transition-opacity hover:opacity-95 cursor-pointer dark:border-[#222326] dark:bg-[#17181B]"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={src}
-                      alt={`${post.title} attachment ${idx + 2}`}
-                      loading="lazy"
-                      decoding="async"
-                      className="aspect-[4/3] w-full object-cover"
-                    />
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+        {/* Post Attachments (Images + PDF/DOCX Documents) */}
+        {attachments.length > 0 && (
+          <AttachmentList
+            attachments={attachments}
+            title={post.title}
+            onOpenLightbox={(idx) => setLightboxIndex(idx)}
+          />
         )}
 
         {/* Technical Tags */}
@@ -1150,7 +1099,7 @@ export default function PostCard({
                                   <m.button
                                     type="submit"
                                     whileTap={TAP_FEEDBACK}
-                                    disabled={!replyText.trim()}
+                                    disabled={!replyText.trim() && replyFiles.length === 0}
                                     className="inline-flex items-center gap-1 overflow-hidden rounded-md bg-[#141517] px-2.5 py-1.5 text-[11px] font-medium text-[#FAF9F6] transition-colors hover:bg-[#2A2C30] disabled:opacity-45 cursor-pointer dark:bg-[#E2E4E9] dark:text-[#08090A]"
                                   >
                                     <m.span
@@ -1178,6 +1127,11 @@ export default function PostCard({
                                     <span>Reply</span>
                                   </m.button>
                                 </div>
+                                <AttachmentUploadField
+                                  key={`reply-upload-${replyUploadKey}`}
+                                  onFilesChange={setReplyFiles}
+                                  compact
+                                />
                               </m.form>
                             )}
                           </AnimatePresence>
@@ -1256,7 +1210,7 @@ export default function PostCard({
                     <m.button
                       type="submit"
                       whileTap={TAP_FEEDBACK}
-                      disabled={!commentText.trim()}
+                      disabled={!commentText.trim() && commentFiles.length === 0}
                       className="inline-flex items-center gap-1.5 overflow-hidden rounded-md bg-[#141517] px-3 py-2 text-xs font-medium text-[#FAF9F6] transition-colors hover:bg-[#2A2C30] disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer dark:bg-[#E2E4E9] dark:text-[#08090A] dark:hover:bg-[#FFFFFF]"
                     >
                       <m.span
@@ -1284,6 +1238,11 @@ export default function PostCard({
                       <span>Reply</span>
                     </m.button>
                   </div>
+                  <AttachmentUploadField
+                    key={`comment-upload-${commentUploadKey}`}
+                    onFilesChange={setCommentFiles}
+                    compact
+                  />
                 </form>
               )}
             </m.div>

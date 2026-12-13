@@ -1,16 +1,16 @@
 'use client';
 
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   CalendarDays,
   HelpCircle,
-  ImagePlus,
   Layers,
   Trophy,
   UserPlus,
   X,
 } from 'lucide-react';
+import AttachmentUploadField from '@/components/AttachmentUploadField';
 import { useAuth } from '@/context/AuthContext';
 import { BACKDROP_VARIANTS, MODAL_VARIANTS } from '@/lib/motion';
 import {
@@ -20,10 +20,6 @@ import {
   containsBannedWord,
 } from '@/data/mockData';
 import type { ActiveModeration } from '@/lib/supabase/feed';
-import {
-  compressImageFile,
-  type CompressedImageResult,
-} from '@/lib/imageCompress';
 
 const CATEGORY_OPTIONS: {
   value: PostCategory;
@@ -75,8 +71,7 @@ export interface CreatePostPayload {
   title: string;
   content: string;
   tags: string[];
-  images?: string[];
-  photos?: CompressedImageResult[];
+  files?: File[];
   linkedEventId?: string;
   linkedEventTitle?: string;
 }
@@ -120,12 +115,7 @@ export default function CreatePostModal({
   const [tagsInput, setTagsInput] = useState(() =>
     prefilledEvent ? prefilledEvent.tags.slice(0, 3).join(', ') : ''
   );
-  const [attachedPhotos, setAttachedPhotos] = useState<CompressedImageResult[]>(
-    []
-  );
-  const [compressing, setCompressing] = useState(false);
-  const [photoNotice, setPhotoNotice] = useState('');
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -135,51 +125,6 @@ export default function CreatePostModal({
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
-
-  const handleFilesSelected = async (e: ChangeEvent<HTMLInputElement>) => {
-    const fileList = e.target.files;
-    if (!fileList || fileList.length === 0) return;
-
-    const remaining = 3 - attachedPhotos.length;
-    if (remaining <= 0) {
-      setPhotoNotice('Maximum 3 photos per post.');
-      e.target.value = '';
-      return;
-    }
-
-    const selected = Array.from(fileList).filter((f) =>
-      f.type.startsWith('image/')
-    );
-    if (selected.length > remaining) {
-      setPhotoNotice('Maximum 3 photos per post.');
-    } else {
-      setPhotoNotice('');
-    }
-
-    const toProcess = selected.slice(0, remaining);
-    if (toProcess.length === 0) {
-      e.target.value = '';
-      return;
-    }
-
-    setCompressing(true);
-    try {
-      const compressed = await Promise.all(
-        toProcess.map((file) => compressImageFile(file))
-      );
-      setAttachedPhotos((prev) => [...prev, ...compressed].slice(0, 3));
-    } catch {
-      setPhotoNotice('Could not process one or more selected images.');
-    } finally {
-      setCompressing(false);
-      e.target.value = '';
-    }
-  };
-
-  const handleRemovePhoto = (index: number) => {
-    setPhotoNotice('');
-    setAttachedPhotos((prev) => prev.filter((_, idx) => idx !== index));
-  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -223,11 +168,7 @@ export default function CreatePostModal({
         title: title.trim(),
         content: content.trim(),
         tags,
-        photos: attachedPhotos.length > 0 ? attachedPhotos : undefined,
-        images:
-          attachedPhotos.length > 0
-            ? attachedPhotos.map((p) => p.previewUrl)
-            : undefined,
+        files: attachedFiles.length > 0 ? attachedFiles : undefined,
         linkedEventId: linkedEvent?.id,
         linkedEventTitle: linkedEvent?.title,
       });
@@ -390,74 +331,11 @@ export default function CreatePostModal({
             />
           </div>
 
-          {/* Photo Attachments (Max 3) */}
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-[#6E7075] dark:text-[#B2B7C0]">
-                Photos ({attachedPhotos.length}/3)
-              </span>
-              {attachedPhotos.length < 3 && (
-                <button
-                  type="button"
-                  disabled={compressing}
-                  onClick={() => {
-                    fileInputRef.current?.click();
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#E6E4DD] bg-[#F4F3EF] px-2.5 py-1.5 text-xs font-medium text-[#141517] transition-all hover:bg-[#EAE8E1] active:scale-[0.97] disabled:opacity-50 cursor-pointer dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8] dark:hover:bg-[#222326]"
-                >
-                  <ImagePlus className="h-3.5 w-3.5 text-[#3B82F6]" />
-                  <span>
-                    {compressing
-                      ? 'Compressing...'
-                      : `Attach Photos (${attachedPhotos.length}/3)`}
-                  </span>
-                </button>
-              )}
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                multiple
-                onChange={handleFilesSelected}
-                className="hidden"
-              />
-            </div>
-
-            {photoNotice && (
-              <p className="mt-1.5 text-[11px] font-medium text-amber-700 dark:text-amber-400">
-                {photoNotice}
-              </p>
-            )}
-
-            {attachedPhotos.length > 0 && (
-              <div className="mt-2.5 grid grid-cols-3 gap-2">
-                {attachedPhotos.map((item, idx) => (
-                  <div
-                    key={item.previewUrl}
-                    className="group relative aspect-[4/3] overflow-hidden rounded-lg border border-[#E6E4DD] bg-[#F4F3EF] dark:border-[#222326] dark:bg-[#17181B]"
-                  >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={item.previewUrl}
-                      alt={`Attachment ${idx + 1}`}
-                      className="h-full w-full object-cover"
-                    />
-                    <span className="absolute bottom-1 left-1 rounded bg-black/65 px-1.5 py-0.5 font-mono text-[10px] text-white">
-                      {Math.round(item.sizeBytes / 1024)} KB
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleRemovePhoto(idx)}
-                      aria-label={`Remove photo ${idx + 1}`}
-                      className="absolute top-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-black/70 text-white transition-transform hover:scale-110 active:scale-95 cursor-pointer"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          {/* File Attachments (.docx, .pdf, .jpg, .png) */}
+          <AttachmentUploadField
+            onFilesChange={setAttachedFiles}
+            disabled={submitting}
+          />
 
           {errorMsg && (
             <p className="rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-700 dark:text-rose-400">

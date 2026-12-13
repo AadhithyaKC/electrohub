@@ -73,6 +73,7 @@ CREATE TABLE IF NOT EXISTS public.comments (
   author_id uuid NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
   parent_id uuid REFERENCES public.comments(id) ON DELETE CASCADE,
   content text NOT NULL CHECK (char_length(trim(content)) >= 1),
+  attachments text[] NOT NULL DEFAULT '{}'::text[] CHECK (coalesce(array_length(attachments, 1), 0) <= 3),
   upvotes_count integer NOT NULL DEFAULT 0,
   created_at timestamptz NOT NULL DEFAULT now()
 );
@@ -812,8 +813,14 @@ VALUES (
   'post-images',
   'post-images',
   true,
-  512000,
-  ARRAY['image/webp', 'image/jpeg']
+  5242880,
+  ARRAY[
+    'image/webp',
+    'image/jpeg',
+    'image/png',
+    'application/pdf',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  ]
 )
 ON CONFLICT (id) DO UPDATE SET
   public = EXCLUDED.public,

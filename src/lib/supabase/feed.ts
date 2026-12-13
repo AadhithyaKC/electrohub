@@ -36,6 +36,7 @@ interface RawCommentRow {
   author_id: string;
   parent_id: string | null;
   content: string;
+  attachments?: string[] | null;
   upvotes_count: number;
   created_at: string;
   author: ProfileSummary | ProfileSummary[] | null;
@@ -240,6 +241,10 @@ function assembleFeedBundle(
           authorAvatarUrl: cmAuthor?.avatar_url ?? undefined,
           timestamp: formatRelativeTimestamp(cm.created_at),
           content: cm.content,
+          attachments:
+            cm.attachments && cm.attachments.length > 0
+              ? cm.attachments
+              : undefined,
           upvotes: cm.upvotes_count ?? 0,
           isUpvoted: upvotedCommentSet.has(cm.id),
         };
@@ -353,6 +358,7 @@ export async function fetchFeedBundle(
             author_id,
             parent_id,
             content,
+            attachments,
             upvotes_count,
             created_at,
             author:profiles!comments_author_id_fkey(id, display_name, year_label, initials, avatar_color, avatar_url)
@@ -432,6 +438,10 @@ export async function fetchFeedBundle(
           authorAvatarUrl: cmAuthor?.avatar_url ?? undefined,
           timestamp: formatRelativeTimestamp(cm.created_at),
           content: cm.content,
+          attachments:
+            cm.attachments && cm.attachments.length > 0
+              ? cm.attachments
+              : undefined,
           upvotes: cm.upvotes_count ?? 0,
           isUpvoted: upvotedCommentSet.has(cm.id),
         };
