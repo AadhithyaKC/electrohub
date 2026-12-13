@@ -10,7 +10,8 @@
  * @github: https://github.com/kokonut-labs/kokonutui
  */
 
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { useInView, useReducedMotion } from "motion/react";
+import * as m from "motion/react-m";
 import { type Ref, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -354,7 +355,7 @@ export default function TypewriterTitle({
       <span className="sr-only">
         {sequences.map((sequence) => sequence.text).join(", ")}
       </span>
-      <motion.span
+      <m.span
         aria-hidden="true"
         className={cn(
           "inline-grid max-w-full justify-items-start whitespace-pre pr-[0.25em] leading-[1.2]",
@@ -379,7 +380,7 @@ export default function TypewriterTitle({
             </span>
           )}
         </span>
-      </motion.span>
+      </m.span>
     </Component>
   );
 }

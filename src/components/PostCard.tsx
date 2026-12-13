@@ -3,7 +3,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
 import {
   APPLE_SPRING,
   BACKDROP_VARIANTS,
@@ -340,7 +341,7 @@ export default function PostCard({
     const isConfirmingDelete = confirmDeleteCommentId === comment.id;
 
     return (
-      <motion.div
+      <m.div
         key={comment.id}
         layout="position"
         initial={{ opacity: 0, y: 8, scale: 0.985 }}
@@ -411,14 +412,14 @@ export default function PostCard({
                 >
                   Cancel
                 </button>
-                <motion.button
+                <m.button
                   type="submit"
                   whileTap={TAP_FEEDBACK}
                   disabled={savingCommentEdit || !editCommentText.trim()}
                   className="rounded-md bg-[#E2E4E9] px-2.5 py-1 text-[11px] font-medium text-[#08090A] hover:bg-white disabled:opacity-50 cursor-pointer"
                 >
                   {savingCommentEdit ? 'Saving...' : 'Save'}
-                </motion.button>
+                </m.button>
               </div>
             </form>
           ) : (
@@ -428,7 +429,7 @@ export default function PostCard({
           )}
 
           <div className="mt-2 flex flex-wrap items-center gap-3">
-            <motion.button
+            <m.button
               type="button"
               whileTap={TAP_FEEDBACK}
               onClick={() => handleCommentUpvoteClick(comment.id)}
@@ -438,7 +439,7 @@ export default function PostCard({
                   : 'text-[#6E7075] hover:bg-[#F4F3EF] hover:text-[#141517] dark:text-[#B2B7C0] dark:hover:bg-[#17181B] dark:hover:text-[#F7F8F8]'
               }`}
             >
-              <motion.span
+              <m.span
                 animate={
                   comment.isUpvoted
                     ? { scale: [1, 1.32, 1], y: [0, -2, 0] }
@@ -453,12 +454,12 @@ export default function PostCard({
                   }`}
                   strokeWidth={1.9}
                 />
-              </motion.span>
+              </m.span>
               <span className="tabular-nums">{comment.upvotes ?? 0}</span>
-            </motion.button>
+            </m.button>
 
             {!post.isLocked && (
-              <motion.button
+              <m.button
                 type="button"
                 whileTap={TAP_FEEDBACK}
                 onClick={() => {
@@ -473,7 +474,7 @@ export default function PostCard({
                 className="text-[11px] font-medium text-[#6E7075] transition-colors hover:text-[#141517] cursor-pointer dark:text-[#B2B7C0] dark:hover:text-[#F7F8F8]"
               >
                 Reply
-              </motion.button>
+              </m.button>
             )}
 
             {comment.isEdited && (
@@ -483,7 +484,7 @@ export default function PostCard({
             )}
 
             {isOwnComment && !post.isLocked && onEditComment && !isEditingThis && (
-              <motion.button
+              <m.button
                 type="button"
                 whileTap={TAP_FEEDBACK}
                 onClick={() => {
@@ -496,7 +497,7 @@ export default function PostCard({
               >
                 <Edit3 className="h-3 w-3" />
                 <span>Edit</span>
-              </motion.button>
+              </m.button>
             )}
 
             {(isOwnComment || isAdmin) && onDeleteComment && (
@@ -521,7 +522,7 @@ export default function PostCard({
                   </button>
                 </span>
               ) : (
-                <motion.button
+                <m.button
                   type="button"
                   whileTap={TAP_FEEDBACK}
                   onClick={() => setConfirmDeleteCommentId(comment.id)}
@@ -529,12 +530,12 @@ export default function PostCard({
                 >
                   <Trash2 className="h-3 w-3" />
                   <span>Delete</span>
-                </motion.button>
+                </m.button>
               )
             )}
           </div>
         </div>
-      </motion.div>
+      </m.div>
     );
   };
 
@@ -710,7 +711,7 @@ export default function PostCard({
 
             <AnimatePresence>
               {menuOpen && (
-                <motion.div
+                <m.div
                   key="post-menu-popover"
                   variants={POPOVER_VARIANTS}
                   initial="initial"
@@ -763,7 +764,7 @@ export default function PostCard({
                   <Flag className="h-3.5 w-3.5" />
                   <span>{reportedByMe ? 'Reported' : 'Report'}</span>
                 </button>
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
           </div>
@@ -960,7 +961,7 @@ export default function PostCard({
         {/* Action Footer */}
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E6E4DD] pt-3.5 dark:border-[#222326]">
           <div className="flex items-center gap-2">
-            <motion.button
+            <m.button
               type="button"
               whileTap={TAP_FEEDBACK}
               onClick={handleUpvote}
@@ -971,7 +972,7 @@ export default function PostCard({
                   : 'border-[#E6E4DD] bg-[#FFFFFF] text-[#6E7075] hover:bg-[#F4F3EF] hover:text-[#141517] dark:border-[#222326] dark:bg-[#101113] dark:text-[#B2B7C0] dark:hover:bg-[#17181B] dark:hover:text-[#F7F8F8]'
               }`}
             >
-              <motion.span
+              <m.span
                 key={upvoteAnimKey}
                 animate={
                   post.isUpvoted
@@ -986,12 +987,12 @@ export default function PostCard({
                     post.isUpvoted ? 'fill-current' : ''
                   }`}
                 />
-              </motion.span>
+              </m.span>
               <span className="font-mono tabular-nums">{post.upvotes}</span>
               <span>Upvote</span>
-            </motion.button>
+            </m.button>
 
-            <motion.button
+            <m.button
               type="button"
               whileTap={TAP_FEEDBACK}
               onClick={() => {
@@ -1003,7 +1004,7 @@ export default function PostCard({
               <MessageSquare className="h-3.5 w-3.5" />
               <span className="font-mono tabular-nums">{post.comments.length}</span>
               <span>{post.comments.length === 1 ? 'Comment' : 'Comments'}</span>
-            </motion.button>
+            </m.button>
 
             <SaveButton
               defaultSaved={isSaved}
@@ -1087,7 +1088,7 @@ export default function PostCard({
         {/* Expandable Comments Drawer */}
         <AnimatePresence initial={false}>
           {commentsOpen && (
-            <motion.div
+            <m.div
               key="comments-drawer"
               initial={{ opacity: 0, y: -8, scale: 0.99 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -1109,7 +1110,7 @@ export default function PostCard({
 
                           <AnimatePresence initial={false}>
                             {isReplyingHere && (
-                              <motion.form
+                              <m.form
                                 key={`reply-form-${comment.id}`}
                                 initial={{ opacity: 0, y: -6, scale: 0.985 }}
                                 animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -1146,13 +1147,13 @@ export default function PostCard({
                                   >
                                     Cancel
                                   </button>
-                                  <motion.button
+                                  <m.button
                                     type="submit"
                                     whileTap={TAP_FEEDBACK}
                                     disabled={!replyText.trim()}
                                     className="inline-flex items-center gap-1 overflow-hidden rounded-md bg-[#141517] px-2.5 py-1.5 text-[11px] font-medium text-[#FAF9F6] transition-colors hover:bg-[#2A2C30] disabled:opacity-45 cursor-pointer dark:bg-[#E2E4E9] dark:text-[#08090A]"
                                   >
-                                    <motion.span
+                                    <m.span
                                       key={replyRocketKey}
                                       initial={false}
                                       animate={
@@ -1173,11 +1174,11 @@ export default function PostCard({
                                       className="inline-flex"
                                     >
                                       <Rocket className="h-3 w-3" />
-                                    </motion.span>
+                                    </m.span>
                                     <span>Reply</span>
-                                  </motion.button>
+                                  </m.button>
                                 </div>
-                              </motion.form>
+                              </m.form>
                             )}
                           </AnimatePresence>
 
@@ -1202,7 +1203,7 @@ export default function PostCard({
 
                               <AnimatePresence initial={false}>
                                 {isExpanded && (
-                                  <motion.div
+                                  <m.div
                                     key={`replies-${comment.id}`}
                                     initial={{ opacity: 0, y: -6 }}
                                     animate={{ opacity: 1, y: 0 }}
@@ -1213,7 +1214,7 @@ export default function PostCard({
                                     {replies.map((reply) =>
                                       renderCommentNode(reply, comment.id, true)
                                     )}
-                                  </motion.div>
+                                  </m.div>
                                 )}
                               </AnimatePresence>
                             </div>
@@ -1252,13 +1253,13 @@ export default function PostCard({
                       placeholder="Write a reply..."
                       className="min-w-0 flex-1 rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-2 text-xs text-[#141517] placeholder-[#6E7075] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#101113] dark:text-[#F7F8F8] dark:placeholder-[#B2B7C0]"
                     />
-                    <motion.button
+                    <m.button
                       type="submit"
                       whileTap={TAP_FEEDBACK}
                       disabled={!commentText.trim()}
                       className="inline-flex items-center gap-1.5 overflow-hidden rounded-md bg-[#141517] px-3 py-2 text-xs font-medium text-[#FAF9F6] transition-colors hover:bg-[#2A2C30] disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer dark:bg-[#E2E4E9] dark:text-[#08090A] dark:hover:bg-[#FFFFFF]"
                     >
-                      <motion.span
+                      <m.span
                         key={commentRocketKey}
                         initial={false}
                         animate={
@@ -1279,13 +1280,13 @@ export default function PostCard({
                         className="inline-flex"
                       >
                         <Rocket className="h-3.5 w-3.5" />
-                      </motion.span>
+                      </m.span>
                       <span>Reply</span>
-                    </motion.button>
+                    </m.button>
                   </div>
                 </form>
               )}
-            </motion.div>
+            </m.div>
           )}
         </AnimatePresence>
       </article>
@@ -1293,7 +1294,7 @@ export default function PostCard({
       {/* Report Post Modal */}
       <AnimatePresence>
         {reportModalOpen && (
-          <motion.div
+          <m.div
             key="report-modal-backdrop"
             variants={BACKDROP_VARIANTS}
             initial="initial"
@@ -1304,7 +1305,7 @@ export default function PostCard({
             aria-modal="true"
             onClick={() => setReportModalOpen(false)}
           >
-            <motion.div
+            <m.div
               variants={MODAL_VARIANTS}
               initial="initial"
               animate="animate"
@@ -1380,15 +1381,15 @@ export default function PostCard({
                 </button>
               </div>
             </form>
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         )}
       </AnimatePresence>
 
       {/* WhatsApp-Style Restrict / Ban User Modal */}
       <AnimatePresence>
         {restrictModalOpen && (
-          <motion.div
+          <m.div
             key="restrict-modal-backdrop"
             variants={BACKDROP_VARIANTS}
             initial="initial"
@@ -1402,7 +1403,7 @@ export default function PostCard({
               setRestrictModalOpen(false);
             }}
           >
-            <motion.div
+            <m.div
               variants={MODAL_VARIANTS}
               initial="initial"
               animate="animate"
@@ -1472,14 +1473,14 @@ export default function PostCard({
                 </button>
               )}
             </div>
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         )}
       </AnimatePresence>
       {/* Delete Confirmation Modal */}
       <AnimatePresence>
         {deleteConfirmOpen && onDeletePost && (
-          <motion.div
+          <m.div
             key="delete-modal-backdrop"
             variants={BACKDROP_VARIANTS}
             initial="initial"
@@ -1491,7 +1492,7 @@ export default function PostCard({
             aria-label="Confirm delete post"
             onClick={() => setDeleteConfirmOpen(false)}
           >
-            <motion.div
+            <m.div
               variants={MODAL_VARIANTS}
               initial="initial"
               animate="animate"
@@ -1547,8 +1548,8 @@ export default function PostCard({
                 Delete Post
               </button>
             </div>
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         )}
       </AnimatePresence>
 

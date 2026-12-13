@@ -1,6 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, useReducedMotion } from "motion/react";
+import * as m from "motion/react-m";
 import { useEffect, useId, useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -41,7 +42,7 @@ function Ribbon({
         </clipPath>
       </defs>
       <g clipPath={`url(#${clip})`}>
-        <motion.rect
+        <m.rect
           animate={{ y: saved ? 0 : -16 }}
           className="fill-current"
           height="16"
@@ -108,7 +109,7 @@ export default function SaveButton({
       <Ribbon reduceMotion={reduceMotion} saved={saved} />
       <span className="relative inline-flex overflow-hidden">
         <AnimatePresence initial={false} mode="popLayout">
-          <motion.span
+          <m.span
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: saved ? -14 : 14, opacity: 0 }}
             initial={{ y: saved ? 14 : -14, opacity: 0 }}
@@ -116,7 +117,7 @@ export default function SaveButton({
             transition={swap}
           >
             {saved ? "Saved" : "Save"}
-          </motion.span>
+          </m.span>
         </AnimatePresence>
       </span>
     </button>

@@ -773,8 +773,10 @@ const LineSpiral = ({
       draw(scene, targets.scene, w, h);
 
       const exposure = 2.6 * s.brightness;
+      const activeLevels =
+        s.dpr && s.dpr <= 0.7 ? targets.levels.slice(0, 1) : targets.levels;
       let source = targets.scene;
-      targets.levels.forEach((level, index) => {
+      activeLevels.forEach((level, index) => {
         const pass = index === 0 ? down : shrink;
         gl.useProgram(pass.program);
         bind(0, source.texture);
@@ -793,10 +795,10 @@ const LineSpiral = ({
         draw(blur, level.a, level.a.width, level.a.height);
         source = level.a;
       });
-      for (let i = targets.levels.length - 2; i >= 0; i--) {
-        const level = targets.levels[i];
+      for (let i = activeLevels.length - 2; i >= 0; i--) {
+        const level = activeLevels[i];
         gl.useProgram(up.program);
-        bind(0, targets.levels[i + 1].a.texture);
+        bind(0, activeLevels[i + 1].a.texture);
         bind(1, level.a.texture);
         gl.uniform1i(up.uniforms.uSource, 0);
         gl.uniform1i(up.uniforms.uBase, 1);

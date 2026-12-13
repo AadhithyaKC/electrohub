@@ -20,11 +20,8 @@ export default function BackgroundSpiral() {
         window.matchMedia('(pointer: coarse)').matches);
 
     let cancelled = false;
-    const activate = () => {
-      if (!cancelled) {
-        setMountConfig({ ready: true, dpr: isMobile ? 0.75 : 0.85 });
-      }
-    };
+    let idleId: number | undefined;
+    let timer: number | undefined;
 
     const win = window as Window & {
       requestIdleCallback?: (
@@ -34,20 +31,34 @@ export default function BackgroundSpiral() {
       cancelIdleCallback?: (id: number) => void;
     };
 
-    if (win.requestIdleCallback) {
-      const idleId = win.requestIdleCallback(activate, {
-        timeout: isMobile ? 400 : 200,
-      });
-      return () => {
-        cancelled = true;
-        win.cancelIdleCallback?.(idleId);
-      };
+    const activate = () => {
+      if (!cancelled) {
+        setMountConfig({ ready: true, dpr: isMobile ? 0.65 : 0.85 });
+      }
+    };
+
+    const scheduleIdle = () => {
+      if (cancelled) return;
+      if (win.requestIdleCallback) {
+        idleId = win.requestIdleCallback(activate, {
+          timeout: isMobile ? 500 : 200,
+        });
+      } else {
+        timer = window.setTimeout(activate, isMobile ? 350 : 100);
+      }
+    };
+
+    if (document.readyState === 'complete') {
+      scheduleIdle();
+    } else {
+      window.addEventListener('load', scheduleIdle, { once: true });
     }
 
-    const timer = window.setTimeout(activate, isMobile ? 300 : 100);
     return () => {
       cancelled = true;
-      window.clearTimeout(timer);
+      window.removeEventListener('load', scheduleIdle);
+      if (idleId !== undefined) win.cancelIdleCallback?.(idleId);
+      if (timer !== undefined) window.clearTimeout(timer);
     };
   }, []);
 

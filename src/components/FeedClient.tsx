@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
 import { APPLE_SPRING, MODAL_ENTER_TRANSITION, TAP_FEEDBACK } from '@/lib/motion';
 import {
   CalendarDays,
@@ -23,7 +24,9 @@ import TypewriterTitle from '@/components/TypewriterTitle';
 const CreatePostModal = dynamic(() => import('@/components/CreatePostModal'), {
   ssr: false,
 });
-import Sidebar from '@/components/Sidebar';
+const Sidebar = dynamic(() => import('@/components/Sidebar'), {
+  ssr: false,
+});
 import { useAuth } from '@/context/AuthContext';
 import {
   DEFAULT_BANNED_WORDS,
@@ -178,6 +181,15 @@ export default function FeedClient({
     eventId: string;
   } | null>(null);
   const [hasOpenedModal, setHasOpenedModal] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const update = () => setIsDesktop(mq.matches);
+    Promise.resolve().then(update);
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
+  }, []);
 
   const loadFeed = useCallback(async () => {
     const supabase = createClient();
@@ -692,7 +704,7 @@ export default function FeedClient({
             {FILTER_OPTIONS.map(({ value, label, icon: Icon }) => {
               const active = activeFilter === value;
               return (
-                <motion.button
+                <m.button
                   key={value}
                   type="button"
                   whileTap={TAP_FEEDBACK}
@@ -706,7 +718,7 @@ export default function FeedClient({
                   }`}
                 >
                   {active && (
-                    <motion.span
+                    <m.span
                       layoutId="feed-channel-indicator"
                       transition={APPLE_SPRING}
                       className="absolute inset-y-1 left-0 w-0.5 rounded-full bg-[#FAF9F6]"
@@ -719,7 +731,7 @@ export default function FeedClient({
                   <span className="font-mono text-[11px] tabular-nums text-[#B2B7C0]">
                     {categoryCounts[value]}
                   </span>
-                </motion.button>
+                </m.button>
               );
             })}
           </nav>
@@ -780,7 +792,7 @@ export default function FeedClient({
                   {user?.initials || 'EH'}
                 </span>
               )}
-              <motion.button
+              <m.button
                 type="button"
                 whileTap={TAP_FEEDBACK}
                 onClick={() => openComposer('Need Help')}
@@ -790,7 +802,7 @@ export default function FeedClient({
                   Share a build, ask for circuit help, or recruit for a hackathon...
                 </span>
                 <PenSquare className="ml-2 h-4 w-4 shrink-0 text-[#B2B7C0]" />
-              </motion.button>
+              </m.button>
             </div>
           </div>
 
@@ -803,7 +815,7 @@ export default function FeedClient({
             {(['All', ...POST_CATEGORIES] as FeedFilter[]).map((category) => {
               const active = activeFilter === category;
               return (
-                <motion.button
+                <m.button
                   key={category}
                   type="button"
                   role="tab"
@@ -823,13 +835,13 @@ export default function FeedClient({
                     {categoryCounts[category]}
                   </span>
                   {active && (
-                    <motion.span
+                    <m.span
                       layoutId="feed-mobile-tab"
                       transition={APPLE_SPRING}
                       className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
                     />
                   )}
-                </motion.button>
+                </m.button>
               );
             })}
           </div>
@@ -844,7 +856,7 @@ export default function FeedClient({
             <div className="divide-y divide-white/[0.08]">
               <AnimatePresence initial={false}>
                 {filteredPosts.map((post) => (
-                  <motion.div
+                  <m.div
                     key={post.id}
                     layout="position"
                     initial={{ opacity: 0, y: 12, scale: 0.985 }}
@@ -884,7 +896,7 @@ export default function FeedClient({
                       onApplyModeration={handleApplyModeration}
                       onRemoveModeration={handleRemoveModeration}
                     />
-                  </motion.div>
+                  </m.div>
                 ))}
               </AnimatePresence>
             </div>
@@ -910,12 +922,14 @@ export default function FeedClient({
           )}
         </div>
 
-        {/* Right Sidebar */}
-        <Sidebar
-          totalPostsCount={posts.length}
-          friendRequestIds={friendRequestIds}
-          onToggleConnect={handleToggleConnect}
-        />
+        {/* Right Sidebar (desktop only — never downloaded or subscribed on mobile) */}
+        {isDesktop && (
+          <Sidebar
+            totalPostsCount={posts.length}
+            friendRequestIds={friendRequestIds}
+            onToggleConnect={handleToggleConnect}
+          />
+        )}
       </div>
 
       {/* Create Post Modal */}

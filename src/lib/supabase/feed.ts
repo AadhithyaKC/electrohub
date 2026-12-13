@@ -9,6 +9,11 @@ import type {
   PostCategory,
 } from '@/data/mockData';
 import type { CompressedImageResult } from '@/lib/imageCompress';
+import type {
+  CachedEventRow,
+  CachedPostRow,
+  CachedPublicFeedData,
+} from '@/lib/supabase/cachedFeed';
 
 export interface ActiveModeration {
   userId: string;
@@ -128,6 +133,182 @@ export async function uploadPostImages(
   }
 
   return urls;
+}
+
+export async function fetchUserFeedBundle(
+  supabase: SupabaseClient | null,
+  currentUserId: string | null,
+  publicData: CachedPublicFeedData
+): Promise<{
+  posts: Post[];
+  events: ClubEvent[];
+  bannedWords: string[];
+  friendRequestIds: string[];
+  moderationsByUser: Record<string, ActiveModeration>;
+}> {
+  const [upvotesRes, commentUpvotesRes, friendsRes, modsRes] =
+    await Promise.all([
+      currentUserId && supabase
+        ? supabase
+            .from('post_upvotes')
+            .select('post_id')
+            .eq('user_id', currentUserId)
+        : Promise.resolve({ data: [] as { post_id: string }[], error: null }),
+      currentUserId && supabase
+        ? supabase
+            .from('comment_upvotes')
+            .select('comment_id')
+            .eq('user_id', currentUserId)
+        : Promise.resolve({
+            data: [] as { comment_id: string }[],
+            error: null,
+          }),
+      currentUserId && supabase
+        ? supabase
+            .from('friend_requests')
+            .select('receiver_id')
+            .eq('sender_id', currentUserId)
+        : Promise.resolve({
+            data: [] as { receiver_id: string }[],
+            error: null,
+          }),
+      currentUserId && supabase
+        ? supabase
+            .from('user_moderations')
+            .select('user_id, status, duration_label, expires_at')
+        : Promise.resolve({
+            data: [] as {
+              user_id: string;
+              status: ModerationStatus;
+              duration_label: string;
+              expires_at: string | null;
+            }[],
+            error: null,
+          }),
+    ]);
+
+  return assembleFeedBundle(
+    publicData.rawPosts,
+    publicData.rawEvents,
+    publicData.bannedWords,
+    upvotesRes.data ?? [],
+    commentUpvotesRes.data ?? [],
+    friendsRes.data ?? [],
+    modsRes.data ?? [],
+    currentUserId
+  );
+}
+
+function assembleFeedBundle(
+  rawPosts: (RawPostRow | CachedPostRow)[],
+  rawEvents: (RawEventRow | CachedEventRow)[],
+  bannedWords: string[],
+  upvotes: { post_id: string }[],
+  commentUpvotes: { comment_id: string }[],
+  friends: { receiver_id: string }[],
+  mods: {
+    user_id: string;
+    status: ModerationStatus;
+    duration_label: string;
+    expires_at: string | null;
+  }[],
+  currentUserId: string | null
+) {
+  const upvotedSet = new Set(upvotes.map((row) => row.post_id));
+  const upvotedCommentSet = new Set(
+    commentUpvotes.map((row) => row.comment_id)
+  );
+
+  const posts: Post[] = rawPosts.map((row) => {
+    const author = unwrapOne(row.author);
+    const linkedEv = unwrapOne(row.linked_event);
+    const sortedComments: Comment[] = [...(row.comments ?? [])]
+      .sort(
+        (a, b) =>
+          new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+      )
+      .map((cm) => {
+        const cmAuthor = unwrapOne(cm.author);
+        return {
+          id: cm.id,
+          authorId: cm.author_id,
+          parentId: cm.parent_id,
+          authorName: cmAuthor?.display_name ?? 'ECE Member',
+          authorRole: cmAuthor?.year_label ?? 'ECE Member',
+          authorInitials: cmAuthor?.initials ?? 'EH',
+          avatarColor: cmAuthor?.avatar_color ?? 'bg-[#2563EB] text-white',
+          authorAvatarUrl: cmAuthor?.avatar_url ?? undefined,
+          timestamp: formatRelativeTimestamp(cm.created_at),
+          content: cm.content,
+          upvotes: cm.upvotes_count ?? 0,
+          isUpvoted: upvotedCommentSet.has(cm.id),
+        };
+      });
+
+    return {
+      id: row.id,
+      authorId: row.author_id,
+      title: row.title,
+      content: row.content,
+      category: row.category,
+      authorName: author?.display_name ?? 'ECE Member',
+      authorRole: author?.year_label ?? 'ECE Member',
+      authorInitials: author?.initials ?? 'EH',
+      avatarColor: author?.avatar_color ?? 'bg-[#2563EB] text-white',
+      authorAvatarUrl: author?.avatar_url ?? undefined,
+      timestamp: formatRelativeTimestamp(row.created_at),
+      upvotes: row.upvotes_count ?? 0,
+      isUpvoted: upvotedSet.has(row.id),
+      tags: row.tags ?? [],
+      images: row.images && row.images.length > 0 ? row.images : undefined,
+      linkedEventId: row.linked_event_id ?? undefined,
+      linkedEventTitle: linkedEv?.title ?? undefined,
+      isPinned: row.is_pinned,
+      isLocked: row.is_locked,
+      isMine: Boolean(currentUserId && row.author_id === currentUserId),
+      comments: sortedComments,
+    };
+  });
+
+  const events: ClubEvent[] = rawEvents.map((ev) => ({
+    id: ev.id,
+    title: ev.title,
+    type: ev.type,
+    date: ev.date_label,
+    time: ev.time_label,
+    venue: ev.venue,
+    registrationDeadline: ev.registration_deadline_label,
+    daysLeft: 14,
+    teamSizeLimit: ev.team_size_limit,
+    spotsLeft: ev.spots_left ?? ev.total_spots,
+    totalSpots: ev.total_spots,
+    description: ev.description,
+    tags: ev.tags ?? [],
+    status: ev.status,
+  }));
+
+  const friendRequestIds = friends.map((f) => f.receiver_id);
+  const moderationsByUser: Record<string, ActiveModeration> = {};
+  const nowMs = Date.now();
+  mods.forEach((m) => {
+    if (m.expires_at && new Date(m.expires_at).getTime() <= nowMs) {
+      return;
+    }
+    moderationsByUser[m.user_id] = {
+      userId: m.user_id,
+      status: m.status,
+      durationLabel: m.duration_label,
+      expiresAt: m.expires_at,
+    };
+  });
+
+  return {
+    posts,
+    events,
+    bannedWords,
+    friendRequestIds,
+    moderationsByUser,
+  };
 }
 
 export async function fetchFeedBundle(
