@@ -159,6 +159,7 @@ export interface ClubMember {
   year: string;
   initials: string;
   avatarColor: string;
+  avatarUrl?: string;
   role: UserRole;
   track: TechDomain;
   isBanned?: boolean;

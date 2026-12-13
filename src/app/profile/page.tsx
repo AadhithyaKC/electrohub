@@ -873,12 +873,12 @@ function ProfileContent() {
                       </div>
 
                       <div className="flex flex-col items-end gap-2">
-                        {/* Connections & Posts icon-only stats above GitHub & LinkedIn */}
-                        <div className="flex items-center gap-3 text-xs font-mono text-[#E4E4E7]/90">
+                        {/* Connections & Posts icon-only stats aligned above GitHub & LinkedIn */}
+                        <div className="flex items-center gap-2 text-xs font-mono text-[#E4E4E7]/90">
                           <span
                             title="Connections"
                             aria-label={`${friendsCount} connections`}
-                            className="inline-flex items-center gap-1"
+                            className="inline-flex w-11 items-center justify-center gap-1"
                           >
                             <Users className="h-3.5 w-3.5 text-[#3B82F6]" />
                             <span className="tabular-nums">{friendsCount}</span>
@@ -886,7 +886,7 @@ function ProfileContent() {
                           <span
                             title="Posts"
                             aria-label={`${myPosts.length} posts`}
-                            className="inline-flex items-center gap-1"
+                            className="inline-flex w-11 items-center justify-center gap-1"
                           >
                             <MessageSquare className="h-3.5 w-3.5 text-[#3B82F6]" />
                             <span className="tabular-nums">

@@ -412,7 +412,7 @@ export default function AdminPage() {
           supabase
             .from('profiles')
             .select(
-              'id, email, display_name, roll_number, year_label, initials, avatar_color, role, primary_track'
+              'id, email, display_name, roll_number, year_label, initials, avatar_color, avatar_url, role, primary_track'
             )
             .order('display_name', { ascending: true }),
           supabase
@@ -477,6 +477,7 @@ export default function AdminPage() {
           year: m.year_label,
           initials: m.initials,
           avatarColor: m.avatar_color,
+          avatarUrl: m.avatar_url ?? undefined,
           role: m.role as UserRole,
           track: m.primary_track as TechDomain,
         }))
@@ -1083,16 +1084,37 @@ export default function AdminPage() {
                 className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-4 pb-2"
               >
                 <div className="flex items-center gap-3">
-                  <span
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-xs font-semibold ${member.avatarColor}`}
+                  <Link
+                    href={`/profile?id=${member.id}`}
+                    title={`View ${member.name}'s profile`}
+                    aria-label={`View ${member.name}'s profile`}
+                    className="shrink-0 rounded-md transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
                   >
-                    {member.initials}
-                  </span>
+                    {member.avatarUrl ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={member.avatarUrl}
+                        alt={member.name}
+                        loading="lazy"
+                        decoding="async"
+                        className="h-9 w-9 rounded-md border border-[#222326] object-cover"
+                      />
+                    ) : (
+                      <span
+                        className={`flex h-9 w-9 items-center justify-center rounded-md bg-[#141517] text-xs font-semibold text-white ring-1 ring-white/10 ${member.avatarColor}`}
+                      >
+                        {member.initials}
+                      </span>
+                    )}
+                  </Link>
                   <div>
                     <div className="flex items-center gap-2">
-                      <p className="text-sm font-semibold text-[#141517] dark:text-[#F7F8F8]">
+                      <Link
+                        href={`/profile?id=${member.id}`}
+                        className="text-sm font-semibold text-[#F7F8F8] transition-colors hover:text-white hover:underline"
+                      >
                         {member.name}
-                      </p>
+                      </Link>
                       {activeMod && (
                         <span className="rounded bg-rose-500/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase text-rose-700 dark:text-rose-400">
                           {activeMod.status === 'banned'
