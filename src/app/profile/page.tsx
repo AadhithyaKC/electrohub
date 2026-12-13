@@ -691,140 +691,321 @@ function ProfileContent() {
 
       {/* Main Layout */}
       <div className="mt-6 grid grid-cols-1 items-start gap-6 xl:grid-cols-[360px_minmax(0,1fr)]">
-        {/* Left: Reflective ID Card & Connection Stats */}
+        {/* Left: Reflective ID Card */}
         <div className="space-y-4">
-          <section className="border-b border-white/[0.08] pb-5">
+          <section className="pb-2">
             {(() => {
               const roleTheme = ROLE_CARD_THEMES[profileRole];
               return (
-                <ReflectiveCard
-                  theme="dark"
-                  tint={roleTheme.tint}
-                  metalness={0.9}
-                  roughness={0.32}
-                  glare={0.45}
-                  statusColor={roleTheme.statusColor}
-                  width={360}
-                  height={460}
-                  radius={22}
-                  className="mx-auto w-full max-w-[360px]"
-                >
-                  <div className="reflective-card__header">
-                    <span className="reflective-card__badge">
-                      <BadgeCheck className="h-4 w-4 text-[#FAF9F6]" />
-                      <span>Verified</span>
-                    </span>
-                    <span className="reflective-card__status">
-                      <span className="reflective-card__dot" />
-                      <span>{roleTheme.label}</span>
-                    </span>
-                  </div>
-
-                  {/* Center PFP Square */}
-                  <div className="my-auto flex flex-col items-center justify-center">
-                    <div className="relative">
-                      {profile.avatarUrl ? (
-                        /* eslint-disable-next-line @next/next/no-img-element */
-                        <img
-                          src={profile.avatarUrl}
-                          alt={profile.displayName}
-                          className="h-24 w-24 rounded-xl border border-white/20 object-cover shadow-lg"
-                        />
-                      ) : (
-                        <span className="flex h-24 w-24 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-2xl font-semibold tracking-tight text-[#FAF9F6] shadow-inner backdrop-blur-sm">
-                          {profile.initials}
-                        </span>
-                      )}
-                      {isOwnProfile && (
-                        <>
-                          <button
-                            type="button"
-                            disabled={avatarCompressing}
-                            onClick={() => {
-                              avatarInputRef.current?.click();
-                            }}
-                            title="Upload profile picture"
-                            aria-label="Upload profile picture"
-                            className="absolute -right-2 -bottom-2 flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-[#141517]/90 text-[#FAF9F6] shadow-md transition-all hover:bg-[#222326] active:scale-95 cursor-pointer"
-                          >
-                            <Camera className="h-3.5 w-3.5" />
-                          </button>
-                          <input
-                            ref={avatarInputRef}
-                            type="file"
-                            accept="image/*"
-                            onChange={handleAvatarUpload}
-                            className="hidden"
-                          />
-                        </>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="reflective-card__identity">
-                    <h2 className="reflective-card__name">
-                      {profile.displayName}
-                    </h2>
-                    <p className="reflective-card__role">
-                      {profile.year || 'ECE Member'}
-                    </p>
-                  </div>
-
-                  <div className="reflective-card__footer">
-                    <div className="reflective-card__id">
-                      <span className="reflective-card__label">ID number</span>
-                      <span className="reflective-card__value">
-                        {profile.rollNumber || 'Not set'}
+                <form onSubmit={handleSaveProfile}>
+                  <ReflectiveCard
+                    theme="dark"
+                    tint={roleTheme.tint}
+                    metalness={0.9}
+                    roughness={0.32}
+                    glare={0.45}
+                    enableTilt={!isEditing}
+                    statusColor={roleTheme.statusColor}
+                    width={360}
+                    height={isEditing ? 540 : 470}
+                    radius={22}
+                    className="mx-auto w-full max-w-[360px]"
+                  >
+                    <div className="reflective-card__header">
+                      <span className="reflective-card__badge">
+                        <BadgeCheck className="h-4 w-4 text-[#FAF9F6]" />
+                        <span>Verified</span>
+                      </span>
+                      <span className="reflective-card__status">
+                        <span className="reflective-card__dot" />
+                        <span>{roleTheme.label}</span>
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2">
-                      {profile.githubUrl && (
-                        <a
-                          href={normalizeExternalUrl(profile.githubUrl)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label="GitHub profile"
-                          title="GitHub"
-                          className="reflective-card__tile transition-colors hover:text-white"
-                        >
-                          <svg
-                            viewBox="0 0 24 24"
-                            fill="currentColor"
-                            className="h-4 w-4"
-                            aria-hidden="true"
-                          >
-                            <path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.91c.58.11.79-.25.79-.56v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.78 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.77.11 3.06.74.8 1.19 1.83 1.19 3.08 0 4.41-2.7 5.38-5.27 5.67.41.36.78 1.07.78 2.15v3.19c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
-                          </svg>
-                        </a>
-                      )}
-                      {profile.linkedinUrl && (
-                        <a
-                          href={normalizeExternalUrl(profile.linkedinUrl)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label="LinkedIn profile"
-                          title="LinkedIn"
-                          className="reflective-card__tile transition-colors hover:text-white"
-                        >
-                          <svg
-                            viewBox="0 0 24 24"
-                            fill="currentColor"
-                            className="h-4 w-4"
-                            aria-hidden="true"
-                          >
-                            <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
-                          </svg>
-                        </a>
+                    {/* Center PFP Square + Bio under PFP */}
+                    <div className="my-auto flex flex-col items-center justify-center text-center">
+                      <div className="relative">
+                        {profile.avatarUrl ? (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={profile.avatarUrl}
+                            alt={profile.displayName}
+                            className="h-20 w-20 rounded-xl border border-white/20 object-cover shadow-lg"
+                          />
+                        ) : (
+                          <span className="flex h-20 w-20 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-xl font-semibold tracking-tight text-[#FAF9F6] shadow-inner backdrop-blur-sm">
+                            {profile.initials}
+                          </span>
+                        )}
+                        {isOwnProfile && (
+                          <>
+                            <button
+                              type="button"
+                              disabled={avatarCompressing}
+                              onClick={() => {
+                                avatarInputRef.current?.click();
+                              }}
+                              title="Upload profile picture"
+                              aria-label="Upload profile picture"
+                              className="absolute -right-2 -bottom-2 flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-[#141517]/90 text-[#FAF9F6] shadow-md transition-all hover:bg-[#222326] active:scale-95 cursor-pointer"
+                            >
+                              <Camera className="h-3.5 w-3.5" />
+                            </button>
+                            <input
+                              ref={avatarInputRef}
+                              type="file"
+                              accept="image/*"
+                              onChange={handleAvatarUpload}
+                              className="hidden"
+                            />
+                          </>
+                        )}
+                      </div>
+
+                      {!isEditing ? (
+                        <p className="mt-3 line-clamp-3 max-w-[280px] text-xs leading-relaxed text-[#E4E4E7]/85">
+                          {profile.bio ||
+                            (isOwnProfile
+                              ? 'Add your bio using Edit Profile.'
+                              : 'No bio added yet.')}
+                        </p>
+                      ) : (
+                        <textarea
+                          rows={2}
+                          value={draftProfile.bio}
+                          placeholder="Short bio..."
+                          onPointerDown={(e) => e.stopPropagation()}
+                          onChange={(e) =>
+                            setDraftProfile({
+                              ...draftProfile,
+                              bio: e.target.value,
+                            })
+                          }
+                          className="mt-3 w-full max-w-[290px] rounded-md border border-white/20 bg-black/45 px-2.5 py-1.5 text-center text-xs text-[#FAF9F6] placeholder-zinc-400 focus:border-white/50 focus:outline-none"
+                        />
                       )}
                     </div>
-                  </div>
-                </ReflectiveCard>
+
+                    <div className="reflective-card__identity">
+                      {!isEditing ? (
+                        <>
+                          <h2 className="reflective-card__name">
+                            {profile.displayName}
+                          </h2>
+                          <p className="reflective-card__role">
+                            {profile.year || 'ECE Member'}
+                          </p>
+                        </>
+                      ) : (
+                        <div
+                          className="space-y-2"
+                          onPointerDown={(e) => e.stopPropagation()}
+                        >
+                          <input
+                            type="text"
+                            required
+                            value={draftProfile.displayName}
+                            placeholder="Display Name"
+                            onChange={(e) =>
+                              setDraftProfile({
+                                ...draftProfile,
+                                displayName: e.target.value,
+                              })
+                            }
+                            className="w-full rounded-md border border-white/20 bg-black/45 px-2.5 py-1 text-base font-medium text-[#FAF9F6] focus:border-white/50 focus:outline-none"
+                          />
+                          <div className="grid grid-cols-2 gap-1.5">
+                            <select
+                              aria-label="Year"
+                              value={draftYear}
+                              onChange={(e) => setDraftYear(e.target.value)}
+                              className="w-full rounded-md border border-white/20 bg-black/55 px-2 py-1 text-xs text-[#FAF9F6] focus:border-white/50 focus:outline-none [color-scheme:dark]"
+                            >
+                              <option value="">Year</option>
+                              {YEAR_OPTIONS.map((yr) => (
+                                <option key={yr} value={yr}>
+                                  {yr}
+                                </option>
+                              ))}
+                            </select>
+                            <select
+                              aria-label="Department"
+                              value={draftDepartment}
+                              onChange={(e) =>
+                                setDraftDepartment(e.target.value)
+                              }
+                              className="w-full rounded-md border border-white/20 bg-black/55 px-2 py-1 text-xs text-[#FAF9F6] focus:border-white/50 focus:outline-none [color-scheme:dark]"
+                            >
+                              <option value="">Dept</option>
+                              {DEPARTMENT_OPTIONS.map((dept) => (
+                                <option key={dept} value={dept}>
+                                  {dept}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="reflective-card__footer">
+                      <div className="reflective-card__id">
+                        <span className="reflective-card__label">ID number</span>
+                        {!isEditing ? (
+                          <span className="reflective-card__value">
+                            {profile.rollNumber || 'Not set'}
+                          </span>
+                        ) : (
+                          <input
+                            type="text"
+                            value={draftProfile.rollNumber}
+                            placeholder="Roll number"
+                            onPointerDown={(e) => e.stopPropagation()}
+                            onChange={(e) =>
+                              setDraftProfile({
+                                ...draftProfile,
+                                rollNumber: e.target.value,
+                              })
+                            }
+                            className="w-32 rounded-md border border-white/20 bg-black/45 px-2 py-1 font-mono text-xs text-[#FAF9F6] focus:border-white/50 focus:outline-none"
+                          />
+                        )}
+                      </div>
+
+                      <div className="flex flex-col items-end gap-2">
+                        {/* Connections & Posts icon-only stats above GitHub & LinkedIn */}
+                        <div className="flex items-center gap-3 text-xs font-mono text-[#E4E4E7]/90">
+                          <span
+                            title="Connections"
+                            aria-label={`${friendsCount} connections`}
+                            className="inline-flex items-center gap-1"
+                          >
+                            <Users className="h-3.5 w-3.5 text-[#3B82F6]" />
+                            <span className="tabular-nums">{friendsCount}</span>
+                          </span>
+                          <span
+                            title="Posts"
+                            aria-label={`${myPosts.length} posts`}
+                            className="inline-flex items-center gap-1"
+                          >
+                            <MessageSquare className="h-3.5 w-3.5 text-[#3B82F6]" />
+                            <span className="tabular-nums">
+                              {myPosts.length}
+                            </span>
+                          </span>
+                        </div>
+
+                        {!isEditing ? (
+                          <div className="flex items-center gap-2">
+                            {profile.githubUrl && (
+                              <a
+                                href={normalizeExternalUrl(profile.githubUrl)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="GitHub profile"
+                                title="GitHub"
+                                className="reflective-card__tile transition-colors hover:text-white"
+                              >
+                                <svg
+                                  viewBox="0 0 24 24"
+                                  fill="currentColor"
+                                  className="h-4 w-4"
+                                  aria-hidden="true"
+                                >
+                                  <path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.91c.58.11.79-.25.79-.56v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.78 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.77.11 3.06.74.8 1.19 1.83 1.19 3.08 0 4.41-2.7 5.38-5.27 5.67.41.36.78 1.07.78 2.15v3.19c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+                                </svg>
+                              </a>
+                            )}
+                            {profile.linkedinUrl && (
+                              <a
+                                href={normalizeExternalUrl(profile.linkedinUrl)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="LinkedIn profile"
+                                title="LinkedIn"
+                                className="reflective-card__tile transition-colors hover:text-white"
+                              >
+                                <svg
+                                  viewBox="0 0 24 24"
+                                  fill="currentColor"
+                                  className="h-4 w-4"
+                                  aria-hidden="true"
+                                >
+                                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
+                                </svg>
+                              </a>
+                            )}
+                          </div>
+                        ) : (
+                          <div
+                            className="flex flex-col gap-1.5"
+                            onPointerDown={(e) => e.stopPropagation()}
+                          >
+                            <input
+                              type="text"
+                              inputMode="url"
+                              placeholder="GitHub URL"
+                              value={draftProfile.githubUrl}
+                              onChange={(e) =>
+                                setDraftProfile({
+                                  ...draftProfile,
+                                  githubUrl: e.target.value,
+                                })
+                              }
+                              className="w-36 rounded-md border border-white/20 bg-black/45 px-2 py-1 font-mono text-[11px] text-[#FAF9F6] placeholder-zinc-400 focus:border-white/50 focus:outline-none"
+                            />
+                            <input
+                              type="text"
+                              inputMode="url"
+                              placeholder="LinkedIn URL"
+                              value={draftProfile.linkedinUrl}
+                              onChange={(e) =>
+                                setDraftProfile({
+                                  ...draftProfile,
+                                  linkedinUrl: e.target.value,
+                                })
+                              }
+                              className="w-36 rounded-md border border-white/20 bg-black/45 px-2 py-1 font-mono text-[11px] text-[#FAF9F6] placeholder-zinc-400 focus:border-white/50 focus:outline-none"
+                            />
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {isEditing && (
+                      <div
+                        className="mt-3 flex items-center justify-end gap-2 border-t border-white/10 pt-2.5"
+                        onPointerDown={(e) => e.stopPropagation()}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => setIsEditing(false)}
+                          className="rounded-md border border-white/15 bg-black/40 px-3 py-1 text-[11px] font-medium text-[#FAF9F6] hover:bg-white/10 cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                        <button
+                          type="submit"
+                          disabled={savingProfile}
+                          className="rounded-md bg-[#FAF9F6] px-3 py-1 text-[11px] font-semibold text-[#08090A] hover:bg-white disabled:opacity-60 cursor-pointer"
+                        >
+                          {savingProfile ? 'Saving...' : 'Save'}
+                        </button>
+                      </div>
+                    )}
+                  </ReflectiveCard>
+
+                  {profileError && (
+                    <p className="mx-auto mt-3 max-w-[360px] rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-400">
+                      {profileError}
+                    </p>
+                  )}
+                </form>
               );
             })()}
 
-            {isOwnProfile && (
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+            {isOwnProfile && !isEditing && (
+              <div className="mx-auto mt-4 flex max-w-[360px] flex-wrap items-center justify-between gap-2">
                 {profile.avatarUrl ? (
                   <button
                     type="button"
@@ -845,208 +1026,15 @@ function ProfileContent() {
                     const parsed = parseYearAndDepartment(profile.year);
                     setDraftYear(parsed.year);
                     setDraftDepartment(parsed.department);
-                    setIsEditing((prev) => !prev);
+                    setIsEditing(true);
                   }}
                   className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.1] bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-[#FAF9F6] transition-all hover:bg-white/[0.08] active:scale-[0.97] cursor-pointer"
                 >
                   <Edit3 className="h-3.5 w-3.5" />
-                  <span>{isEditing ? 'Cancel' : 'Edit Profile'}</span>
+                  <span>Edit Profile</span>
                 </button>
               </div>
             )}
-
-            {!isEditing ? (
-              <div className="mt-4">
-                <p className="text-sm leading-relaxed text-[#B2B7C0]">
-                  {profile.bio ||
-                    (isOwnProfile
-                      ? 'Add your bio and links using Edit Profile.'
-                      : 'No bio added yet.')}
-                </p>
-              </div>
-            ) : (
-              <form
-                onSubmit={handleSaveProfile}
-                className="mt-5 space-y-3.5 border-t border-[#E6E4DD] pt-4 dark:border-[#222326]"
-              >
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
-                    <label className="block text-xs font-medium text-[#6E7075] dark:text-[#B2B7C0]">
-                      Display Name
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={draftProfile.displayName}
-                      onChange={(e) =>
-                        setDraftProfile({
-                          ...draftProfile,
-                          displayName: e.target.value,
-                        })
-                      }
-                      className="mt-1 w-full rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-[#6E7075] dark:text-[#B2B7C0]">
-                      Roll Number
-                    </label>
-                    <input
-                      type="text"
-                      value={draftProfile.rollNumber}
-                      onChange={(e) =>
-                        setDraftProfile({
-                          ...draftProfile,
-                          rollNumber: e.target.value,
-                        })
-                      }
-                      className="mt-1 w-full rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-2 font-mono text-sm text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor="profile-year-select"
-                      className="block text-xs font-medium text-[#6E7075] dark:text-[#B2B7C0]"
-                    >
-                      Year
-                    </label>
-                    <select
-                      id="profile-year-select"
-                      value={draftYear}
-                      onChange={(e) => setDraftYear(e.target.value)}
-                      className="mt-1 w-full rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8] dark:[color-scheme:dark]"
-                    >
-                      <option value="">Select Year</option>
-                      {YEAR_OPTIONS.map((yr) => (
-                        <option key={yr} value={yr}>
-                          {yr}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div>
-                    <label
-                      htmlFor="profile-dept-select"
-                      className="block text-xs font-medium text-[#6E7075] dark:text-[#B2B7C0]"
-                    >
-                      Department
-                    </label>
-                    <select
-                      id="profile-dept-select"
-                      value={draftDepartment}
-                      onChange={(e) => setDraftDepartment(e.target.value)}
-                      className="mt-1 w-full rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8] dark:[color-scheme:dark]"
-                    >
-                      <option value="">Select Department</option>
-                      {DEPARTMENT_OPTIONS.map((dept) => (
-                        <option key={dept} value={dept}>
-                          {dept}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-[#6E7075] dark:text-[#B2B7C0]">
-                    Bio
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={draftProfile.bio}
-                    onChange={(e) =>
-                      setDraftProfile({ ...draftProfile, bio: e.target.value })
-                    }
-                    className="mt-1 w-full rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
-                    <label className="block text-xs font-medium text-[#6E7075] dark:text-[#B2B7C0]">
-                      GitHub URL
-                    </label>
-                    <input
-                      type="text"
-                      inputMode="url"
-                      value={draftProfile.githubUrl}
-                      onChange={(e) =>
-                        setDraftProfile({
-                          ...draftProfile,
-                          githubUrl: e.target.value,
-                        })
-                      }
-                      className="mt-1 w-full rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-2 font-mono text-xs text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-[#6E7075] dark:text-[#B2B7C0]">
-                      LinkedIn URL
-                    </label>
-                    <input
-                      type="text"
-                      inputMode="url"
-                      value={draftProfile.linkedinUrl}
-                      onChange={(e) =>
-                        setDraftProfile({
-                          ...draftProfile,
-                          linkedinUrl: e.target.value,
-                        })
-                      }
-                      className="mt-1 w-full rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-2 font-mono text-xs text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
-                    />
-                  </div>
-                </div>
-
-                {profileError && (
-                  <p className="rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-700 dark:text-rose-400">
-                    {profileError}
-                  </p>
-                )}
-
-                <div className="flex justify-end gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setIsEditing(false)}
-                    className="rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-3.5 py-2 text-xs font-medium text-[#141517] hover:bg-[#F4F3EF] cursor-pointer dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8]"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={savingProfile}
-                    className="rounded-md bg-[#141517] px-4 py-2 text-xs font-medium text-[#FAF9F6] hover:bg-[#2A2C30] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer dark:bg-[#E2E4E9] dark:text-[#08090A] dark:hover:bg-[#FFFFFF]"
-                  >
-                    {savingProfile ? 'Saving...' : 'Save'}
-                  </button>
-                </div>
-              </form>
-            )}
-          </section>
-
-          {/* Connection & Post Stats */}
-          <section className="grid grid-cols-2 gap-4 pt-1">
-            <div className="border-l border-white/[0.08] pl-3.5 py-1">
-              <div className="flex items-center justify-between text-xs text-[#6E7075] dark:text-[#B2B7C0]">
-                <span>Connections</span>
-                <Users className="h-3.5 w-3.5 text-[#3B82F6]" />
-              </div>
-              <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-[#141517] dark:text-[#F7F8F8]">
-                {friendsCount}
-              </p>
-            </div>
-            <div className="border-l border-white/[0.08] pl-3.5 py-1">
-              <div className="flex items-center justify-between text-xs text-[#6E7075] dark:text-[#B2B7C0]">
-                <span>Posts</span>
-                <MessageSquare className="h-3.5 w-3.5 text-[#3B82F6]" />
-              </div>
-              <p className="mt-1 font-mono text-xl font-semibold tabular-nums text-[#141517] dark:text-[#F7F8F8]">
-                {myPosts.length}
-              </p>
-            </div>
           </section>
         </div>
 
