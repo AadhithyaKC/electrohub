@@ -640,7 +640,31 @@ export default function PostCard({
         {/* Author + Category Header */}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-center gap-3">
-            {post.authorAvatarUrl ? (
+            {post.authorId ? (
+              <Link
+                href={`/profile?id=${post.authorId}`}
+                title={`View ${post.authorName}'s profile`}
+                aria-label={`View ${post.authorName}'s profile`}
+                className="shrink-0 rounded-md transition-transform hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30"
+              >
+                {post.authorAvatarUrl ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={post.authorAvatarUrl}
+                    alt={post.authorName}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-9 w-9 rounded-md border border-[#222326] object-cover"
+                  />
+                ) : (
+                  <span
+                    className={`flex h-9 w-9 items-center justify-center rounded-md bg-[#141517] text-xs font-semibold text-white ring-1 ring-white/10 ${post.avatarColor}`}
+                  >
+                    {post.authorInitials}
+                  </span>
+                )}
+              </Link>
+            ) : post.authorAvatarUrl ? (
               /* eslint-disable-next-line @next/next/no-img-element */
               <img
                 src={post.authorAvatarUrl}
@@ -658,9 +682,18 @@ export default function PostCard({
             )}
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-semibold text-[#141517] dark:text-[#F7F8F8]">
-                  {post.authorName}
-                </span>
+                {post.authorId ? (
+                  <Link
+                    href={`/profile?id=${post.authorId}`}
+                    className="text-sm font-semibold text-[#F7F8F8] transition-colors hover:text-white hover:underline"
+                  >
+                    {post.authorName}
+                  </Link>
+                ) : (
+                  <span className="text-sm font-semibold text-[#141517] dark:text-[#F7F8F8]">
+                    {post.authorName}
+                  </span>
+                )}
                 {!isOwnPost && (
                   <button
                     type="button"

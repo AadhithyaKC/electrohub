@@ -8,6 +8,7 @@ import { motion } from 'motion/react';
 import { APPLE_SPRING, TAP_FEEDBACK } from '@/lib/motion';
 import {
   ArrowUpRight,
+  BadgeCheck,
   Bookmark,
   BookmarkMinus,
   CalendarDays,
@@ -15,7 +16,6 @@ import {
   Check,
   ChevronRight,
   Edit3,
-  ExternalLink,
   Flame,
   GraduationCap,
   Mail,
@@ -25,6 +25,13 @@ import {
   TrendingUp,
   Users,
 } from 'lucide-react';
+
+const ReflectiveCard = dynamic(() => import('@/components/ReflectiveCard'), {
+  ssr: false,
+  loading: () => (
+    <div className="mx-auto h-[460px] w-full max-w-[360px] animate-pulse rounded-[22px] border border-white/[0.08] bg-white/[0.03]" />
+  ),
+});
 
 const ProfileInsightsCharts = dynamic(
   () => import('@/components/ProfileInsightsCharts'),
@@ -79,6 +86,26 @@ function parseYearAndDepartment(yearLabel: string): {
     DEPARTMENT_OPTIONS.find((d) => parts.includes(d)) ?? '';
   return { year: yearMatch, department: deptMatch };
 }
+
+const ROLE_CARD_THEMES = {
+  member: {
+    label: 'Member',
+    tint: '#d4d4d8',
+    statusColor: '#e4e4e7',
+  },
+  admin: {
+    label: 'Admin',
+    tint: '#d8c28c',
+    statusColor: '#fbbf24',
+  },
+  head_admin: {
+    label: 'Head Admin',
+    tint: '#d99aa7',
+    statusColor: '#fb7185',
+  },
+} as const;
+
+type ProfileRole = keyof typeof ROLE_CARD_THEMES;
 
 type ActivityTab = 'posts' | 'saved' | 'events' | 'faculty';
 
@@ -164,6 +191,7 @@ function ProfileContent() {
   }, [user]);
 
   const [profile, setProfile] = useState<StudentProfile>(EMPTY_PROFILE);
+  const [profileRole, setProfileRole] = useState<ProfileRole>('member');
   const [myPosts, setMyPosts] = useState<Post[]>([]);
   const [savedPosts, setSavedPosts] = useState<
     Array<{ id: string; title: string; category: string; timestamp: string }>
@@ -211,7 +239,7 @@ function ProfileContent() {
         supabase
           .from('profiles')
           .select(
-            'display_name, initials, avatar_url, roll_number, year_label, tracks, bio, github_url, linkedin_url'
+            'display_name, initials, avatar_url, roll_number, year_label, tracks, bio, github_url, linkedin_url, role'
           )
           .eq('id', targetUserId)
           .maybeSingle(),
@@ -262,6 +290,10 @@ function ProfileContent() {
           githubUrl: profRes.data.github_url ?? '',
           linkedinUrl: profRes.data.linkedin_url ?? '',
         };
+        const rawRole = profRes.data.role;
+        setProfileRole(
+          rawRole === 'head_admin' || rawRole === 'admin' ? rawRole : 'member'
+        );
       } else if (isOwnProfile && currentUser) {
         resolvedProfile = {
           displayName: currentUser.name,
@@ -659,71 +691,153 @@ function ProfileContent() {
 
       {/* Main Layout */}
       <div className="mt-6 grid grid-cols-1 items-start gap-6 xl:grid-cols-[360px_minmax(0,1fr)]">
-        {/* Left: Student Identity & Connection Stats */}
+        {/* Left: Reflective ID Card & Connection Stats */}
         <div className="space-y-4">
           <section className="border-b border-white/[0.08] pb-5">
-            <div className="flex items-start justify-between gap-4">
-              <div className="flex items-center gap-3.5">
-                <div className="relative shrink-0">
-                  {profile.avatarUrl ? (
-                    /* eslint-disable-next-line @next/next/no-img-element */
-                    <img
-                      src={profile.avatarUrl}
-                      alt={profile.displayName}
-                      className="h-14 w-14 rounded-lg border border-[#E6E4DD] object-cover dark:border-[#222326]"
-                    />
-                  ) : (
-                    <span className="flex h-14 w-14 items-center justify-center rounded-lg bg-[#141517] text-base font-semibold text-[#FAF9F6] dark:bg-[#E2E4E9] dark:text-[#08090A]">
-                      {profile.initials}
+            {(() => {
+              const roleTheme = ROLE_CARD_THEMES[profileRole];
+              return (
+                <ReflectiveCard
+                  theme="dark"
+                  tint={roleTheme.tint}
+                  metalness={0.9}
+                  roughness={0.32}
+                  glare={0.45}
+                  statusColor={roleTheme.statusColor}
+                  width={360}
+                  height={460}
+                  radius={22}
+                  className="mx-auto w-full max-w-[360px]"
+                >
+                  <div className="reflective-card__header">
+                    <span className="reflective-card__badge">
+                      <BadgeCheck className="h-4 w-4 text-[#FAF9F6]" />
+                      <span>Verified</span>
                     </span>
-                  )}
-                  {isOwnProfile && (
-                    <>
-                      <button
-                        type="button"
-                        disabled={avatarCompressing}
-                        onClick={() => {
-                          avatarInputRef.current?.click();
-                        }}
-                        title="Upload profile picture (WebP compressed)"
-                        aria-label="Upload profile picture"
-                        className="absolute -right-1.5 -bottom-1.5 flex h-6 w-6 items-center justify-center rounded-full border border-[#E6E4DD] bg-[#FFFFFF] text-[#141517] shadow-xs transition-all hover:bg-[#F4F3EF] active:scale-95 cursor-pointer dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8]"
-                      >
-                        <Camera className="h-3 w-3" />
-                      </button>
-                      <input
-                        ref={avatarInputRef}
-                        type="file"
-                        accept="image/*"
-                        onChange={handleAvatarUpload}
-                        className="hidden"
-                      />
-                    </>
-                  )}
-                </div>
-                <div>
-                  <h2 className="text-base font-semibold text-[#141517] dark:text-[#F7F8F8]">
-                    {profile.displayName}
-                  </h2>
-                  {(profile.rollNumber || profile.year) && (
-                    <p className="font-mono text-xs text-[#6E7075] dark:text-[#B2B7C0]">
-                      {[profile.rollNumber, profile.year].filter(Boolean).join(' · ')}
-                    </p>
-                  )}
-                  {isOwnProfile && profile.avatarUrl && (
-                    <button
-                      type="button"
-                      onClick={handleRemoveAvatar}
-                      className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-rose-700 hover:underline cursor-pointer dark:text-rose-400"
-                    >
-                      <Trash2 className="h-3 w-3" />
-                      <span>Remove photo</span>
-                    </button>
-                  )}
-                </div>
-              </div>
+                    <span className="reflective-card__status">
+                      <span className="reflective-card__dot" />
+                      <span>{roleTheme.label}</span>
+                    </span>
+                  </div>
 
-              {isOwnProfile && (
+                  {/* Center PFP Square */}
+                  <div className="my-auto flex flex-col items-center justify-center">
+                    <div className="relative">
+                      {profile.avatarUrl ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={profile.avatarUrl}
+                          alt={profile.displayName}
+                          className="h-24 w-24 rounded-xl border border-white/20 object-cover shadow-lg"
+                        />
+                      ) : (
+                        <span className="flex h-24 w-24 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-2xl font-semibold tracking-tight text-[#FAF9F6] shadow-inner backdrop-blur-sm">
+                          {profile.initials}
+                        </span>
+                      )}
+                      {isOwnProfile && (
+                        <>
+                          <button
+                            type="button"
+                            disabled={avatarCompressing}
+                            onClick={() => {
+                              avatarInputRef.current?.click();
+                            }}
+                            title="Upload profile picture"
+                            aria-label="Upload profile picture"
+                            className="absolute -right-2 -bottom-2 flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-[#141517]/90 text-[#FAF9F6] shadow-md transition-all hover:bg-[#222326] active:scale-95 cursor-pointer"
+                          >
+                            <Camera className="h-3.5 w-3.5" />
+                          </button>
+                          <input
+                            ref={avatarInputRef}
+                            type="file"
+                            accept="image/*"
+                            onChange={handleAvatarUpload}
+                            className="hidden"
+                          />
+                        </>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="reflective-card__identity">
+                    <h2 className="reflective-card__name">
+                      {profile.displayName}
+                    </h2>
+                    <p className="reflective-card__role">
+                      {profile.year || 'ECE Member'}
+                    </p>
+                  </div>
+
+                  <div className="reflective-card__footer">
+                    <div className="reflective-card__id">
+                      <span className="reflective-card__label">ID number</span>
+                      <span className="reflective-card__value">
+                        {profile.rollNumber || 'Not set'}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      {profile.githubUrl && (
+                        <a
+                          href={normalizeExternalUrl(profile.githubUrl)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label="GitHub profile"
+                          title="GitHub"
+                          className="reflective-card__tile transition-colors hover:text-white"
+                        >
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="currentColor"
+                            className="h-4 w-4"
+                            aria-hidden="true"
+                          >
+                            <path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.91c.58.11.79-.25.79-.56v-2.16c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.17 1.18a11.02 11.02 0 0 1 5.78 0c2.2-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.77.11 3.06.74.8 1.19 1.83 1.19 3.08 0 4.41-2.7 5.38-5.27 5.67.41.36.78 1.07.78 2.15v3.19c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z" />
+                          </svg>
+                        </a>
+                      )}
+                      {profile.linkedinUrl && (
+                        <a
+                          href={normalizeExternalUrl(profile.linkedinUrl)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label="LinkedIn profile"
+                          title="LinkedIn"
+                          className="reflective-card__tile transition-colors hover:text-white"
+                        >
+                          <svg
+                            viewBox="0 0 24 24"
+                            fill="currentColor"
+                            className="h-4 w-4"
+                            aria-hidden="true"
+                          >
+                            <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
+                          </svg>
+                        </a>
+                      )}
+                    </div>
+                  </div>
+                </ReflectiveCard>
+              );
+            })()}
+
+            {isOwnProfile && (
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                {profile.avatarUrl ? (
+                  <button
+                    type="button"
+                    onClick={handleRemoveAvatar}
+                    className="inline-flex items-center gap-1 text-[11px] font-medium text-rose-400 hover:underline cursor-pointer"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                    <span>Remove photo</span>
+                  </button>
+                ) : (
+                  <span />
+                )}
+
                 <button
                   type="button"
                   onClick={() => {
@@ -733,47 +847,22 @@ function ProfileContent() {
                     setDraftDepartment(parsed.department);
                     setIsEditing((prev) => !prev);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#E6E4DD] bg-[#F4F3EF] px-2.5 py-1.5 text-xs font-medium text-[#141517] transition-all hover:bg-[#EAE8E1] active:scale-[0.97] cursor-pointer dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8] dark:hover:bg-[#222326]"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.1] bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-[#FAF9F6] transition-all hover:bg-white/[0.08] active:scale-[0.97] cursor-pointer"
                 >
                   <Edit3 className="h-3.5 w-3.5" />
-                  <span>{isEditing ? 'Cancel' : 'Edit'}</span>
+                  <span>{isEditing ? 'Cancel' : 'Edit Profile'}</span>
                 </button>
-              )}
-            </div>
+              </div>
+            )}
 
             {!isEditing ? (
-              <div className="mt-5 space-y-4">
-                <p className="text-sm leading-relaxed text-[#6E7075] dark:text-[#B2B7C0]">
+              <div className="mt-4">
+                <p className="text-sm leading-relaxed text-[#B2B7C0]">
                   {profile.bio ||
                     (isOwnProfile
-                      ? 'Add your bio and links using Edit.'
+                      ? 'Add your bio and links using Edit Profile.'
                       : 'No bio added yet.')}
                 </p>
-
-                <div className="flex flex-wrap items-center gap-2 border-t border-[#E6E4DD] pt-4 text-xs dark:border-[#222326]">
-                  {profile.githubUrl && (
-                    <a
-                      href={normalizeExternalUrl(profile.githubUrl)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-md border border-[#E6E4DD] bg-[#F4F3EF] px-3 py-1.5 font-mono text-[#141517] transition-colors hover:bg-[#EAE8E1] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8] dark:hover:bg-[#222326]"
-                    >
-                      <span>GitHub</span>
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
-                  )}
-                  {profile.linkedinUrl && (
-                    <a
-                      href={normalizeExternalUrl(profile.linkedinUrl)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-md border border-[#E6E4DD] bg-[#F4F3EF] px-3 py-1.5 font-mono text-[#141517] transition-colors hover:bg-[#EAE8E1] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8] dark:hover:bg-[#222326]"
-                    >
-                      <span>LinkedIn</span>
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
-                  )}
-                </div>
               </div>
             ) : (
               <form
