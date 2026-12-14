@@ -1315,9 +1315,7 @@ function ProfileContent() {
                                 className="h-9 w-9 rounded-md border border-[#222326] object-cover"
                               />
                             ) : (
-                              <span
-                                className={`flex h-9 w-9 items-center justify-center rounded-md bg-[#141517] text-xs font-semibold text-white ring-1 ring-white/10 ${conn.avatarColor}`}
-                              >
+                              <span className="flex h-9 w-9 items-center justify-center rounded-md bg-[#1C1E22] text-xs font-semibold text-[#FAF9F6] ring-1 ring-white/15">
                                 {conn.initials}
                               </span>
                             )}
@@ -1524,9 +1522,7 @@ function ProfileContent() {
                                 className="h-9 w-9 rounded-md border border-[#222326] object-cover"
                               />
                             ) : (
-                              <span
-                                className={`flex h-9 w-9 items-center justify-center rounded-md bg-[#141517] text-xs font-semibold text-white ring-1 ring-white/10 ${conn.avatarColor}`}
-                              >
+                              <span className="flex h-9 w-9 items-center justify-center rounded-md bg-[#1C1E22] text-xs font-semibold text-[#FAF9F6] ring-1 ring-white/15">
                                 {conn.initials}
                               </span>
                             )}
