@@ -620,8 +620,9 @@ export default function FeedClient({
       await supabase
         .from('friend_requests')
         .delete()
-        .eq('sender_id', user.id)
-        .eq('receiver_id', memberId);
+        .or(
+          `and(sender_id.eq.${user.id},receiver_id.eq.${memberId}),and(sender_id.eq.${memberId},receiver_id.eq.${user.id})`
+        );
     } else {
       setFriendRequestIds((prev) => [...prev, memberId]);
       await supabase.from('friend_requests').insert({

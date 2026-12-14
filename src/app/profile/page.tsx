@@ -109,7 +109,20 @@ const ROLE_CARD_THEMES = {
 
 type ProfileRole = keyof typeof ROLE_CARD_THEMES;
 
-type ActivityTab = 'posts' | 'saved' | 'events' | 'faculty';
+type ActivityTab = 'posts' | 'saved' | 'events' | 'faculty' | 'connections';
+
+interface ConnectionItem {
+  requestId: string;
+  peerId: string;
+  name: string;
+  initials: string;
+  avatarUrl?: string;
+  avatarColor: string;
+  rollNumber: string;
+  year: string;
+  status: 'pending' | 'accepted' | 'declined';
+  direction: 'incoming' | 'outgoing';
+}
 
 const EMPTY_PROFILE: StudentProfile = {
   displayName: 'Member',
@@ -203,6 +216,9 @@ function ProfileContent() {
   const [postDates, setPostDates] = useState<string[]>([]);
   const [commentDates, setCommentDates] = useState<string[]>([]);
   const [friendsCount, setFriendsCount] = useState(0);
+  const [connections, setConnections] = useState<ConnectionItem[]>([]);
+  const [connectionBusyId, setConnectionBusyId] = useState<string | null>(null);
+  const activityLogRef = useRef<HTMLDivElement | null>(null);
   const [loadingProfile, setLoadingProfile] = useState(true);
 
   const [draftProfile, setDraftProfile] = useState<StudentProfile>(EMPTY_PROFILE);
@@ -270,10 +286,19 @@ function ProfileContent() {
               )
               .eq('user_id', targetUserId)
           : Promise.resolve({ data: [], error: null }),
-        supabase
-          .from('friend_requests')
-          .select('id', { count: 'exact', head: true })
-          .or(`sender_id.eq.${targetUserId},receiver_id.eq.${targetUserId}`),
+        isOwnProfile
+          ? supabase
+              .from('friend_requests')
+              .select(
+                'id, sender_id, receiver_id, status, sender:profiles!friend_requests_sender_id_fkey(id, display_name, initials, avatar_url, avatar_color, roll_number, year_label), receiver:profiles!friend_requests_receiver_id_fkey(id, display_name, initials, avatar_url, avatar_color, roll_number, year_label)'
+              )
+              .or(`sender_id.eq.${targetUserId},receiver_id.eq.${targetUserId}`)
+              .neq('status', 'declined')
+              .order('created_at', { ascending: false })
+          : supabase
+              .from('friend_requests')
+              .select('id', { count: 'exact', head: true })
+              .or(`sender_id.eq.${targetUserId},receiver_id.eq.${targetUserId}`),
       ]);
 
       if (!active) return;
@@ -437,7 +462,48 @@ function ProfileContent() {
         });
       });
       setMyFaculty(mappedFaculty);
-      setFriendsCount(friendsCountRes.count ?? 0);
+      if (isOwnProfile && 'data' in friendsCountRes && Array.isArray(friendsCountRes.data)) {
+        type ProfileJoin = {
+          id: string;
+          display_name: string;
+          initials: string;
+          avatar_url: string | null;
+          avatar_color: string;
+          roll_number: string | null;
+          year_label: string;
+        };
+        const mappedConnections: ConnectionItem[] = [];
+        for (const row of friendsCountRes.data as Array<{
+          id: string;
+          sender_id: string;
+          receiver_id: string;
+          status: 'pending' | 'accepted' | 'declined';
+          sender: ProfileJoin | ProfileJoin[] | null;
+          receiver: ProfileJoin | ProfileJoin[] | null;
+        }>) {
+          const isIncoming = row.receiver_id === targetUserId;
+          const peerRaw = isIncoming ? row.sender : row.receiver;
+          const peer = Array.isArray(peerRaw) ? peerRaw[0] : peerRaw;
+          if (!peer) continue;
+          mappedConnections.push({
+            requestId: row.id,
+            peerId: peer.id,
+            name: peer.display_name,
+            initials: peer.initials,
+            avatarUrl: peer.avatar_url ?? undefined,
+            avatarColor: peer.avatar_color,
+            rollNumber: formatRollNumber(peer.roll_number ?? ''),
+            year: peer.year_label,
+            status: row.status,
+            direction: isIncoming ? 'incoming' : 'outgoing',
+          });
+        }
+        setConnections(mappedConnections);
+        setFriendsCount(mappedConnections.length);
+      } else {
+        setConnections([]);
+        setFriendsCount(friendsCountRes.count ?? 0);
+      }
       setLoadingProfile(false);
     };
 
@@ -446,6 +512,48 @@ function ProfileContent() {
       active = false;
     };
   }, [targetUserId, isOwnProfile, userId]);
+
+  const handleAcceptConnection = async (requestId: string) => {
+    if (!isOwnProfile || connectionBusyId) return;
+    setConnectionBusyId(requestId);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase
+        .from('friend_requests')
+        .update({ status: 'accepted' })
+        .eq('id', requestId);
+      if (!error) {
+        setConnections((prev) =>
+          prev.map((c) =>
+            c.requestId === requestId ? { ...c, status: 'accepted' } : c
+          )
+        );
+      }
+    } finally {
+      setConnectionBusyId(null);
+    }
+  };
+
+  const handleRemoveConnection = async (requestId: string) => {
+    if (!isOwnProfile || connectionBusyId) return;
+    setConnectionBusyId(requestId);
+    try {
+      const supabase = createClient();
+      const { error } = await supabase
+        .from('friend_requests')
+        .delete()
+        .eq('id', requestId);
+      if (!error) {
+        setConnections((prev) => {
+          const next = prev.filter((c) => c.requestId !== requestId);
+          setFriendsCount(next.length);
+          return next;
+        });
+      }
+    } finally {
+      setConnectionBusyId(null);
+    }
+  };
 
   const handleAvatarUpload = async (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -878,14 +986,33 @@ function ProfileContent() {
                       <div className="flex flex-col items-end gap-2">
                         {/* Connections & Posts icon-only stats aligned above GitHub & LinkedIn */}
                         <div className="flex items-center gap-2 text-xs font-mono text-[#E4E4E7]/90">
-                          <span
-                            title="Connections"
-                            aria-label={`${friendsCount} connections`}
-                            className="inline-flex w-11 items-center justify-center gap-1"
-                          >
-                            <Users className="h-3.5 w-3.5 text-[#3B82F6]" />
-                            <span className="tabular-nums">{friendsCount}</span>
-                          </span>
+                          {isOwnProfile ? (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setActiveTab('connections');
+                                activityLogRef.current?.scrollIntoView({
+                                  behavior: 'smooth',
+                                  block: 'start',
+                                });
+                              }}
+                              title="View connections"
+                              aria-label={`${friendsCount} connections — click to view`}
+                              className="inline-flex w-11 items-center justify-center gap-1 rounded py-0.5 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
+                            >
+                              <Users className="h-3.5 w-3.5 text-[#3B82F6]" />
+                              <span className="tabular-nums">{friendsCount}</span>
+                            </button>
+                          ) : (
+                            <span
+                              title="Connections"
+                              aria-label={`${friendsCount} connections`}
+                              className="inline-flex w-11 items-center justify-center gap-1"
+                            >
+                              <Users className="h-3.5 w-3.5 text-[#3B82F6]" />
+                              <span className="tabular-nums">{friendsCount}</span>
+                            </span>
+                          )}
                           <span
                             title="Posts"
                             aria-label={`${myPosts.length} posts`}
@@ -1145,7 +1272,7 @@ function ProfileContent() {
           />
 
           {/* Itemized Activity Tabs */}
-          <section className="border-t border-white/[0.08] pt-5">
+          <section ref={activityLogRef} className="border-t border-white/[0.08] pt-5">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E4DD] pb-3.5 dark:border-[#222326]">
               <h2 className="text-base font-semibold text-[#141517] dark:text-[#F7F8F8]">
                 Activity Log
@@ -1167,7 +1294,106 @@ function ProfileContent() {
                 >
                   <MessageSquare className="h-3.5 w-3.5" />
                   <span>My Posts ({myPosts.length})</span>
-                  {activeTab === 'posts' && (
+                  {activeTab === 'connections' && isOwnProfile && (
+                connections.length > 0 ? (
+                  <div className="space-y-2">
+                    {connections.map((conn) => (
+                      <div
+                        key={conn.requestId}
+                        className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] py-3 first:border-t-0"
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <Link
+                            href={`/profile?id=${conn.peerId}`}
+                            className="shrink-0 rounded-md transition-transform hover:scale-105"
+                          >
+                            {conn.avatarUrl ? (
+                              /* eslint-disable-next-line @next/next/no-img-element */
+                              <img
+                                src={conn.avatarUrl}
+                                alt={conn.name}
+                                className="h-9 w-9 rounded-md border border-[#222326] object-cover"
+                              />
+                            ) : (
+                              <span
+                                className={`flex h-9 w-9 items-center justify-center rounded-md bg-[#141517] text-xs font-semibold text-white ring-1 ring-white/10 ${conn.avatarColor}`}
+                              >
+                                {conn.initials}
+                              </span>
+                            )}
+                          </Link>
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <Link
+                                href={`/profile?id=${conn.peerId}`}
+                                className="truncate text-sm font-semibold text-[#FAF9F6] hover:underline"
+                              >
+                                {conn.name}
+                              </Link>
+                              <span
+                                className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${
+                                  conn.status === 'accepted'
+                                    ? 'bg-emerald-500/15 text-emerald-400'
+                                    : conn.direction === 'incoming'
+                                    ? 'bg-amber-500/15 text-amber-300'
+                                    : 'bg-white/[0.08] text-[#B2B7C0]'
+                                }`}
+                              >
+                                {conn.status === 'accepted'
+                                  ? 'Connected'
+                                  : conn.direction === 'incoming'
+                                  ? 'Incoming Request'
+                                  : 'Request Sent'}
+                              </span>
+                            </div>
+                            <p className="truncate font-mono text-[11px] text-[#B2B7C0]">
+                              {[conn.rollNumber, conn.year]
+                                .filter(Boolean)
+                                .join(' · ') || 'ECE Member'}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          {conn.status === 'pending' &&
+                            conn.direction === 'incoming' && (
+                              <button
+                                type="button"
+                                disabled={connectionBusyId === conn.requestId}
+                                onClick={() =>
+                                  void handleAcceptConnection(conn.requestId)
+                                }
+                                className="rounded-md bg-emerald-500/20 px-2.5 py-1 text-xs font-medium text-emerald-300 transition-colors hover:bg-emerald-500/30 disabled:opacity-50 cursor-pointer"
+                              >
+                                Accept
+                              </button>
+                            )}
+                          <button
+                            type="button"
+                            disabled={connectionBusyId === conn.requestId}
+                            onClick={() =>
+                              void handleRemoveConnection(conn.requestId)
+                            }
+                            className="rounded-md border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-xs font-medium text-rose-400 transition-colors hover:bg-rose-500/20 disabled:opacity-50 cursor-pointer"
+                          >
+                            {conn.status === 'accepted'
+                              ? 'Disconnect'
+                              : conn.direction === 'incoming'
+                              ? 'Decline'
+                              : 'Cancel'}
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="py-6 text-center text-xs text-[#B2B7C0]">
+                    No connections yet. Click Connect on any member&apos;s post to reach out.
+                  </p>
+                )
+              )}
+
+              {activeTab === 'posts' && (
                     <motion.span
                       layoutId="profile-activity-tab"
                       transition={APPLE_SPRING}
@@ -1247,10 +1473,135 @@ function ProfileContent() {
                     />
                   )}
                 </motion.button>
+                {isOwnProfile && (
+                  <motion.button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'connections'}
+                    whileTap={TAP_FEEDBACK}
+                    onClick={() => {
+                      setActiveTab('connections');
+                    }}
+                    className={`relative inline-flex items-center gap-1.5 pb-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                      activeTab === 'connections'
+                        ? 'text-[#FAF9F6]'
+                        : 'text-[#B2B7C0] hover:text-[#FAF9F6]'
+                    }`}
+                  >
+                    <Users className="h-3.5 w-3.5" />
+                    <span>Connections ({connections.length})</span>
+                    {activeTab === 'connections' && (
+                      <motion.span
+                        layoutId="profile-activity-tab"
+                        transition={APPLE_SPRING}
+                        className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
+                      />
+                    )}
+                  </motion.button>
+                )}
               </div>
             </div>
 
             <div className="mt-4 space-y-3">
+              {activeTab === 'connections' && isOwnProfile && (
+                connections.length > 0 ? (
+                  <div className="space-y-2">
+                    {connections.map((conn) => (
+                      <div
+                        key={conn.requestId}
+                        className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] py-3 first:border-t-0"
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <Link
+                            href={`/profile?id=${conn.peerId}`}
+                            className="shrink-0 rounded-md transition-transform hover:scale-105"
+                          >
+                            {conn.avatarUrl ? (
+                              /* eslint-disable-next-line @next/next/no-img-element */
+                              <img
+                                src={conn.avatarUrl}
+                                alt={conn.name}
+                                className="h-9 w-9 rounded-md border border-[#222326] object-cover"
+                              />
+                            ) : (
+                              <span
+                                className={`flex h-9 w-9 items-center justify-center rounded-md bg-[#141517] text-xs font-semibold text-white ring-1 ring-white/10 ${conn.avatarColor}`}
+                              >
+                                {conn.initials}
+                              </span>
+                            )}
+                          </Link>
+                          <div className="min-w-0">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <Link
+                                href={`/profile?id=${conn.peerId}`}
+                                className="truncate text-sm font-semibold text-[#FAF9F6] hover:underline"
+                              >
+                                {conn.name}
+                              </Link>
+                              <span
+                                className={`rounded px-1.5 py-0.5 text-[10px] font-medium ${
+                                  conn.status === 'accepted'
+                                    ? 'bg-emerald-500/15 text-emerald-400'
+                                    : conn.direction === 'incoming'
+                                    ? 'bg-amber-500/15 text-amber-300'
+                                    : 'bg-white/[0.08] text-[#B2B7C0]'
+                                }`}
+                              >
+                                {conn.status === 'accepted'
+                                  ? 'Connected'
+                                  : conn.direction === 'incoming'
+                                  ? 'Incoming Request'
+                                  : 'Request Sent'}
+                              </span>
+                            </div>
+                            <p className="truncate font-mono text-[11px] text-[#B2B7C0]">
+                              {[conn.rollNumber, conn.year]
+                                .filter(Boolean)
+                                .join(' · ') || 'ECE Member'}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          {conn.status === 'pending' &&
+                            conn.direction === 'incoming' && (
+                              <button
+                                type="button"
+                                disabled={connectionBusyId === conn.requestId}
+                                onClick={() =>
+                                  void handleAcceptConnection(conn.requestId)
+                                }
+                                className="rounded-md bg-emerald-500/20 px-2.5 py-1 text-xs font-medium text-emerald-300 transition-colors hover:bg-emerald-500/30 disabled:opacity-50 cursor-pointer"
+                              >
+                                Accept
+                              </button>
+                            )}
+                          <button
+                            type="button"
+                            disabled={connectionBusyId === conn.requestId}
+                            onClick={() =>
+                              void handleRemoveConnection(conn.requestId)
+                            }
+                            className="rounded-md border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-xs font-medium text-rose-400 transition-colors hover:bg-rose-500/20 disabled:opacity-50 cursor-pointer"
+                          >
+                            {conn.status === 'accepted'
+                              ? 'Disconnect'
+                              : conn.direction === 'incoming'
+                              ? 'Decline'
+                              : 'Cancel'}
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="py-6 text-center text-xs text-[#B2B7C0]">
+                    No connections yet. Click Connect on any member&apos;s post to reach out.
+                  </p>
+                )
+              )}
+
               {activeTab === 'posts' &&
                 (myPosts.length > 0 ? (
                   myPosts.map((post) => (
