@@ -16,6 +16,11 @@ export async function updateSession(request: NextRequest) {
   }
 
   const supabase = createServerClient(supabaseUrl, supabaseAnonKey, {
+    cookieOptions: {
+      path: '/',
+      sameSite: 'lax',
+      maxAge: 60 * 60 * 24 * 365,
+    },
     cookies: {
       getAll() {
         return request.cookies.getAll();
@@ -26,7 +31,12 @@ export async function updateSession(request: NextRequest) {
         );
         supabaseResponse = NextResponse.next({ request });
         cookiesToSet.forEach(({ name, value, options }) =>
-          supabaseResponse.cookies.set(name, value, options)
+          supabaseResponse.cookies.set(name, value, {
+            ...options,
+            path: options?.path ?? '/',
+            sameSite: options?.sameSite ?? 'lax',
+            maxAge: options?.maxAge ?? 60 * 60 * 24 * 365,
+          })
         );
       },
     },

@@ -376,6 +376,9 @@ export default function AdminPage() {
 
   const [activeTab, setActiveTab] = useState<AdminTab>('posts');
   const [newWordInput, setNewWordInput] = useState('');
+  const [confirmDeleteUserId, setConfirmDeleteUserId] = useState<string | null>(null);
+  const [deletingUserId, setDeletingUserId] = useState<string | null>(null);
+  const [memberActionError, setMemberActionError] = useState('');
 
   const activeModerations = userModerations;
 
@@ -745,6 +748,33 @@ export default function AdminPage() {
     }
   };
 
+  const handleDeleteUser = async (memberId: string) => {
+    if (!isHeadAdmin || memberId === user.id || deletingUserId) return;
+    setMemberActionError('');
+    setDeletingUserId(memberId);
+    try {
+      const res = await fetch('/api/admin/delete-user', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: memberId }),
+      });
+      const json = (await res.json().catch(() => ({}))) as {
+        error?: string;
+      };
+      if (!res.ok) {
+        setMemberActionError(json.error || 'Failed to delete user.');
+        return;
+      }
+      setMembers((prev) => prev.filter((m) => m.id !== memberId));
+      setUserModerations((prev) => prev.filter((r) => r.userId !== memberId));
+      setConfirmDeleteUserId(null);
+    } catch {
+      setMemberActionError('Network error while deleting user.');
+    } finally {
+      setDeletingUserId(null);
+    }
+  };
+
   const applyModerationToUser = async (
     targetUserId: string,
     targetName: string,
@@ -1070,7 +1100,13 @@ export default function AdminPage() {
 
       {/* Tab 3: Member Roles & Quick Restrictions */}
       {activeTab === 'members' && (
-        <section className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div className="mt-5 space-y-3">
+          {memberActionError && (
+            <p className="rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-400">
+              {memberActionError}
+            </p>
+          )}
+          <section className="grid grid-cols-1 gap-3 md:grid-cols-2">
           {members.map((member) => {
             const activeMod = userModerations.find(
               (r) => r.userId === member.id
@@ -1174,11 +1210,48 @@ export default function AdminPage() {
                       <span>{isRestrictedOrBanned ? 'Unban' : 'Ban'}</span>
                     </button>
                   )}
+
+                  {isHeadAdmin && !isSelf && member.role !== 'head_admin' && (
+                    confirmDeleteUserId === member.id ? (
+                      <div className="inline-flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={deletingUserId === member.id}
+                          onClick={() => void handleDeleteUser(member.id)}
+                          className="rounded-md bg-rose-600 px-2.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-rose-500 disabled:opacity-50 cursor-pointer"
+                        >
+                          {deletingUserId === member.id ? 'Deleting...' : 'Confirm'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteUserId(null)}
+                          className="rounded-md border border-[#222326] px-2 py-1.5 text-xs font-medium text-[#B2B7C0] hover:text-[#FAF9F6] cursor-pointer"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMemberActionError('');
+                          setConfirmDeleteUserId(member.id);
+                        }}
+                        title="Delete user permanently"
+                        aria-label={`Delete ${member.name}`}
+                        className="inline-flex items-center gap-1 rounded-md border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-xs font-medium text-rose-400 transition-all hover:bg-rose-500/20 active:scale-[0.97] cursor-pointer"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                        <span>Delete</span>
+                      </button>
+                    )
+                  )}
                 </div>
               </div>
             );
           })}
         </section>
+        </div>
       )}
 
       {/* Tab 4: Restricted & Banned Users */}

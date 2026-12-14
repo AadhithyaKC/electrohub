@@ -944,3 +944,27 @@ CREATE POLICY "tech_domains_admin_delete"
   ON public.tech_domains FOR DELETE
   TO authenticated
   USING (public.is_admin());
+
+-- HEAD ADMIN USER DELETION (SECURITY DEFINER)
+CREATE OR REPLACE FUNCTION public.head_admin_delete_user(target_user_id uuid)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public, auth
+AS $$
+BEGIN
+  IF NOT public.is_head_admin() THEN
+    RAISE EXCEPTION 'Only head admins can delete users';
+  END IF;
+  IF target_user_id = auth.uid() THEN
+    RAISE EXCEPTION 'Head admin cannot delete their own account';
+  END IF;
+  IF EXISTS (
+    SELECT 1 FROM public.profiles
+    WHERE id = target_user_id AND role = 'head_admin'
+  ) THEN
+    RAISE EXCEPTION 'Cannot delete another head admin';
+  END IF;
+  DELETE FROM auth.users WHERE id = target_user_id;
+END;
+$$;

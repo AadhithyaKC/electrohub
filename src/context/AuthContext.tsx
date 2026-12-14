@@ -211,10 +211,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const initAuth = async () => {
       try {
         const {
+          data: { session },
+        } = await supabase.auth.getSession();
+
+        if (active && session?.user) {
+          await loadUserProfile(session.user);
+        }
+
+        const {
           data: { user: sbUser },
+          error: userError,
         } = await supabase.auth.getUser();
-        if (active) {
+
+        if (!active) return;
+
+        if (sbUser) {
           await loadUserProfile(sbUser);
+        } else if (
+          !session?.user ||
+          userError?.status === 401 ||
+          userError?.status === 403
+        ) {
+          await loadUserProfile(null);
         }
       } finally {
         if (active) {
@@ -227,16 +245,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
       if (!active) return;
-      void loadUserProfile(session?.user ?? null);
+      if (event === 'PASSWORD_RECOVERY') {
+        router.push('/reset-password');
+        return;
+      }
+      if (event === 'SIGNED_OUT') {
+        setUser(null);
+        return;
+      }
+      if (session?.user) {
+        void loadUserProfile(session.user);
+      }
     });
 
     return () => {
       active = false;
       subscription.unsubscribe();
     };
-  }, [getSupabase, loadUserProfile]);
+  }, [getSupabase, loadUserProfile, router]);
 
   const closeModal = useCallback(() => {
     setModalState({ open: false, actionLabel: null, redirectTo: null });
@@ -310,7 +338,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         rawEmail.trim().toLowerCase(),
         {
           redirectTo: origin
-            ? `${origin}/auth/callback?next=/settings`
+            ? `${origin}/auth/callback?next=/reset-password`
             : undefined,
         }
       );
