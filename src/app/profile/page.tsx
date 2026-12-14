@@ -48,6 +48,7 @@ const ProfileInsightsCharts = dynamic(
 import { useAuth } from '@/context/AuthContext';
 import {
   SCORE_WEIGHTS,
+  MAX_ROLL_NUMBER_LENGTH,
   type ActivityHeatmapDay,
   type ClubEvent,
   type FacultyMember,
@@ -57,6 +58,7 @@ import {
   type TechDomain,
   calculateContributionScore,
   computeInitials,
+  formatRollNumber,
 } from '@/data/mockData';
 import { compressAvatarFile } from '@/lib/imageCompress';
 import { formatRelativeTimestamp } from '@/lib/supabase/feed';
@@ -283,7 +285,7 @@ function ProfileContent() {
           displayName: profRes.data.display_name,
           initials: profRes.data.initials,
           avatarUrl: profRes.data.avatar_url ?? undefined,
-          rollNumber: profRes.data.roll_number ?? '',
+          rollNumber: formatRollNumber(profRes.data.roll_number ?? ''),
           year: profRes.data.year_label,
           tracks: (profRes.data.tracks ?? []) as TechDomain[],
           bio: profRes.data.bio ?? '',
@@ -522,7 +524,7 @@ function ProfileContent() {
 
     const cleanedName = draftProfile.displayName.trim() || user.name || 'Member';
     const nextInitials = computeInitials(cleanedName);
-    const cleanedRoll = draftProfile.rollNumber.trim();
+    const cleanedRoll = formatRollNumber(draftProfile.rollNumber);
     const cleanedYear = [draftYear, draftDepartment].filter(Boolean).join(' · ');
     const primaryTrack = draftProfile.tracks[0] ?? '';
 
@@ -858,16 +860,17 @@ function ProfileContent() {
                         ) : (
                           <input
                             type="text"
+                            maxLength={MAX_ROLL_NUMBER_LENGTH}
                             value={draftProfile.rollNumber}
-                            placeholder="Roll number"
+                            placeholder="25EC001"
                             onPointerDown={(e) => e.stopPropagation()}
                             onChange={(e) =>
                               setDraftProfile({
                                 ...draftProfile,
-                                rollNumber: e.target.value,
+                                rollNumber: formatRollNumber(e.target.value),
                               })
                             }
-                            className="w-32 rounded-md border border-white/20 bg-black/45 px-2 py-1 font-mono text-xs text-[#FAF9F6] focus:border-white/50 focus:outline-none"
+                            className="w-32 rounded-md border border-white/20 bg-black/45 px-2 py-1 font-mono text-xs uppercase text-[#FAF9F6] focus:border-white/50 focus:outline-none"
                           />
                         )}
                       </div>

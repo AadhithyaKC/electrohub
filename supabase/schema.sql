@@ -281,7 +281,7 @@ BEGIN
     nullif(trim(new.raw_user_meta_data ->> 'full_name'), ''),
     split_part(coalesce(new.email, 'member@electrohub.edu'), '@', 1)
   );
-  roll := nullif(trim(new.raw_user_meta_data ->> 'roll_number'), '');
+  roll := upper(left(nullif(regexp_replace(coalesce(new.raw_user_meta_data ->> 'roll_number', ''), '\s+', '', 'g'), ''), 10));
 
   INSERT INTO public.profiles (
     id,

@@ -23,6 +23,7 @@ import {
   type TechDomain,
   type UserRole,
   computeInitials,
+  formatRollNumber,
   readStoredJson,
   writeStoredJson,
 } from '@/data/mockData';
@@ -93,7 +94,7 @@ function buildFallbackAuthUser(sbUser: User): AuthUser {
 
   const roll =
     typeof sbUser.user_metadata?.roll_number === 'string'
-      ? sbUser.user_metadata.roll_number.trim()
+      ? formatRollNumber(sbUser.user_metadata.roll_number)
       : '';
 
   return {
@@ -185,7 +186,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         email: profileRow.email,
         role: profileRow.role,
         initials: profileRow.initials,
-        rollNumber: profileRow.roll_number ?? '',
+        rollNumber: formatRollNumber(profileRow.roll_number ?? ''),
         year: profileRow.year_label,
         avatarUrl: profileRow.avatar_url ?? undefined,
       };
@@ -280,7 +281,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           emailRedirectTo: origin ? `${origin}/auth/callback` : undefined,
           data: {
             display_name: rawName.trim(),
-            roll_number: rawRoll?.trim() || '',
+            roll_number: formatRollNumber(rawRoll ?? ''),
           },
         },
       });

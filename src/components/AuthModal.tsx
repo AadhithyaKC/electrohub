@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import { CheckCircle2, Cpu, X } from 'lucide-react';
+import { formatRollNumber, MAX_ROLL_NUMBER_LENGTH } from '@/data/mockData';
 import { BACKDROP_VARIANTS, MODAL_VARIANTS } from '@/lib/motion';
 
 interface AuthActionResult {
@@ -247,9 +248,13 @@ export default function AuthModal({
                       </label>
                       <input
                         type="text"
+                        maxLength={MAX_ROLL_NUMBER_LENGTH}
+                        placeholder="25EC001"
                         value={rollNumber}
-                        onChange={(e) => setRollNumber(e.target.value)}
-                        className="mt-1 w-full rounded-md border border-[#E6E4DD] bg-[#FFFFFF]/80 px-3 py-2 font-mono text-sm text-[#141517] placeholder-[#6E7075] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A]/80 dark:text-[#F7F8F8]"
+                        onChange={(e) =>
+                          setRollNumber(formatRollNumber(e.target.value))
+                        }
+                        className="mt-1 w-full rounded-md border border-[#E6E4DD] bg-[#FFFFFF]/80 px-3 py-2 font-mono text-sm uppercase text-[#141517] placeholder-[#6E7075] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A]/80 dark:text-[#F7F8F8]"
                       />
                     </div>
                   </div>

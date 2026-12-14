@@ -391,6 +391,12 @@ export function computeInitials(name: string): string {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
+export const MAX_ROLL_NUMBER_LENGTH = 10;
+
+export function formatRollNumber(raw: string): string {
+  return raw.replace(/\s+/g, '').toUpperCase().slice(0, MAX_ROLL_NUMBER_LENGTH);
+}
+
 const snapshotCache = new Map<string, { raw: string | null; value: unknown }>();
 
 function getStoredSnapshot<T>(key: string, fallback: T): T {
