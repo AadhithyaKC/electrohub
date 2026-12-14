@@ -769,13 +769,48 @@ export default function FileUpload({
         previewUrls.current.delete(id);
       }
       const item = items.find((i) => i.id === id);
-      setItems((prev) => prev.filter((i) => i.id !== id));
+      setItems((prev) => {
+        const remaining = prev.filter((i) => i.id !== id);
+        let usedBytes = remaining
+          .filter((i) => i.status !== 'rejected')
+          .reduce((sum, i) => sum + i.file.size, 0);
+        let activeCount = remaining.filter(
+          (i) => i.status !== 'rejected'
+        ).length;
+
+        return remaining.map((entry) => {
+          if (
+            entry.status === 'rejected' &&
+            entry.error?.code === 'TOTAL_SIZE_EXCEEDED' &&
+            activeCount < limit &&
+            (typeof maxTotalSize !== 'number' ||
+              usedBytes + entry.file.size <= maxTotalSize)
+          ) {
+            usedBytes += entry.file.size;
+            activeCount += 1;
+            const previewUrl = entry.file.type.startsWith('image/')
+              ? URL.createObjectURL(entry.file)
+              : undefined;
+            if (previewUrl) {
+              previewUrls.current.set(entry.id, previewUrl);
+            }
+            return {
+              ...entry,
+              status: 'queued',
+              progress: 0,
+              error: undefined,
+              previewUrl,
+            };
+          }
+          return entry;
+        });
+      });
       setNotice(null);
       if (item) {
         onFileRemove?.(item.file);
       }
     },
-    [items, onFileRemove]
+    [items, limit, maxTotalSize, onFileRemove]
   );
 
   const removeAndRefocus = useCallback(
