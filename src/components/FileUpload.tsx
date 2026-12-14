@@ -55,6 +55,8 @@ export interface FileUploadProps {
   acceptedFileTypes?: string[];
   /** Maximum size of each file in bytes. Defaults to 5 MB. */
   maxFileSize?: number;
+  /** Maximum combined size of all files in bytes. */
+  maxTotalSize?: number;
   /** Accept several files at once. Defaults to true. */
   multiple?: boolean;
   /** Maximum number of files in the list. Defaults to 5. */
@@ -480,6 +482,7 @@ export default function FileUpload({
   onFileRemove,
   acceptedFileTypes = NO_ACCEPTED_TYPES,
   maxFileSize = DEFAULT_MAX_FILE_SIZE,
+  maxTotalSize,
   multiple = true,
   maxFiles = 5,
   uploadDelay = 2000,
@@ -707,9 +710,29 @@ export default function FileUpload({
       if (!files.length) {
         return;
       }
+      let runningBytes = items
+        .filter((item) => item.status !== 'rejected')
+        .reduce((sum, item) => sum + item.file.size, 0);
+
+      const validateWithTotal = (file: File): FileError | null => {
+        const baseError = validate(file);
+        if (baseError) return baseError;
+        if (
+          typeof maxTotalSize === 'number' &&
+          runningBytes + file.size > maxTotalSize
+        ) {
+          return {
+            message: `Exceeds ${formatBytes(maxTotalSize)} total limit`,
+            code: 'TOTAL_SIZE_EXCEEDED',
+          };
+        }
+        runningBytes += file.size;
+        return null;
+      };
+
       const { added, skipped } = buildItems(files, {
         room: Math.max(0, limit - counted),
-        validate,
+        validate: validateWithTotal,
         nextId: () => {
           const index = nextIndex.current;
           nextIndex.current += 1;
@@ -733,7 +756,7 @@ export default function FileUpload({
         setItems((prev) => [...prev, ...added]);
       }
     },
-    [baseId, counted, limit, onUploadError, validate]
+    [baseId, counted, items, limit, maxTotalSize, onUploadError, validate]
   );
 
   const removeItem = useCallback(

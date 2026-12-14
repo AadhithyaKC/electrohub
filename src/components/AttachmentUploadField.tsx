@@ -121,7 +121,7 @@ export default function AttachmentUploadField({
           <div className="space-y-1.5 pt-0.5">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-medium text-[#B2B7C0]">
-                Attach files (.docx, .pdf, .jpg, .png)
+                Attach files (.docx, .pdf, .jpg, .png · 5 MB total)
               </span>
               <button
                 type="button"
@@ -136,6 +136,7 @@ export default function AttachmentUploadField({
             <FileUpload
               acceptedFileTypes={ACCEPTED_ATTACHMENT_TYPES}
               maxFileSize={MAX_ATTACHMENT_SIZE_BYTES}
+              maxTotalSize={MAX_ATTACHMENT_SIZE_BYTES}
               maxFiles={maxFiles}
               uploadDelay={350}
               onUploadSuccess={handleUploadSuccess}
