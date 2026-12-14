@@ -366,7 +366,8 @@ export async function fetchFeedBundle(
         `
       )
       .order('is_pinned', { ascending: false })
-      .order('created_at', { ascending: false }),
+      .order('created_at', { ascending: false })
+      .limit(40),
     supabase
       .from('events_with_counts')
       .select(

@@ -7,8 +7,7 @@ const MAX_COLORS = 8;
 const MAX_PULSES = 3;
 const MAX_LAYERS = 4;
 const MAX_RENDER_DIM = 1440;
-const BLOOM_LEVELS = 2;
-const INTRO_SECONDS = 2.4;
+const INTRO_SECONDS = 1.0;
 const PULSE_SECONDS = 2.2;
 const DEFAULT_COLORS = ['#f2f5ff', '#7fb2ff', '#2f6bff'];
 
@@ -535,14 +534,17 @@ const LineSpiral = ({
     const programs: Partial<Record<ProgramName, CompiledProgram>> = {};
     let broken = false;
 
-    for (const name of NAMES) {
+    const activeNames: ProgramName[] =
+      settingsRef.current.glow > 0 ? NAMES : ['scene', 'composite'];
+
+    for (const name of activeNames) {
       const job = startProgram(gl, PROGRAMS[name].source);
       if (!job) broken = true;
       else jobs[name] = job;
     }
 
     const finishAll = () => {
-      for (const name of NAMES) {
+      for (const name of activeNames) {
         const job = jobs[name];
         if (!job) continue;
         delete jobs[name];
@@ -678,13 +680,14 @@ const LineSpiral = ({
     const syncTargets = () => {
       const w = canvas.width;
       const h = canvas.height;
-      const key = `${w}x${h}`;
+      const bloomCount = settingsRef.current.glow > 0 ? 1 : 0;
+      const key = `${w}x${h}x${bloomCount}`;
       if (state.targets && state.targets.key === key) return;
       freeTargets();
       const levels: BloomLevel[] = [];
       let lw = w;
       let lh = h;
-      for (let i = 0; i < BLOOM_LEVELS; i++) {
+      for (let i = 0; i < bloomCount; i++) {
         lw = Math.max(1, Math.round(lw / 2));
         lh = Math.max(1, Math.round(lh / 2));
         levels.push({ a: makeTarget(lw, lh), b: makeTarget(lw, lh) });
@@ -711,7 +714,7 @@ const LineSpiral = ({
 
     const render = () => {
       const { scene, down, shrink, blur, up, composite } = programs;
-      if (!scene || !down || !shrink || !blur || !up || !composite || broken || lost) {
+      if (!scene || !composite || broken || lost) {
         return;
       }
       const s = settingsRef.current;
@@ -773,37 +776,40 @@ const LineSpiral = ({
       draw(scene, targets.scene, w, h);
 
       const exposure = 2.6 * s.brightness;
-      const activeLevels =
-        s.dpr && s.dpr <= 0.7 ? targets.levels.slice(0, 1) : targets.levels;
+      const canBloom =
+        s.glow > 0 &&
+        Boolean(down && shrink && blur && up) &&
+        targets.levels.length > 0;
+      const activeLevels = canBloom ? targets.levels.slice(0, 1) : [];
       let source = targets.scene;
       activeLevels.forEach((level, index) => {
-        const pass = index === 0 ? down : shrink;
+        const pass = index === 0 ? down! : shrink!;
         gl.useProgram(pass.program);
         bind(0, source.texture);
         gl.uniform1i(pass.uniforms.uSource, 0);
         gl.uniform2f(pass.uniforms.uTexel, 1 / source.width, 1 / source.height);
         if (index === 0) gl.uniform1f(pass.uniforms.uExposure, exposure);
         draw(pass, level.a, level.a.width, level.a.height);
-        gl.useProgram(blur.program);
-        gl.uniform1i(blur.uniforms.uSource, 0);
-        gl.uniform2f(blur.uniforms.uSize, level.a.width, level.a.height);
+        gl.useProgram(blur!.program);
+        gl.uniform1i(blur!.uniforms.uSource, 0);
+        gl.uniform2f(blur!.uniforms.uSize, level.a.width, level.a.height);
         bind(0, level.a.texture);
-        gl.uniform2f(blur.uniforms.uStep, 1 / level.a.width, 0);
-        draw(blur, level.b, level.a.width, level.a.height);
+        gl.uniform2f(blur!.uniforms.uStep, 1 / level.a.width, 0);
+        draw(blur!, level.b, level.a.width, level.a.height);
         bind(0, level.b.texture);
-        gl.uniform2f(blur.uniforms.uStep, 0, 1 / level.a.height);
-        draw(blur, level.a, level.a.width, level.a.height);
+        gl.uniform2f(blur!.uniforms.uStep, 0, 1 / level.a.height);
+        draw(blur!, level.a, level.a.width, level.a.height);
         source = level.a;
       });
       for (let i = activeLevels.length - 2; i >= 0; i--) {
         const level = activeLevels[i];
-        gl.useProgram(up.program);
+        gl.useProgram(up!.program);
         bind(0, activeLevels[i + 1].a.texture);
         bind(1, level.a.texture);
-        gl.uniform1i(up.uniforms.uSource, 0);
-        gl.uniform1i(up.uniforms.uBase, 1);
-        gl.uniform2f(up.uniforms.uSize, level.b.width, level.b.height);
-        draw(up, level.b, level.b.width, level.b.height);
+        gl.uniform1i(up!.uniforms.uSource, 0);
+        gl.uniform1i(up!.uniforms.uBase, 1);
+        gl.uniform2f(up!.uniforms.uSize, level.b.width, level.b.height);
+        draw(up!, level.b, level.b.width, level.b.height);
         const swap = level.a;
         level.a = level.b;
         level.b = swap;
@@ -812,12 +818,18 @@ const LineSpiral = ({
       const cu = composite.uniforms;
       gl.useProgram(composite.program);
       bind(0, targets.scene.texture);
-      bind(1, targets.levels[0].a.texture);
+      bind(
+        1,
+        canBloom ? targets.levels[0].a.texture : targets.scene.texture
+      );
       gl.uniform1i(cu.uScene, 0);
       gl.uniform1i(cu.uBloom, 1);
       gl.uniform2f(cu.uRes, w, h);
       gl.uniform1f(cu.uExposure, exposure);
-      gl.uniform1f(cu.uGlow, s.glow * (s.lightMode ? 0.06 : 0.6));
+      gl.uniform1f(
+        cu.uGlow,
+        canBloom ? s.glow * (s.lightMode ? 0.06 : 0.6) : 0
+      );
       gl.uniform1f(cu.uGrain, s.grain);
       gl.uniform1f(cu.uFade, s.fade);
       gl.uniform1f(cu.uFrame, state.frame % 977);
@@ -865,6 +877,7 @@ const LineSpiral = ({
       return finishAll();
     };
 
+    let introStart = 0;
     const frame = (now: number) => {
       raf = 0;
       if (!alive || !visible || document.hidden || lost) return;
@@ -882,9 +895,10 @@ const LineSpiral = ({
       const moving = !s.paused && !reduce;
       const { pointer, look, cursor, trail, drag } = state;
       if (moving) {
+        if (!introStart) introStart = now;
         state.clock += dt;
         state.frame += 1;
-        state.intro += dt;
+        state.intro = Math.max(state.intro, (now - introStart) / 1000);
         state.surge *= Math.exp(-dt / 0.5);
         const ramp = clamp(state.intro / INTRO_SECONDS, 0, 1);
         const pace = s.speed * (0.4 + 0.6 * ramp * ramp) * (1 + state.surge * 3);
@@ -907,7 +921,7 @@ const LineSpiral = ({
       const goalX = Math.sin(state.clock * 0.21) * drift * aspect;
       const goalY = Math.sin(state.clock * 0.17 + 1.3) * drift;
       const glowGoal = active ? 1 : 0;
-      if (dt > 0) {
+      if (dt > 0 && s.mouseInteraction) {
         look.vx += (24 * (goalX - look.x) - 9 * look.vx) * dt;
         look.vy += (24 * (goalY - look.y) - 9 * look.vy) * dt;
         look.x += look.vx * dt;
@@ -1045,9 +1059,13 @@ const LineSpiral = ({
       }
     });
     intersection.observe(container);
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('pointerdown', onPointerDown);
-    document.documentElement.addEventListener('pointerleave', onPointerLeave);
+    const interactive =
+      settingsRef.current.mouseInteraction || settingsRef.current.clickBurst;
+    if (interactive) {
+      window.addEventListener('pointermove', onPointerMove, { passive: true });
+      window.addEventListener('pointerdown', onPointerDown);
+      document.documentElement.addEventListener('pointerleave', onPointerLeave);
+    }
     document.addEventListener('visibilitychange', onVisibility);
     canvas.addEventListener('webglcontextlost', onLost);
     canvas.addEventListener('webglcontextrestored', onRestored);

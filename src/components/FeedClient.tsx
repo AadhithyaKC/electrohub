@@ -182,6 +182,7 @@ export default function FeedClient({
   } | null>(null);
   const [hasOpenedModal, setHasOpenedModal] = useState(false);
   const [isDesktop, setIsDesktop] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(15);
 
   useEffect(() => {
     const mq = window.matchMedia('(min-width: 1024px)');
@@ -867,53 +868,65 @@ export default function FeedClient({
               <div className="h-44 animate-pulse rounded-xl bg-[#FFFFFF]/80 dark:bg-[#101113]/80" />
             </div>
           ) : filteredPosts.length > 0 ? (
-            <div className="divide-y divide-white/[0.08]">
-              <AnimatePresence initial={false}>
-                {filteredPosts.map((post) => (
-                  <m.div
-                    key={post.id}
-                    layout="position"
-                    initial={{ opacity: 0, y: 12, scale: 0.985 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -8, scale: 0.985 }}
-                    transition={MODAL_ENTER_TRANSITION}
+            <>
+              <div className="divide-y divide-white/[0.08]">
+                <AnimatePresence initial={false}>
+                  {filteredPosts.slice(0, visibleCount).map((post) => (
+                    <m.div
+                      key={post.id}
+                      initial={{ opacity: 0, y: 12, scale: 0.985 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -8, scale: 0.985 }}
+                      transition={MODAL_ENTER_TRANSITION}
+                    >
+                      <PostCard
+                        post={{
+                          ...post,
+                          comments: post.comments.map((cm) =>
+                            editedCommentIds.includes(cm.id)
+                              ? { ...cm, isEdited: true }
+                              : cm
+                          ),
+                        }}
+                        bannedWords={bannedWords}
+                        authorModeration={
+                          post.authorId ? moderationsByUser[post.authorId] ?? null : null
+                        }
+                        currentUserModeration={currentUserModeration}
+                        isFriendRequested={Boolean(
+                          post.authorId && friendRequestIds.includes(post.authorId)
+                        )}
+                        isSaved={savedPostIds.includes(post.id)}
+                        onToggleSave={handleToggleSavePost}
+                        onToggleUpvote={handleToggleUpvote}
+                        onAddComment={handleAddComment}
+                        onEditComment={handleEditComment}
+                        onDeleteComment={handleDeleteComment}
+                        onToggleCommentUpvote={handleToggleCommentUpvote}
+                        onToggleConnect={handleToggleConnect}
+                        onEditPost={handleEditPost}
+                        onTogglePin={handleTogglePin}
+                        onToggleLock={handleToggleLock}
+                        onDeletePost={handleDeletePost}
+                        onApplyModeration={handleApplyModeration}
+                        onRemoveModeration={handleRemoveModeration}
+                      />
+                    </m.div>
+                  ))}
+                </AnimatePresence>
+              </div>
+              {filteredPosts.length > visibleCount && (
+                <div className="pt-4 text-center">
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((prev) => prev + 15)}
+                    className="rounded-md border border-white/[0.1] bg-white/[0.04] px-4 py-2 text-xs font-medium text-[#FAF9F6] transition-colors hover:bg-white/[0.08] cursor-pointer"
                   >
-                    <PostCard
-                      post={{
-                        ...post,
-                        comments: post.comments.map((cm) =>
-                          editedCommentIds.includes(cm.id)
-                            ? { ...cm, isEdited: true }
-                            : cm
-                        ),
-                      }}
-                      bannedWords={bannedWords}
-                      authorModeration={
-                        post.authorId ? moderationsByUser[post.authorId] ?? null : null
-                      }
-                      currentUserModeration={currentUserModeration}
-                      isFriendRequested={Boolean(
-                        post.authorId && friendRequestIds.includes(post.authorId)
-                      )}
-                      isSaved={savedPostIds.includes(post.id)}
-                      onToggleSave={handleToggleSavePost}
-                      onToggleUpvote={handleToggleUpvote}
-                      onAddComment={handleAddComment}
-                      onEditComment={handleEditComment}
-                      onDeleteComment={handleDeleteComment}
-                      onToggleCommentUpvote={handleToggleCommentUpvote}
-                      onToggleConnect={handleToggleConnect}
-                      onEditPost={handleEditPost}
-                      onTogglePin={handleTogglePin}
-                      onToggleLock={handleToggleLock}
-                      onDeletePost={handleDeletePost}
-                      onApplyModeration={handleApplyModeration}
-                      onRemoveModeration={handleRemoveModeration}
-                    />
-                  </m.div>
-                ))}
-              </AnimatePresence>
-            </div>
+                    Load more posts ({filteredPosts.length - visibleCount} remaining)
+                  </button>
+                </div>
+              )}
+            </>
           ) : (
             <div className="py-12 text-center">
               <p className="text-sm font-medium text-[#141517] dark:text-[#F7F8F8]">

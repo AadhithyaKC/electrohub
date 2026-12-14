@@ -1,7 +1,6 @@
 'use client';
 
 import { LazyMotion, MotionConfig } from 'motion/react';
-import * as m from 'motion/react-m';
 import {
   createContext,
   useContext,
@@ -9,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { APPLE_SPRING, EXPO_OUT } from '@/lib/motion';
+import { APPLE_SPRING } from '@/lib/motion';
 
 const loadMotionFeatures = () =>
   import('motion/react').then((mod) => mod.domMax);
@@ -33,7 +32,7 @@ export default function MotionProvider({ children }: { children: ReactNode }) {
 
     const reveal = () => setRevealed(true);
     window.addEventListener('eh:spiral-edge-ready', reveal, { once: true });
-    const fallback = window.setTimeout(reveal, 1600);
+    const fallback = window.setTimeout(reveal, 850);
 
     return () => {
       window.removeEventListener('eh:spiral-edge-ready', reveal);
@@ -45,14 +44,19 @@ export default function MotionProvider({ children }: { children: ReactNode }) {
     <LazyMotion features={loadMotionFeatures}>
       <MotionConfig reducedMotion="user" transition={APPLE_SPRING}>
         <SpiralRevealContext.Provider value={revealed}>
-          <m.div
-            initial={false}
-            animate={{ opacity: revealed ? 1 : 0, y: revealed ? 0 : 6 }}
-            transition={{ duration: 0.45, ease: EXPO_OUT }}
+          <div
+            style={{
+              opacity: revealed ? 1 : 0,
+              transform: revealed
+                ? 'translate3d(0, 0, 0)'
+                : 'translate3d(0, 6px, 0)',
+              transition:
+                'opacity 220ms cubic-bezier(0.16, 1, 0.3, 1), transform 220ms cubic-bezier(0.16, 1, 0.3, 1)',
+            }}
             className="relative z-10 flex min-h-full flex-1 flex-col"
           >
             {children}
-          </m.div>
+          </div>
         </SpiralRevealContext.Provider>
       </MotionConfig>
     </LazyMotion>

@@ -98,7 +98,7 @@ export default function EventCard({
               title={
                 isRegistered ? 'Remove from My Registered' : 'Save to My Registered'
               }
-              className={`inline-flex h-7 w-7 items-center justify-center rounded-md border transition-all active:scale-[0.95] cursor-pointer ${
+              className={`inline-flex h-7 w-7 items-center justify-center rounded-md border transition-colors active:scale-[0.95] cursor-pointer ${
                 isRegistered
                   ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 hover:bg-emerald-500/20 dark:text-emerald-400'
                   : 'border-[#E6E4DD] bg-[#F4F3EF] text-[#6E7075] hover:border-[#3B82F6]/40 hover:text-[#141517] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#B2B7C0] dark:hover:text-[#F7F8F8]'
@@ -114,7 +114,7 @@ export default function EventCard({
                 }}
                 aria-label="Take down event"
                 title="Take down event"
-                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-rose-500/30 bg-rose-500/10 text-rose-700 transition-all hover:bg-rose-500/20 active:scale-[0.95] cursor-pointer dark:text-rose-400"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-rose-500/30 bg-rose-500/10 text-rose-700 transition-colors hover:bg-rose-500/20 active:scale-[0.95] cursor-pointer dark:text-rose-400"
               >
                 <Trash2 className="h-3.5 w-3.5" />
               </button>
@@ -182,7 +182,7 @@ export default function EventCard({
           type="button"
           disabled={isClosed}
           onClick={handleRegisterClick}
-          className={`inline-flex w-full items-center justify-center gap-1.5 rounded-md px-4 py-2 text-sm font-medium transition-all active:scale-[0.97] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${
+          className={`inline-flex w-full items-center justify-center gap-1.5 rounded-md px-4 py-2 text-sm font-medium transition-colors active:scale-[0.97] cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${
             isClosed
               ? 'border border-[#E6E4DD] bg-[#F4F3EF] text-[#6E7075] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#B2B7C0]'
               : 'bg-[#141517] text-[#FAF9F6] hover:bg-[#2A2C30] dark:bg-[#E2E4E9] dark:text-[#08090A] dark:hover:bg-[#FFFFFF]'

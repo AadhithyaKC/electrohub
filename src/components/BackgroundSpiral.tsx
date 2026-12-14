@@ -11,55 +11,23 @@ export default function BackgroundSpiral() {
   const [mountConfig, setMountConfig] = useState<{
     ready: boolean;
     dpr: number;
-  }>({ ready: false, dpr: 0.85 });
+    glow: number;
+  }>({ ready: false, dpr: 0.7, glow: 0.25 });
 
   useEffect(() => {
     const isMobile =
-      typeof window !== 'undefined' &&
-      (window.innerWidth < 768 ||
-        window.matchMedia('(pointer: coarse)').matches);
+      window.innerWidth < 768 ||
+      window.matchMedia('(pointer: coarse)').matches;
 
-    let cancelled = false;
-    let idleId: number | undefined;
-    let timer: number | undefined;
+    const frame = window.requestAnimationFrame(() => {
+      setMountConfig({
+        ready: true,
+        dpr: isMobile ? 0.55 : 0.7,
+        glow: isMobile ? 0 : 0.25,
+      });
+    });
 
-    const win = window as Window & {
-      requestIdleCallback?: (
-        cb: () => void,
-        opts?: { timeout: number }
-      ) => number;
-      cancelIdleCallback?: (id: number) => void;
-    };
-
-    const activate = () => {
-      if (!cancelled) {
-        setMountConfig({ ready: true, dpr: isMobile ? 0.65 : 0.85 });
-      }
-    };
-
-    const scheduleIdle = () => {
-      if (cancelled) return;
-      if (win.requestIdleCallback) {
-        idleId = win.requestIdleCallback(activate, {
-          timeout: isMobile ? 500 : 200,
-        });
-      } else {
-        timer = window.setTimeout(activate, isMobile ? 350 : 100);
-      }
-    };
-
-    if (document.readyState === 'complete') {
-      scheduleIdle();
-    } else {
-      window.addEventListener('load', scheduleIdle, { once: true });
-    }
-
-    return () => {
-      cancelled = true;
-      window.removeEventListener('load', scheduleIdle);
-      if (idleId !== undefined) win.cancelIdleCallback?.(idleId);
-      if (timer !== undefined) window.clearTimeout(timer);
-    };
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   return (
@@ -76,13 +44,13 @@ export default function BackgroundSpiral() {
           speed={1}
           spin={0.2}
           streaks={0.6}
-          glow={0.35}
+          glow={mountConfig.glow}
           brightness={0.85}
           opacity={0.45}
           dpr={mountConfig.dpr}
           lightMode={false}
-          mouseInteraction
-          clickBurst
+          mouseInteraction={false}
+          clickBurst={false}
         />
       )}
     </div>

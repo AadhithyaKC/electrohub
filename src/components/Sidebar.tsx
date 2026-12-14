@@ -44,46 +44,22 @@ export default function Sidebar({
     let active = true;
     const supabase = createClient();
 
-    const load = () => {
-      fetchSidebarData(supabase)
-        .then((data) => {
-          if (!active) return;
-          setContributors(data.contributors);
-          setMembersCount(data.membersCount);
-          setActiveBuildsCount(data.activeBuildsCount);
-          setEventsCount(data.eventsCount);
-        })
-        .catch(() => {
-          // Ignore transient network errors
-        });
-    };
-
-    load();
-
-    const channel = supabase
-      .channel('electrohub-sidebar-realtime')
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'profiles' },
-        load
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'posts' },
-        load
-      )
-      .on(
-        'postgres_changes',
-        { event: '*', schema: 'public', table: 'events' },
-        load
-      )
-      .subscribe();
+    fetchSidebarData(supabase)
+      .then((data) => {
+        if (!active) return;
+        setContributors(data.contributors);
+        setMembersCount(data.membersCount);
+        setActiveBuildsCount(data.activeBuildsCount);
+        setEventsCount(data.eventsCount);
+      })
+      .catch(() => {
+        // Ignore transient network errors
+      });
 
     return () => {
       active = false;
-      void supabase.removeChannel(channel);
     };
-  }, [totalPostsCount, user?.id]);
+  }, [user?.id]);
 
   const statItems = [
     { label: 'Members', value: membersCount, icon: Users },

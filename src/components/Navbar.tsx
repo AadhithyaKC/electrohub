@@ -29,7 +29,7 @@ export default function Navbar() {
                 setDrawerOpen(true);
               }}
               aria-label="Open navigation menu"
-              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#E6E4DD] bg-[#FFFFFF] text-[#141517] transition-all hover:bg-[#F4F3EF] active:scale-[0.97] cursor-pointer dark:border-[#2A2B2E] dark:bg-[#1C1D1F] dark:text-[#EEEEF0] dark:hover:bg-[#242528]"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-[#E6E4DD] bg-[#FFFFFF] text-[#141517] transition-colors hover:bg-[#F4F3EF] active:scale-[0.97] cursor-pointer dark:border-[#2A2B2E] dark:bg-[#1C1D1F] dark:text-[#EEEEF0] dark:hover:bg-[#242528]"
             >
               <Menu className="h-4 w-4" strokeWidth={2} />
             </button>
@@ -58,7 +58,7 @@ export default function Navbar() {
                 onClick={() => {
                   openLoginModal();
                 }}
-                className="inline-flex items-center gap-1.5 rounded-md bg-[#141517] px-3 py-1.5 text-xs font-medium text-[#FAF9F6] transition-all hover:bg-[#2A2C30] active:scale-[0.97] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] dark:bg-[#E2E4E9] dark:text-[#08090A] dark:hover:bg-[#FFFFFF]"
+                className="inline-flex items-center gap-1.5 rounded-md bg-[#141517] px-3 py-1.5 text-xs font-medium text-[#FAF9F6] transition-colors hover:bg-[#2A2C30] active:scale-[0.97] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] dark:bg-[#E2E4E9] dark:text-[#08090A] dark:hover:bg-[#FFFFFF]"
               >
                 <LogIn className="h-3.5 w-3.5" />
                 <span>Log in</span>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, type FormEvent } from 'react';
+import { memo, useEffect, useState, type FormEvent } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { AnimatePresence } from 'motion/react';
@@ -97,7 +97,7 @@ interface PostCardProps {
   onRemoveModeration?: (authorId: string, authorName: string) => void;
 }
 
-export default function PostCard({
+function PostCard({
   post,
   bannedWords = DEFAULT_BANNED_WORDS,
   authorModeration = null,
@@ -362,7 +362,6 @@ export default function PostCard({
     return (
       <m.div
         key={comment.id}
-        layout="position"
         initial={{ opacity: 0, y: 8, scale: 0.985 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: -6, scale: 0.985 }}
@@ -1400,7 +1399,7 @@ export default function PostCard({
               initial="initial"
               animate="animate"
               exit="exit"
-              className="w-full max-w-sm rounded-2xl border border-[#E6E4DD]/80 bg-[#FFFFFF]/90 p-5 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_24px_60px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.65)] dark:border-[#222326] dark:bg-[#101113]/90 dark:shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.05)]"
+              className="w-full max-w-sm rounded-2xl border border-[#E6E4DD]/80 bg-[#FFFFFF]/90 p-5 backdrop-blur-md shadow-[0_24px_60px_rgba(0,0,0,0.2),inset_0_1px_0_rgba(255,255,255,0.65)] dark:border-[#222326] dark:bg-[#101113]/90 dark:shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.05)]"
               onClick={(e) => e.stopPropagation()}
             >
             <div className="flex items-center justify-between border-b border-[#E6E4DD] pb-3 dark:border-[#222326]">
@@ -1560,3 +1559,5 @@ export default function PostCard({
     </>
   );
 }
+
+export default memo(PostCard);
