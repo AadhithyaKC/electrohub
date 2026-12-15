@@ -374,14 +374,28 @@ export default function ActivityTerrain({
     };
   }, [weeks]);
 
+  const orderedCacheRef = useRef<{
+    yawKey: number;
+    source: Cell[];
+    list: Cell[];
+  }>({ yawKey: Number.NaN, source: [], list: [] });
+
   // Back to front: the further a column's base, the earlier it's drawn.
   const ordered = useCallback(
     (p: Pose) => {
+      const yawKey = Math.round(p.yaw * 200);
+      const source = cellsRef.current;
+      const cache = orderedCacheRef.current;
+      if (cache.yawKey === yawKey && cache.source === source) {
+        return cache.list;
+      }
       const sin = Math.sin(p.yaw);
       const cos = Math.cos(p.yaw);
       const depth = (c: Cell) =>
         (c.col + 0.5 - weeks / 2) * sin + (c.row + 0.5 - DAYS / 2) * cos;
-      return [...cellsRef.current].sort((a, b) => depth(a) - depth(b));
+      const sorted = [...source].sort((a, b) => depth(a) - depth(b));
+      orderedCacheRef.current = { yawKey, source, list: sorted };
+      return sorted;
     },
     [weeks]
   );
@@ -621,7 +635,7 @@ export default function ActivityTerrain({
     const resize = new ResizeObserver(([entry]) => {
       s.width = entry.contentRect.width;
       s.height = entry.contentRect.height;
-      s.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      s.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(s.width * s.dpr);
       canvas.height = Math.round(s.height * s.dpr);
       draw();

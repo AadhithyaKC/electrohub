@@ -1,8 +1,6 @@
 'use client';
 
-import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { CheckmarkBadge01Icon, FingerPrintIcon } from '@hugeicons/core-free-icons';
+import { memo, useEffect, useRef, useState } from 'react';
 
 import './ReflectiveCard.css';
 
@@ -35,7 +33,6 @@ const THEMES = {
 
 const VIEW_DISTANCE = 900;
 const OVERSCAN = 1.2;
-const INTRO_MS = 1400;
 const FADE_SECONDS = 0.35;
 
 const VERTEX = `#version 300 es
@@ -372,7 +369,7 @@ const lodFor = (width, height, envWidth, aspect) => {
   return Math.max(0, Math.log2(Math.max(1, visible / Math.max(1, envWidth))) - 0.5);
 };
 
-const createRenderer = canvas => {
+const createRenderer = (canvas, needsMedia) => {
   const gl = canvas.getContext('webgl2', {
     alpha: true,
     premultipliedAlpha: true,
@@ -382,10 +379,10 @@ const createRenderer = canvas => {
     powerPreference: 'default'
   });
   if (!gl) return null;
-  const captureProgram = link(gl, CAPTURE);
-  const blurProgram = link(gl, BLUR);
+  const captureProgram = needsMedia ? link(gl, CAPTURE) : null;
+  const blurProgram = needsMedia ? link(gl, BLUR) : null;
   const plateProgram = link(gl, PLATE);
-  if (!captureProgram || !blurProgram || !plateProgram) {
+  if (!plateProgram || (needsMedia && (!captureProgram || !blurProgram))) {
     for (const item of [captureProgram, blurProgram, plateProgram]) {
       if (item) gl.deleteProgram(item.program);
     }
@@ -430,10 +427,13 @@ const createRenderer = canvas => {
   gl.disable(gl.BLEND);
   gl.disable(gl.DEPTH_TEST);
 
-  const textures = { video: createTexture(true, gl.CLAMP_TO_EDGE), cam: createTexture(true, gl.CLAMP_TO_EDGE) };
-  const capture = createTarget();
-  const blurX = createTarget();
-  const blurY = createTarget();
+  const dummyTexture = !needsMedia ? createTexture(false, gl.CLAMP_TO_EDGE) : null;
+  const textures = needsMedia
+    ? { video: createTexture(true, gl.CLAMP_TO_EDGE), cam: createTexture(true, gl.CLAMP_TO_EDGE) }
+    : null;
+  const capture = needsMedia ? createTarget() : null;
+  const blurX = needsMedia ? createTarget() : null;
+  const blurY = needsMedia ? createTarget() : null;
   const rotation = new Float32Array(9);
 
   const pass = (target, program) => {
@@ -449,6 +449,7 @@ const createRenderer = canvas => {
   };
 
   const upload = (key, element) => {
+    if (!textures) return false;
     try {
       gl.bindTexture(gl.TEXTURE_2D, textures[key]);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
@@ -462,6 +463,7 @@ const createRenderer = canvas => {
   };
 
   const renderEnv = ({ width, height, scale, blur, roughness, video, cam }) => {
+    if (!needsMedia || !textures || !capture || !blurX || !blurY) return;
     const envScale = clamp(2.5 / Math.max(blur, 0.01), 0.12, scale);
     const envWidth = Math.max(8, Math.ceil(width * OVERSCAN * envScale));
     const envHeight = Math.max(8, Math.ceil(height * OVERSCAN * envScale));
@@ -510,9 +512,9 @@ const createRenderer = canvas => {
     rotation.set([cy, sx * sy, -cx * sy, 0, cx, sx, sy, -sx * cy, cx * cy]);
 
     const u = pass(null, plateProgram);
-    bind(0, blurY.texture);
+    bind(0, blurY ? blurY.texture : dummyTexture);
     gl.uniform1i(u.uEnv, 0);
-    gl.uniform2f(u.uEnvSize, blurY.width, blurY.height);
+    gl.uniform2f(u.uEnvSize, blurY ? blurY.width : 1, blurY ? blurY.height : 1);
     gl.uniform2f(u.uSize, width, height);
     gl.uniform1f(u.uRadius, settings.radius);
     gl.uniform1f(u.uScale, canvas.width / Math.max(1, width));
@@ -536,14 +538,21 @@ const createRenderer = canvas => {
   const dispose = () => {
     if (gl.isContextLost()) return;
     for (const target of [capture, blurX, blurY]) {
-      gl.deleteFramebuffer(target.framebuffer);
-      gl.deleteTexture(target.texture);
+      if (target) {
+        gl.deleteFramebuffer(target.framebuffer);
+        gl.deleteTexture(target.texture);
+      }
     }
-    gl.deleteTexture(textures.video);
-    gl.deleteTexture(textures.cam);
+    if (dummyTexture) gl.deleteTexture(dummyTexture);
+    if (textures) {
+      gl.deleteTexture(textures.video);
+      gl.deleteTexture(textures.cam);
+    }
     gl.deleteBuffer(buffer);
     gl.deleteVertexArray(vao);
-    for (const item of [captureProgram, blurProgram, plateProgram]) gl.deleteProgram(item.program);
+    for (const item of [captureProgram, blurProgram, plateProgram]) {
+      if (item) gl.deleteProgram(item.program);
+    }
   };
 
   return { upload, renderEnv, renderPlate, dispose };
@@ -608,21 +617,14 @@ const ReflectiveCard = ({
     theme: palette === 'light' ? 1 : 0,
     intro
   };
-  const settingsRef = useRef(settings);
+  const needsMedia = Boolean(videoSrc || webcam);
+  const settingsRef = useRef({ ...settings, needsMedia });
 
   useEffect(() => {
-    settingsRef.current = settings;
+    settingsRef.current = { ...settings, needsMedia };
     errorRef.current = onWebcamError;
     wakeRef.current?.();
   });
-
-  useLayoutEffect(() => {
-    const root = rootRef.current;
-    if (!root || !settingsRef.current.intro) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    root.style.setProperty('--rc-presence', '0');
-    root.style.setProperty('--rc-lift', '14px');
-  }, []);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -630,10 +632,11 @@ const ReflectiveCard = ({
     const canvas = canvasRef.current;
     const videoElement = videoRef.current;
     const camElement = camRef.current;
-    if (!root || !body || !canvas || !videoElement || !camElement) return;
+    if (!root || !body || !canvas) return;
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const renderer = createRenderer(canvas);
+    let renderer = null;
+    let disposed = false;
     const x = { p: 0, v: 0, target: 0 };
     const y = { p: 0, v: 0, target: 0 };
     const light = { p: 0, target: 0 };
@@ -649,7 +652,10 @@ const ReflectiveCard = ({
       height: 0,
       mix: 0
     });
-    const sources = { video: makeSource(videoElement), cam: makeSource(camElement) };
+    const sources = {
+      video: videoElement ? makeSource(videoElement) : null,
+      cam: camElement ? makeSource(camElement) : null
+    };
     let presence = 1;
     let presenceStart = 0;
     let slowUntil = 0;
@@ -674,6 +680,7 @@ const ReflectiveCard = ({
     };
 
     const refresh = (key, source) => {
+      if (!source || !source.element) return false;
       const element = source.element;
       const src = element.srcObject ? 'stream' : element.currentSrc;
       if (src !== source.src) {
@@ -704,6 +711,7 @@ const ReflectiveCard = ({
     };
 
     const fade = (source, dt) => {
+      if (!source) return false;
       const target = source.ready && !source.failed && source.src ? 1 : 0;
       const before = source.mix;
       source.mix += (target - source.mix) * (1 - Math.exp(-dt / FADE_SECONDS));
@@ -715,7 +723,7 @@ const ReflectiveCard = ({
     const applyResize = () => {
       size.width = body.offsetWidth;
       size.height = body.offsetHeight;
-      size.scale = Math.min(window.devicePixelRatio || 1, 2);
+      size.scale = Math.min(window.devicePixelRatio || 1, 1.5);
       const w = Math.max(1, Math.round(size.width * size.scale));
       const h = Math.max(1, Math.round(size.height * size.scale));
       if (canvas.width !== w || canvas.height !== h) {
@@ -772,9 +780,12 @@ const ReflectiveCard = ({
 
       let playing = false;
       if (renderer) {
-        if (sources.cam.mix < 1 && refresh('video', sources.video)) envFresh = true;
+        const videoMix = sources.video?.mix ?? 0;
+        const camMix = sources.cam?.mix ?? 0;
+        if (camMix < 1 && refresh('video', sources.video)) envFresh = true;
         if (refresh('cam', sources.cam)) envFresh = true;
         for (const source of [sources.video, sources.cam]) {
+          if (!source) continue;
           if (source.src && !source.failed && !source.element.paused) playing = true;
           if (fade(source, dt)) envFresh = true;
           if (source.mix > 0 && source.mix < 1) playing = true;
@@ -785,7 +796,7 @@ const ReflectiveCard = ({
           envKey = key;
           envFresh = true;
         }
-        if (envFresh && (sources.video.mix > 0 || sources.cam.mix > 0)) {
+        if (envFresh && (videoMix > 0 || camMix > 0)) {
           renderer.renderEnv({
             width: size.width,
             height: size.height,
@@ -803,7 +814,7 @@ const ReflectiveCard = ({
           height: size.height,
           rotateX: y.p * angle,
           rotateY: -x.p * angle,
-          capture: 1 - (1 - sources.video.mix) * (1 - sources.cam.mix),
+          capture: 1 - (1 - videoMix) * (1 - camMix),
           glare: s.glare * light.p,
           pointerX: pointer.x,
           pointerY: pointer.y,
@@ -889,6 +900,7 @@ const ReflectiveCard = ({
       visible = entries.some(entry => entry.isIntersecting);
       if (!reduced) {
         for (const element of [videoElement, camElement]) {
+          if (!element) continue;
           if (visible && (element.currentSrc || element.srcObject)) element.play().catch(() => {});
           else if (!visible && element.currentSrc && !element.srcObject) element.pause();
         }
@@ -906,23 +918,21 @@ const ReflectiveCard = ({
     const onMedia = () => wake();
     const mediaEvents = ['loadeddata', 'playing', 'seeked', 'emptied', 'error'];
     for (const element of [videoElement, camElement]) {
+      if (!element) continue;
       for (const type of mediaEvents) element.addEventListener(type, onMedia);
     }
 
-    if (settingsRef.current.intro && !reduced && generation === 0) {
-      x.p = 0.62;
-      y.p = -0.55;
-      light.p = 1;
-      pointer.x = 0.62 * size.width * 0.5;
-      pointer.y = -0.55 * size.height * 0.5;
-      presence = 0;
-      presenceStart = performance.now();
-      slowUntil = performance.now() + INTRO_MS;
-    }
     write();
-    wake();
+    const initRaf = requestAnimationFrame(() => {
+      if (disposed) return;
+      renderer = createRenderer(canvas, settingsRef.current.needsMedia);
+      envFresh = true;
+      wake();
+    });
 
     return () => {
+      disposed = true;
+      cancelAnimationFrame(initRaf);
       cancelAnimationFrame(raf);
       wakeRef.current = null;
       resizeObserver.disconnect();
@@ -937,11 +947,12 @@ const ReflectiveCard = ({
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);
       for (const element of [videoElement, camElement]) {
+        if (!element) continue;
         for (const type of mediaEvents) element.removeEventListener(type, onMedia);
       }
       renderer?.dispose();
     };
-  }, [generation]);
+  }, [generation, needsMedia]);
 
   useEffect(() => {
     const video = videoRef.current;
@@ -1013,7 +1024,9 @@ const ReflectiveCard = ({
                 <div className="reflective-card__header">
                   {badge && (
                     <span className="reflective-card__badge">
-                      <HugeiconsIcon icon={CheckmarkBadge01Icon} size={16} strokeWidth={1.8} />
+                      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+                        <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" strokeLinecap="round" strokeLinejoin="round" />
+                      </svg>
                       {badge}
                     </span>
                   )}
@@ -1036,7 +1049,9 @@ const ReflectiveCard = ({
                     {idValue && <span className="reflective-card__value">{idValue}</span>}
                   </div>
                   <span className="reflective-card__tile">
-                    <HugeiconsIcon icon={FingerPrintIcon} size={22} strokeWidth={1.6} />
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                      <path d="M12 11a3 3 0 0 1 3 3v3m-6 0v-3a6 6 0 0 1 12 0v2m-9-9a9 9 0 0 1 12 8" strokeLinecap="round" />
+                    </svg>
                   </span>
                 </div>
               )}
@@ -1045,16 +1060,20 @@ const ReflectiveCard = ({
         </div>
         <span className="reflective-card__rim" />
       </div>
-      <video
-        ref={videoRef}
-        className="reflective-card__media"
-        muted
-        loop
-        playsInline
-        crossOrigin="anonymous"
-        aria-hidden="true"
-      />
-      <video ref={camRef} className="reflective-card__media" muted playsInline aria-hidden="true" />
+      {needsMedia && (
+        <>
+          <video
+            ref={videoRef}
+            className="reflective-card__media"
+            muted
+            loop
+            playsInline
+            crossOrigin="anonymous"
+            aria-hidden="true"
+          />
+          <video ref={camRef} className="reflective-card__media" muted playsInline aria-hidden="true" />
+        </>
+      )}
     </div>
   );
 };

@@ -214,6 +214,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           data: { session },
         } = await supabase.auth.getSession();
 
+        const initialSessionUserId = session?.user?.id ?? null;
         if (active && session?.user) {
           await loadUserProfile(session.user);
         }
@@ -226,7 +227,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!active) return;
 
         if (sbUser) {
-          await loadUserProfile(sbUser);
+          if (sbUser.id !== initialSessionUserId) {
+            await loadUserProfile(sbUser);
+          }
         } else if (
           !session?.user ||
           userError?.status === 401 ||

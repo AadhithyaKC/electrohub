@@ -297,7 +297,7 @@ export default function WeeklyVelocityChart({
     const ro = new ResizeObserver((entries) => {
       const entry = entries[0];
       if (!entry) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       s.width = entry.contentRect.width;
       s.height = entry.contentRect.height;
       s.dpr = dpr;
