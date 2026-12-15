@@ -458,9 +458,16 @@ export default function ActivityTerrain({
         const fill = shade(color, face.tone);
         ctx.fillStyle = fill;
         ctx.fill();
-        // A hairline in the same colour closes the seams between faces.
-        ctx.strokeStyle = fill;
-        ctx.lineWidth = 0.6;
+        if (face.tone === 0) {
+          ctx.strokeStyle =
+            cell.level === 0
+              ? "rgba(255, 255, 255, 0.14)"
+              : "rgba(255, 255, 255, 0.22)";
+          ctx.lineWidth = 0.85;
+        } else {
+          ctx.strokeStyle = "rgba(0, 0, 0, 0.28)";
+          ctx.lineWidth = 0.6;
+        }
         ctx.stroke();
       }
     }
@@ -811,7 +818,7 @@ export default function ActivityTerrain({
     <div
       className={cn(
         "relative flex w-full flex-col justify-between py-2 select-none",
-        "[--terrain-0:#18181b] [--terrain-1:#1e3a8a] [--terrain-2:#2563eb] [--terrain-3:#3b82f6] [--terrain-4:#60a5fa] [--terrain-accent:#93c5fd] [--terrain-text:#c4c9d4]",
+        "[--terrain-0:#25272d] [--terrain-1:#1e3a8a] [--terrain-2:#2563eb] [--terrain-3:#3b82f6] [--terrain-4:#60a5fa] [--terrain-accent:#93c5fd] [--terrain-text:#c4c9d4]",
         className
       )}
     >

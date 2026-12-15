@@ -1,6 +1,6 @@
 'use client';
 
-import { motion } from 'motion/react';
+import * as m from 'motion/react-m';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { BACKDROP_VARIANTS, MODAL_VARIANTS } from '@/lib/motion';
 
@@ -23,7 +23,7 @@ export default function ImageLightboxModal({
   if (!src) return null;
 
   return (
-    <motion.div
+    <m.div
       variants={BACKDROP_VARIANTS}
       initial="initial"
       animate="animate"
@@ -36,7 +36,7 @@ export default function ImageLightboxModal({
         onClose();
       }}
     >
-      <motion.div
+      <m.div
         variants={MODAL_VARIANTS}
         initial="initial"
         animate="animate"
@@ -96,7 +96,7 @@ export default function ImageLightboxModal({
             </button>
           )}
         </div>
-      </motion.div>
-    </motion.div>
+      </m.div>
+    </m.div>
   );
 }

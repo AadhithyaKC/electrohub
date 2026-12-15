@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
 import {
   CalendarDays,
   HelpCircle,
@@ -185,7 +186,7 @@ export default function CreatePostModal({
   return (
     <AnimatePresence>
       {isOpen && (
-        <motion.div
+        <m.div
           key="create-post-backdrop"
           variants={BACKDROP_VARIANTS}
           initial="initial"
@@ -197,7 +198,7 @@ export default function CreatePostModal({
           aria-labelledby="create-post-modal-title"
           onClick={onClose}
         >
-      <motion.div
+      <m.div
         variants={MODAL_VARIANTS}
         initial="initial"
         animate="animate"
@@ -362,8 +363,8 @@ export default function CreatePostModal({
             </button>
           </div>
         </form>
-        </motion.div>
-        </motion.div>
+        </m.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

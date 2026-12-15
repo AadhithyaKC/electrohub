@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { motion } from 'motion/react';
+import * as m from 'motion/react-m';
 import {
   Bell,
   LogOut,
@@ -92,7 +92,7 @@ export default function SettingsPage() {
                 Teammate Alerts
               </span>
             </div>
-            <motion.button
+            <m.button
               type="button"
               role="switch"
               aria-checked={preferences.hackathonAlerts}
@@ -104,7 +104,7 @@ export default function SettingsPage() {
                   : 'justify-start bg-[#222326]'
               }`}
             >
-              <motion.span
+              <m.span
                 layout
                 transition={APPLE_SPRING}
                 className={`pointer-events-none inline-block h-5 w-5 rounded-full shadow-xs ${
@@ -113,7 +113,7 @@ export default function SettingsPage() {
                     : 'bg-[#FFFFFF]'
                 }`}
               />
-            </motion.button>
+            </m.button>
           </div>
 
           <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#E6E4DD]/80 pt-4 dark:border-[#222326]">
@@ -123,7 +123,7 @@ export default function SettingsPage() {
                 Weekly Digest
               </span>
             </div>
-            <motion.button
+            <m.button
               type="button"
               role="switch"
               aria-checked={preferences.weeklyDigest}
@@ -135,7 +135,7 @@ export default function SettingsPage() {
                   : 'justify-start bg-[#222326]'
               }`}
             >
-              <motion.span
+              <m.span
                 layout
                 transition={APPLE_SPRING}
                 className={`pointer-events-none inline-block h-5 w-5 rounded-full shadow-xs ${
@@ -144,7 +144,7 @@ export default function SettingsPage() {
                     : 'bg-[#FFFFFF]'
                 }`}
               />
-            </motion.button>
+            </m.button>
           </div>
         </section>
 

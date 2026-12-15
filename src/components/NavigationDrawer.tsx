@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
 import {
   Bug,
   CalendarDays,
@@ -156,7 +157,7 @@ export default function NavigationDrawer({
     <>
       <AnimatePresence>
         {isOpen && (
-          <motion.div
+          <m.div
             key="nav-drawer-backdrop"
             variants={BACKDROP_VARIANTS}
             initial="initial"
@@ -170,7 +171,7 @@ export default function NavigationDrawer({
               onClose();
             }}
           >
-            <motion.aside
+            <m.aside
               variants={DRAWER_VARIANTS}
               initial="initial"
               animate="animate"
@@ -272,7 +273,7 @@ export default function NavigationDrawer({
               }`}
             >
               {isActive && (
-                <motion.span
+                <m.span
                   layoutId="drawer-active-route"
                   transition={APPLE_SPRING}
                   className="absolute inset-y-1 left-0 w-0.5 rounded-full bg-[#FAF9F6]"
@@ -340,14 +341,14 @@ export default function NavigationDrawer({
           <span>Settings</span>
         </Link>
       </div>
-          </motion.aside>
-        </motion.div>
+          </m.aside>
+        </m.div>
         )}
       </AnimatePresence>
 
       <AnimatePresence>
         {isFeedbackOpen && (
-          <motion.div
+          <m.div
             key="feedback-modal-backdrop"
             variants={BACKDROP_VARIANTS}
             initial="initial"
@@ -359,7 +360,7 @@ export default function NavigationDrawer({
             aria-label="Report bug or feedback"
             onClick={() => setIsFeedbackOpen(false)}
           >
-            <motion.div
+            <m.div
               variants={MODAL_VARIANTS}
               initial="initial"
               animate="animate"
@@ -495,8 +496,8 @@ export default function NavigationDrawer({
                 </div>
               </form>
             )}
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         )}
       </AnimatePresence>
     </>

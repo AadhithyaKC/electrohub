@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
-import { motion } from 'motion/react';
+import * as m from 'motion/react-m';
 import { CheckCircle2, Plus, Sparkles } from 'lucide-react';
 import { APPLE_SPRING, TAP_FEEDBACK } from '@/lib/motion';
 import type { CreateEventPayload } from '@/components/CreateEventModal';
@@ -250,7 +250,7 @@ export default function EventsClient({
           {(['All', 'Hackathon', 'Workshop', 'Other Colleges'] as EventFilter[]).map((item) => {
             const active = filter === item;
             return (
-              <motion.button
+              <m.button
                 key={item}
                 type="button"
                 whileTap={TAP_FEEDBACK}
@@ -269,13 +269,13 @@ export default function EventsClient({
                   ? 'Other Colleges'
                   : `${item}s`}
                 {active && (
-                  <motion.span
+                  <m.span
                     layoutId="events-filter-tab"
                     transition={APPLE_SPRING}
                     className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
                   />
                 )}
-              </motion.button>
+              </m.button>
             );
           })}
         </div>

@@ -4,7 +4,7 @@ import { Suspense, useEffect, useMemo, useRef, useState, type ChangeEvent, type 
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { motion } from 'motion/react';
+import * as m from 'motion/react-m';
 import { APPLE_SPRING, TAP_FEEDBACK } from '@/lib/motion';
 import {
   ArrowUpRight,
@@ -169,24 +169,42 @@ function buildWeeklyVelocity(postDates: string[], commentDates: string[]) {
     now.getUTCDate()
   );
   const dayMs = 24 * 60 * 60 * 1000;
+  const weekMs = 7 * dayMs;
+  const maxStopMs = endUtc + dayMs - 1;
+  const minStartMs = endUtc - (7 * 7 + 6) * dayMs;
+
+  const postBuckets = new Int32Array(8);
+  const replyBuckets = new Int32Array(8);
+
+  for (let i = 0; i < postDates.length; i++) {
+    const t = Date.parse(postDates[i]);
+    if (t >= minStartMs && t <= maxStopMs) {
+      const wFromEnd = Math.floor((maxStopMs - t) / weekMs);
+      if (wFromEnd >= 0 && wFromEnd < 8) {
+        postBuckets[7 - wFromEnd] += 1;
+      }
+    }
+  }
+
+  for (let i = 0; i < commentDates.length; i++) {
+    const t = Date.parse(commentDates[i]);
+    if (t >= minStartMs && t <= maxStopMs) {
+      const wFromEnd = Math.floor((maxStopMs - t) / weekMs);
+      if (wFromEnd >= 0 && wFromEnd < 8) {
+        replyBuckets[7 - wFromEnd] += 1;
+      }
+    }
+  }
+
   const weeks: { label: string; posts: number; replies: number }[] = [];
-
-  for (let w = 7; w >= 0; w--) {
-    const startMs = endUtc - (w * 7 + 6) * dayMs;
-    const stopMs = endUtc - w * 7 * dayMs + dayMs - 1;
+  for (let idx = 0; idx < 8; idx++) {
+    const w = 7 - idx;
     const labelDate = new Date(endUtc - w * 7 * dayMs);
-    const label = `${labelDate.getUTCDate()}`;
-
-    const postsCount = postDates.filter((d) => {
-      const t = new Date(d).getTime();
-      return t >= startMs && t <= stopMs;
-    }).length;
-    const repliesCount = commentDates.filter((d) => {
-      const t = new Date(d).getTime();
-      return t >= startMs && t <= stopMs;
-    }).length;
-
-    weeks.push({ label, posts: postsCount, replies: repliesCount });
+    weeks.push({
+      label: `${labelDate.getUTCDate()}`,
+      posts: postBuckets[idx],
+      replies: replyBuckets[idx],
+    });
   }
   return weeks;
 }
@@ -245,6 +263,21 @@ function ProfileContent() {
 
     const fetchProfileData = async () => {
       setLoadingProfile(true);
+      let savedIds: string[] = [];
+      try {
+        const rawSaved = localStorage.getItem(
+          `electrohub_saved_posts_v1_${targetUserId}`
+        );
+        const parsedSaved = rawSaved ? JSON.parse(rawSaved) : [];
+        savedIds = Array.isArray(parsedSaved)
+          ? parsedSaved
+          : parsedSaved && typeof parsedSaved === 'object'
+          ? Object.keys(parsedSaved)
+          : [];
+      } catch {
+        savedIds = [];
+      }
+
       const supabase = createClient();
       const [
         profRes,
@@ -253,6 +286,7 @@ function ProfileContent() {
         eventsRegRes,
         facultyInqRes,
         friendsCountRes,
+        savedRowsRes,
       ] = await Promise.all([
         supabase
           .from('profiles')
@@ -299,6 +333,20 @@ function ProfileContent() {
               .from('friend_requests')
               .select('id', { count: 'exact', head: true })
               .or(`sender_id.eq.${targetUserId},receiver_id.eq.${targetUserId}`),
+        savedIds.length > 0
+          ? supabase
+              .from('posts')
+              .select('id, title, category, created_at')
+              .in('id', savedIds)
+              .order('created_at', { ascending: false })
+          : Promise.resolve({
+              data: [] as {
+                id: string;
+                title: string;
+                category: string;
+                created_at: string;
+              }[],
+            }),
       ]);
 
       if (!active) return;
@@ -384,38 +432,14 @@ function ProfileContent() {
       setPostDates(rawPosts.map((p) => p.created_at));
       setCommentDates((commentsRes.data ?? []).map((c) => c.created_at));
 
-      try {
-        const rawSaved = localStorage.getItem(
-          `electrohub_saved_posts_v1_${targetUserId}`
-        );
-        const parsedSaved = rawSaved ? JSON.parse(rawSaved) : [];
-        const savedIds: string[] = Array.isArray(parsedSaved)
-          ? parsedSaved
-          : parsedSaved && typeof parsedSaved === 'object'
-          ? Object.keys(parsedSaved)
-          : [];
-        if (savedIds.length > 0) {
-          const { data: savedRows } = await supabase
-            .from('posts')
-            .select('id, title, category, created_at')
-            .in('id', savedIds)
-            .order('created_at', { ascending: false });
-          if (savedRows) {
-            setSavedPosts(
-              savedRows.map((row) => ({
-                id: row.id,
-                title: row.title,
-                category: row.category,
-                timestamp: formatRelativeTimestamp(row.created_at),
-              }))
-            );
-          }
-        } else {
-          setSavedPosts([]);
-        }
-      } catch {
-        setSavedPosts([]);
-      }
+      setSavedPosts(
+        (savedRowsRes.data ?? []).map((row) => ({
+          id: row.id,
+          title: row.title,
+          category: row.category,
+          timestamp: formatRelativeTimestamp(row.created_at),
+        }))
+      );
 
       const mappedEvents: ClubEvent[] = [];
       (eventsRegRes.data ?? []).forEach((row) => {
@@ -1278,7 +1302,7 @@ function ProfileContent() {
                 Activity Log
               </h2>
               <div className="flex flex-wrap gap-5" role="tablist">
-                <motion.button
+                <m.button
                   type="button"
                   role="tab"
                   aria-selected={activeTab === 'posts'}
@@ -1295,14 +1319,14 @@ function ProfileContent() {
                   <MessageSquare className="h-3.5 w-3.5" />
                   <span>My Posts ({myPosts.length})</span>
                   {activeTab === 'posts' && (
-                    <motion.span
+                    <m.span
                       layoutId="profile-activity-tab"
                       transition={APPLE_SPRING}
                       className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
                     />
                   )}
-                </motion.button>
-                <motion.button
+                </m.button>
+                <m.button
                   type="button"
                   role="tab"
                   aria-selected={activeTab === 'saved'}
@@ -1319,14 +1343,14 @@ function ProfileContent() {
                   <Bookmark className="h-3.5 w-3.5" />
                   <span>Saved Posts ({savedPosts.length})</span>
                   {activeTab === 'saved' && (
-                    <motion.span
+                    <m.span
                       layoutId="profile-activity-tab"
                       transition={APPLE_SPRING}
                       className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
                     />
                   )}
-                </motion.button>
-                <motion.button
+                </m.button>
+                <m.button
                   type="button"
                   role="tab"
                   aria-selected={activeTab === 'events'}
@@ -1343,14 +1367,14 @@ function ProfileContent() {
                   <CalendarDays className="h-3.5 w-3.5" />
                   <span>Registered Events ({myEvents.length})</span>
                   {activeTab === 'events' && (
-                    <motion.span
+                    <m.span
                       layoutId="profile-activity-tab"
                       transition={APPLE_SPRING}
                       className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
                     />
                   )}
-                </motion.button>
-                <motion.button
+                </m.button>
+                <m.button
                   type="button"
                   role="tab"
                   aria-selected={activeTab === 'faculty'}
@@ -1367,15 +1391,15 @@ function ProfileContent() {
                   <GraduationCap className="h-3.5 w-3.5" />
                   <span>Saved Faculties ({myFaculty.length})</span>
                   {activeTab === 'faculty' && (
-                    <motion.span
+                    <m.span
                       layoutId="profile-activity-tab"
                       transition={APPLE_SPRING}
                       className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
                     />
                   )}
-                </motion.button>
+                </m.button>
                 {isOwnProfile && (
-                  <motion.button
+                  <m.button
                     type="button"
                     role="tab"
                     aria-selected={activeTab === 'connections'}
@@ -1392,13 +1416,13 @@ function ProfileContent() {
                     <Users className="h-3.5 w-3.5" />
                     <span>Connections ({connections.length})</span>
                     {activeTab === 'connections' && (
-                      <motion.span
+                      <m.span
                         layoutId="profile-activity-tab"
                         transition={APPLE_SPRING}
                         className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
                       />
                     )}
-                  </motion.button>
+                  </m.button>
                 )}
               </div>
             </div>

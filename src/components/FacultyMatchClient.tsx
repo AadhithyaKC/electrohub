@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import dynamic from 'next/dynamic';
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
 import {
   GraduationCap,
   Plus,
@@ -372,7 +373,7 @@ export default function FacultyMatchClient({
               const active = primaryDomain === domain;
               return (
                 <span key={domain} className="inline-flex items-center gap-1">
-                  <motion.button
+                  <m.button
                     type="button"
                     whileTap={TAP_FEEDBACK}
                     onClick={() => handleSelectPrimaryDomain(domain)}
@@ -384,13 +385,13 @@ export default function FacultyMatchClient({
                   >
                     {domain}
                     {active && (
-                      <motion.span
+                      <m.span
                         layoutId="faculty-domain-tab"
                         transition={APPLE_SPRING}
                         className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
                       />
                     )}
-                  </motion.button>
+                  </m.button>
                   {isAdmin && (
                     <button
                       type="button"
@@ -517,7 +518,7 @@ export default function FacultyMatchClient({
       {/* Problem Intake Modal (styled like CreatePostModal) */}
       <AnimatePresence>
         {intakeOpen && (
-          <motion.div
+          <m.div
             key="problem-intake-backdrop"
             variants={BACKDROP_VARIANTS}
             initial="initial"
@@ -529,7 +530,7 @@ export default function FacultyMatchClient({
             aria-labelledby="problem-intake-modal-title"
             onClick={() => setIntakeOpen(false)}
           >
-            <motion.div
+            <m.div
               variants={MODAL_VARIANTS}
               initial="initial"
               animate="animate"
@@ -687,8 +688,8 @@ export default function FacultyMatchClient({
                 </button>
               </div>
             </form>
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         )}
       </AnimatePresence>
     </div>

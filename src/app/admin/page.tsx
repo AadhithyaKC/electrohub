@@ -3,7 +3,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { motion } from 'motion/react';
+import * as m from 'motion/react-m';
 import { APPLE_SPRING, TAP_FEEDBACK } from '@/lib/motion';
 import {
   Ban,
@@ -917,7 +917,7 @@ export default function AdminPage() {
         ).map(({ key, label, icon: Icon }) => {
           const active = activeTab === key;
           return (
-            <motion.button
+            <m.button
               key={key}
               type="button"
               role="tab"
@@ -931,13 +931,13 @@ export default function AdminPage() {
               <Icon className="h-3.5 w-3.5" />
               <span>{label}</span>
               {active && (
-                <motion.span
+                <m.span
                   layoutId="admin-section-tab"
                   transition={APPLE_SPRING}
                   className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
                 />
               )}
-            </motion.button>
+            </m.button>
           );
         })}
       </div>

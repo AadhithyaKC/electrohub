@@ -3,7 +3,7 @@
 import { Suspense, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { motion } from 'motion/react';
+import * as m from 'motion/react-m';
 import { ArrowLeft, CheckCircle2, Cpu } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { formatRollNumber, MAX_ROLL_NUMBER_LENGTH } from '@/data/mockData';
@@ -112,7 +112,7 @@ function LoginContent() {
         </div>
 
         {/* Centered Liquid Glass Login Card */}
-        <motion.div
+        <m.div
           variants={MODAL_VARIANTS}
           initial="initial"
           animate="animate"
@@ -319,7 +319,7 @@ function LoginContent() {
               </>
             )}
           </div>
-        </motion.div>
+        </m.div>
       </div>
     </div>
   );
