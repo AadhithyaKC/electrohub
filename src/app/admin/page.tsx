@@ -12,6 +12,7 @@ import {
   CalendarPlus,
   Check,
   Clock,
+  Flag,
   Lock,
   MessageSquare,
   Pin,
@@ -39,7 +40,20 @@ import {
 import { computeExpiresIso, formatRelativeTimestamp } from '@/lib/supabase/feed';
 import { createClient } from '@/lib/supabase/client';
 
-type AdminTab = 'posts' | 'events' | 'members' | 'restricted' | 'words' | 'feedback';
+type AdminTab = 'posts' | 'reports' | 'events' | 'members' | 'restricted' | 'words' | 'feedback';
+
+interface AdminPostReportItem {
+  id: string;
+  postId: string;
+  postTitle: string;
+  postCategory: PostCategory;
+  postAuthorName: string;
+  reporterName: string;
+  reporterEmail: string | null;
+  reason: string;
+  details: string | null;
+  timestamp: string;
+}
 
 interface AdminPostItem {
   id: string;
@@ -374,6 +388,7 @@ export default function AdminPage() {
     []
   );
   const [feedbackReports, setFeedbackReports] = useState<AdminFeedbackItem[]>([]);
+  const [postReports, setPostReports] = useState<AdminPostReportItem[]>([]);
 
   const [activeTab, setActiveTab] = useState<AdminTab>('posts');
   const [newWordInput, setNewWordInput] = useState('');
@@ -399,7 +414,7 @@ export default function AdminPage() {
 
     const loadAdminData = async () => {
       const supabase = createClient();
-      const [postsRes, eventsRes, membersRes, modsRes, wordsRes, feedbackRes] =
+      const [postsRes, eventsRes, membersRes, modsRes, postReportsRes, wordsRes, feedbackRes] =
         await Promise.all([
           supabase
             .from('posts')
@@ -424,6 +439,12 @@ export default function AdminPage() {
             .from('user_moderations')
             .select(
               'user_id, status, duration_label, expires_at, profile:profiles!user_moderations_user_id_fkey(display_name)'
+            )
+            .order('created_at', { ascending: false }),
+          supabase
+            .from('post_reports')
+            .select(
+              'id, post_id, reason, details, created_at, post:posts(id, title, category, author:profiles!posts_author_id_fkey(display_name)), reporter:profiles(display_name, email)'
             )
             .order('created_at', { ascending: false }),
           supabase.from('banned_words').select('word').order('word'),
@@ -509,6 +530,31 @@ export default function AdminPage() {
 
       setBannedWords((wordsRes.data ?? []).map((w) => w.word));
 
+      setPostReports(
+        (postReportsRes.data ?? []).map((item) => {
+          const postObj = Array.isArray(item.post) ? item.post[0] : item.post;
+          const postAuthorRaw = postObj?.author;
+          const postAuthor = Array.isArray(postAuthorRaw)
+            ? postAuthorRaw[0]
+            : postAuthorRaw;
+          const reporter = Array.isArray(item.reporter)
+            ? item.reporter[0]
+            : item.reporter;
+          return {
+            id: item.id,
+            postId: item.post_id,
+            postTitle: postObj?.title ?? 'Deleted Post',
+            postCategory: (postObj?.category as PostCategory) ?? 'Need Help',
+            postAuthorName: postAuthor?.display_name ?? 'ECE Member',
+            reporterName: reporter?.display_name ?? 'ECE Member',
+            reporterEmail: reporter?.email ?? null,
+            reason: item.reason,
+            details: item.details ?? null,
+            timestamp: formatRelativeTimestamp(item.created_at),
+          };
+        })
+      );
+
       setFeedbackReports(
         (feedbackRes.data ?? []).map((item) => {
           const author = Array.isArray(item.author) ? item.author[0] : item.author;
@@ -567,6 +613,19 @@ export default function AdminPage() {
       .from('feedback_reports')
       .update({ status: nextStatus })
       .eq('id', reportId);
+  };
+
+  const dismissPostReport = async (reportId: string) => {
+    setPostReports((prev) => prev.filter((r) => r.id !== reportId));
+    const supabase = createClient();
+    await supabase.from('post_reports').delete().eq('id', reportId);
+  };
+
+  const deleteReportedPost = async (postId: string) => {
+    setPosts((prev) => prev.filter((p) => p.id !== postId));
+    setPostReports((prev) => prev.filter((r) => r.postId !== postId));
+    const supabase = createClient();
+    await supabase.from('posts').delete().eq('id', postId);
   };
 
   const deleteFeedbackReport = async (reportId: string) => {
@@ -906,6 +965,7 @@ export default function AdminPage() {
         {(
           [
             { key: 'posts', label: `Moderate Posts (${posts.length})`, icon: MessageSquare },
+            { key: 'reports', label: `Reported Posts (${postReports.length})`, icon: Flag },
             { key: 'events', label: `Manage Events (${events.length})`, icon: CalendarPlus },
             { key: 'members', label: `Member Roles (${members.length})`, icon: Users },
             { key: 'restricted', label: `Restricted & Banned (${activeModerations.length})`, icon: Ban },
@@ -1023,6 +1083,74 @@ export default function AdminPage() {
               </div>
             </div>
           ))}
+        </section>
+      )}
+
+      {activeTab === 'reports' && (
+        <section className="mt-5 space-y-3">
+          {postReports.length > 0 ? (
+            postReports.map((report) => (
+              <div
+                key={report.id}
+                className="flex flex-wrap items-start justify-between gap-4 border-t border-white/[0.08] py-4 first:border-t-0"
+              >
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="rounded px-2 py-0.5 text-[11px] font-medium bg-rose-500/15 text-rose-400">
+                      {report.reason}
+                    </span>
+                    <span className="font-medium text-[#60A5FA]">
+                      {report.postCategory}
+                    </span>
+                    <span className="font-mono text-[11px] text-[#B2B7C0]">
+                      Reported by {report.reporterName}
+                      {report.reporterEmail ? ` (${report.reporterEmail})` : ''} ·{' '}
+                      {report.timestamp}
+                    </span>
+                  </div>
+                  <p className="mt-2 text-sm font-semibold text-[#FAF9F6]">
+                    {report.postTitle}
+                  </p>
+                  <p className="mt-0.5 text-xs text-[#B2B7C0]">
+                    Author: {report.postAuthorName}
+                  </p>
+                  {report.details && (
+                    <p className="mt-1.5 whitespace-pre-wrap text-xs leading-relaxed text-[#E4E4E7]">
+                      {report.details}
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex shrink-0 items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => void dismissPostReport(report.id)}
+                    className="inline-flex items-center gap-1 rounded-md border border-white/[0.12] bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-[#FAF9F6] transition-colors hover:bg-white/[0.08] cursor-pointer"
+                  >
+                    <Check className="h-3.5 w-3.5" />
+                    <span>Dismiss</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => void deleteReportedPost(report.postId)}
+                    className="inline-flex items-center gap-1 rounded-md border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-xs font-medium text-rose-400 transition-colors hover:bg-rose-500/20 cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>Delete Post</span>
+                  </button>
+                </div>
+              </div>
+            ))
+          ) : (
+            <div className="py-12 text-center">
+              <p className="text-sm font-medium text-[#FAF9F6]">
+                No reported posts
+              </p>
+              <p className="mt-1 text-xs text-[#B2B7C0]">
+                Posts flagged by members will appear here for review.
+              </p>
+            </div>
+          )}
         </section>
       )}
 

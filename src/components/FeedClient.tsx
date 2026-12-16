@@ -29,7 +29,7 @@ const Sidebar = dynamic(() => import('@/components/Sidebar'), {
 });
 import { useAuth } from '@/context/AuthContext';
 import {
-  DEFAULT_BANNED_WORDS,
+  containsBannedWord,
   MODERATION_DURATIONS,
   POST_CATEGORIES,
   type ClubEvent,
@@ -87,9 +87,7 @@ export default function FeedClient({
   const [posts, setPosts] = useState<Post[]>(initialData.posts);
   const [events, setEvents] = useState<ClubEvent[]>(initialData.events);
   const [bannedWords, setBannedWords] = useState<string[]>(
-    initialData.bannedWords.length > 0
-      ? initialData.bannedWords
-      : DEFAULT_BANNED_WORDS
+    initialData.bannedWords
   );
   const [friendRequestIds, setFriendRequestIds] = useState<string[]>(
     initialData.friendRequestIds
@@ -198,15 +196,25 @@ export default function FeedClient({
       const bundle = await fetchFeedBundle(supabase, user?.id ?? null);
       setPosts(bundle.posts);
       setEvents(bundle.events);
-      if (bundle.bannedWords.length > 0) {
-        setBannedWords(bundle.bannedWords);
-      }
+      setBannedWords(bundle.bannedWords);
       setFriendRequestIds(bundle.friendRequestIds);
       setModerationsByUser(bundle.moderationsByUser);
     } finally {
       setLoadingFeed(false);
     }
   }, [user?.id]);
+
+  useEffect(() => {
+    const supabase = createClient();
+    void supabase
+      .from('banned_words')
+      .select('word')
+      .then(({ data }) => {
+        if (data) {
+          setBannedWords(data.map((w) => w.word));
+        }
+      });
+  }, []);
 
   useEffect(() => {
     const currentId = user?.id ?? null;
@@ -279,6 +287,24 @@ export default function FeedClient({
   const handleCreatePost = async (payload: CreatePostPayload) => {
     if (!user) throw new Error('You must be logged in to publish.');
     const supabase = createClient();
+
+    const { data: freshWordsData } = await supabase
+      .from('banned_words')
+      .select('word');
+    const activeWords = freshWordsData
+      ? freshWordsData.map((w) => w.word)
+      : bannedWords;
+    if (freshWordsData) {
+      setBannedWords(activeWords);
+    }
+
+    const matchedWord = containsBannedWord(
+      `${payload.title} ${payload.content} ${payload.tags.join(' ')}`,
+      activeWords
+    );
+    if (matchedWord) {
+      throw new Error(`Post contains a restricted word: "${matchedWord}"`);
+    }
 
     let uploadedUrls: string[] = [];
     if (payload.files && payload.files.length > 0) {
