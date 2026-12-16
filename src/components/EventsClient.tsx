@@ -2,9 +2,10 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
-import { CheckCircle2, Plus, Sparkles } from 'lucide-react';
-import { APPLE_SPRING, TAP_FEEDBACK } from '@/lib/motion';
+import { CheckCircle2, Plus, Sparkles, Trash2, X } from 'lucide-react';
+import { APPLE_SPRING, BACKDROP_VARIANTS, MODAL_VARIANTS, TAP_FEEDBACK } from '@/lib/motion';
 import type { CreateEventPayload } from '@/components/CreateEventModal';
 import EventCard from '@/components/EventCard';
 
@@ -56,6 +57,7 @@ export default function EventsClient({
   const [loading, setLoading] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [modalScope, setModalScope] = useState<EventScope>('club');
+  const [confirmDeleteEvent, setConfirmDeleteEvent] = useState<ClubEvent | null>(null);
   const prevUserIdRef = useRef<string | null>(initialData.userId);
 
   const loadEvents = useCallback(async () => {
@@ -312,7 +314,7 @@ export default function EventsClient({
               event={event}
               isRegistered={registeredIds.includes(event.id)}
               onToggleRegister={handleToggleRegister}
-              onDelete={isAdmin ? handleDeleteEvent : undefined}
+              onDelete={isAdmin ? (eventId) => { const target = events.find((ev) => ev.id === eventId) ?? null; setConfirmDeleteEvent(target); } : undefined}
             />
           ))}
         </div>
@@ -355,6 +357,78 @@ export default function EventsClient({
           </div>
         </div>
       )}
+
+      <AnimatePresence>
+        {confirmDeleteEvent && (
+          <m.div
+            key="delete-event-confirm-backdrop"
+            variants={BACKDROP_VARIANTS}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Confirm delete event"
+            onClick={() => setConfirmDeleteEvent(null)}
+          >
+            <m.div
+              variants={MODAL_VARIANTS}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              className="w-full max-w-sm rounded-2xl border border-white/[0.12] bg-[#0B0B0E]/95 p-5 shadow-2xl backdrop-blur-md"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+                <div className="flex items-center gap-2">
+                  <Trash2 className="h-4 w-4 text-rose-400" />
+                  <h3 className="text-sm font-semibold text-[#FAF9F6]">
+                    Are you sure?
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDeleteEvent(null)}
+                  aria-label="Close delete confirmation"
+                  className="rounded-md p-1 text-[#B2B7C0] hover:bg-white/[0.06] hover:text-[#FAF9F6] cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <p className="mt-3.5 text-xs leading-relaxed text-[#B2B7C0]">
+                This will permanently delete{' '}
+                <span className="font-medium text-[#FAF9F6]">
+                  &ldquo;{confirmDeleteEvent.title}&rdquo;
+                </span>
+                . This action cannot be undone.
+              </p>
+
+              <div className="mt-5 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setConfirmDeleteEvent(null)}
+                  className="rounded-md border border-white/[0.1] bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#FAF9F6] transition-colors hover:bg-white/[0.08] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const targetId = confirmDeleteEvent.id;
+                    setConfirmDeleteEvent(null);
+                    void handleDeleteEvent(targetId);
+                  }}
+                  className="rounded-md bg-rose-600 px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-rose-500 cursor-pointer"
+                >
+                  Delete Event
+                </button>
+              </div>
+            </m.div>
+          </m.div>
+        )}
+      </AnimatePresence>
 
       <CreateEventModal
         key={modalScope}

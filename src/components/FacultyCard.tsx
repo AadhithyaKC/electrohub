@@ -7,25 +7,31 @@ import {
   Check,
   Clock,
   Copy,
+  Edit3,
   Mail,
   MapPin,
+  Trash2,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import type { FacultyMatchResult } from '@/data/mockData';
+import type { FacultyMatchResult, FacultyMember } from '@/data/mockData';
 
 interface FacultyCardProps {
   result: FacultyMatchResult;
   rank?: number;
   isContacted: boolean;
   onToggleContacted: (facultyId: string) => void;
+  onEdit?: (faculty: FacultyMember) => void;
+  onDelete?: (faculty: FacultyMember) => void;
 }
 
 export default function FacultyCard({
   result,
   isContacted,
   onToggleContacted,
+  onEdit,
+  onDelete,
 }: FacultyCardProps) {
-  const { requireAuth } = useAuth();
+  const { isAdmin, requireAuth } = useAuth();
   const { faculty, matchedTags } = result;
   const [copied, setCopied] = useState(false);
 
@@ -66,12 +72,42 @@ export default function FacultyCard({
             {faculty.initials}
           </span>
           <div className="min-w-0 flex-1">
-            <h3 className="text-base font-semibold text-[#141517] dark:text-[#F7F8F8]">
-              {faculty.name}
-            </h3>
-            <p className="text-xs font-medium text-[#6E7075] dark:text-[#B2B7C0]">
-              {faculty.title} · {faculty.department}
-            </p>
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <h3 className="text-base font-semibold text-[#141517] dark:text-[#F7F8F8]">
+                  {faculty.name}
+                </h3>
+                <p className="text-xs font-medium text-[#6E7075] dark:text-[#B2B7C0]">
+                  {faculty.title} · {faculty.department}
+                </p>
+              </div>
+              {isAdmin && (onEdit || onDelete) && (
+                <div className="flex shrink-0 items-center gap-1.5">
+                  {onEdit && (
+                    <button
+                      type="button"
+                      onClick={() => onEdit(faculty)}
+                      aria-label={`Edit ${faculty.name}`}
+                      title="Edit faculty"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-[#E6E4DD] bg-[#F4F3EF] text-[#6E7075] transition-colors hover:text-[#141517] active:scale-[0.95] cursor-pointer dark:border-[#222326] dark:bg-[#17181B] dark:text-[#B2B7C0] dark:hover:text-[#F7F8F8]"
+                    >
+                      <Edit3 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                  {onDelete && (
+                    <button
+                      type="button"
+                      onClick={() => onDelete(faculty)}
+                      aria-label={`Delete ${faculty.name}`}
+                      title="Delete faculty"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-rose-500/30 bg-rose-500/10 text-rose-700 transition-colors hover:bg-rose-500/20 active:scale-[0.95] cursor-pointer dark:text-rose-400"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
             <p className="mt-1.5 text-xs leading-relaxed text-[#6E7075] dark:text-[#B2B7C0]">
               {faculty.bio}
             </p>

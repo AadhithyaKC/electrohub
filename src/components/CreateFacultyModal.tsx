@@ -4,7 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import { GraduationCap, Plus, X } from 'lucide-react';
-import type { TechDomain } from '@/data/mockData';
+import type { FacultyMember, TechDomain } from '@/data/mockData';
 import { BACKDROP_VARIANTS, MODAL_VARIANTS } from '@/lib/motion';
 
 export interface CreateFacultyPayload {
@@ -24,6 +24,7 @@ export interface CreateFacultyPayload {
 interface CreateFacultyModalProps {
   isOpen: boolean;
   availableDomains: TechDomain[];
+  initialFaculty?: FacultyMember | null;
   onAddDomain?: (domain: string) => Promise<void>;
   onClose: () => void;
   onSubmit: (payload: CreateFacultyPayload) => Promise<void>;
@@ -35,29 +36,65 @@ const TITLES = [
   'Assistant Professor',
 ] as const;
 
+function parseTimeTo24Hour(raw: string): string {
+  const match = raw.trim().match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if (!match) return '';
+  let hour = Number(match[1]);
+  const minute = match[2];
+  const period = match[3].toUpperCase();
+  if (period === 'PM' && hour < 12) hour += 12;
+  if (period === 'AM' && hour === 12) hour = 0;
+  return `${String(hour).padStart(2, '0')}:${minute}`;
+}
+
+function parseOfficeHoursRange(raw: string): { start: string; end: string } {
+  const parts = raw.split(/[–-]/).map((s) => s.trim());
+  if (parts.length !== 2) return { start: '', end: '' };
+  return {
+    start: parseTimeTo24Hour(parts[0]),
+    end: parseTimeTo24Hour(parts[1]),
+  };
+}
+
 export default function CreateFacultyModal({
   isOpen,
   availableDomains,
+  initialFaculty = null,
   onAddDomain,
+
+
   onClose,
   onSubmit,
 }: CreateFacultyModalProps) {
-  const [name, setName] = useState('');
-  const [title, setTitle] = useState<string>(TITLES[0]);
-  const [department, setDepartment] = useState('ECE');
-  const [email, setEmail] = useState('');
-  const [primaryDomains, setPrimaryDomains] = useState<TechDomain[]>([]);
+  const initialHours = initialFaculty
+    ? parseOfficeHoursRange(initialFaculty.officeHours)
+    : { start: '', end: '' };
+  const [name, setName] = useState(initialFaculty?.name ?? '');
+  const [title, setTitle] = useState<string>(initialFaculty?.title || TITLES[0]);
+  const [department, setDepartment] = useState(initialFaculty?.department || 'ECE');
+  const [email, setEmail] = useState(initialFaculty?.email ?? '');
+  const [primaryDomains, setPrimaryDomains] = useState<TechDomain[]>(
+    initialFaculty?.primaryDomains ?? []
+  );
   const [newDomainInput, setNewDomainInput] = useState('');
   const [addingDomain, setAddingDomain] = useState(false);
-  const [expertiseInput, setExpertiseInput] = useState('');
-  const [keywordsInput, setKeywordsInput] = useState('');
-  const [labLocation, setLabLocation] = useState('');
-  const [officeStart, setOfficeStart] = useState('');
-  const [officeEnd, setOfficeEnd] = useState('');
-  const [equipmentInput, setEquipmentInput] = useState('');
-  const [bio, setBio] = useState('');
+  const [expertiseInput, setExpertiseInput] = useState(
+    initialFaculty ? initialFaculty.expertiseTags.join(', ') : ''
+  );
+  const [keywordsInput, setKeywordsInput] = useState(
+    initialFaculty ? initialFaculty.keywords.join(', ') : ''
+  );
+  const [labLocation, setLabLocation] = useState(initialFaculty?.labLocation ?? '');
+  const [officeStart, setOfficeStart] = useState(initialHours.start);
+  const [officeEnd, setOfficeEnd] = useState(initialHours.end);
+  const [equipmentInput, setEquipmentInput] = useState(
+    initialFaculty ? initialFaculty.equipmentAvailable.join(', ') : ''
+  );
+  const [bio, setBio] = useState(initialFaculty?.bio ?? '');
   const [errorMsg, setErrorMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+
 
   useEffect(() => {
     if (!isOpen) return;
@@ -176,7 +213,7 @@ export default function CreateFacultyModal({
               id="create-faculty-modal-title"
               className="text-lg font-semibold text-[#141517] dark:text-[#F7F8F8]"
             >
-              Add Faculty Member
+              {initialFaculty ? 'Edit Faculty Member' : 'Add Faculty Member'}
             </h2>
           </div>
           <button
@@ -417,7 +454,13 @@ export default function CreateFacultyModal({
               disabled={submitting}
               className="rounded-md bg-[#141517] px-4 py-2 text-sm font-medium text-[#FAF9F6] transition-all hover:bg-[#2A2C30] active:scale-[0.97] disabled:opacity-50 cursor-pointer dark:bg-[#E2E4E9] dark:text-[#08090A]"
             >
-              {submitting ? 'Adding...' : 'Add Faculty'}
+              {submitting
+                ? initialFaculty
+                  ? 'Saving...'
+                  : 'Adding...'
+                : initialFaculty
+                ? 'Save Changes'
+                : 'Add Faculty'}
             </button>
           </div>
         </form>

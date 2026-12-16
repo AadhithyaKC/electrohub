@@ -11,6 +11,7 @@ import {
   Search,
   SlidersHorizontal,
   Sparkles,
+  Trash2,
   X,
 } from 'lucide-react';
 import {
@@ -77,6 +78,8 @@ export default function FacultyMatchClient({
   const [loadingFaculty, setLoadingFaculty] = useState(false);
   const [intakeOpen, setIntakeOpen] = useState(false);
   const [addFacultyOpen, setAddFacultyOpen] = useState(false);
+  const [editingFaculty, setEditingFaculty] = useState<FacultyMember | null>(null);
+  const [confirmDeleteFaculty, setConfirmDeleteFaculty] = useState<FacultyMember | null>(null);
 
   const [primaryDomain, setPrimaryDomain] = useState<TechDomain>(
     initialData.techDomains[0] ?? ''
@@ -304,6 +307,49 @@ export default function FacultyMatchClient({
     }
   };
 
+  const handleUpdateFaculty = async (
+    facultyId: string,
+    payload: CreateFacultyPayload
+  ) => {
+    if (!user || !isAdmin) {
+      throw new Error('Only admins can edit faculty members.');
+    }
+    const supabase = createClient();
+    const { error } = await supabase
+      .from('faculty')
+      .update({
+        name: payload.name,
+        title: payload.title,
+        department: payload.department,
+        initials: computeInitials(payload.name),
+        primary_domains: payload.primaryDomains,
+        expertise_tags: payload.expertiseTags,
+        keywords: payload.keywords,
+        lab_location: payload.labLocation,
+        office_hours: payload.officeHours,
+        email: payload.email,
+        equipment_available: payload.equipmentAvailable,
+        bio: payload.bio,
+      })
+      .eq('id', facultyId);
+    if (error) {
+      throw new Error(error.message || 'Could not update faculty member.');
+    }
+    await loadFacultyAndInquiries();
+  };
+
+  const handleDeleteFaculty = async (facultyId: string) => {
+    if (!user || !isAdmin) return;
+    setFacultyList((prev) => prev.filter((f) => f.id !== facultyId));
+    setResults((prev) => prev.filter((r) => r.faculty.id !== facultyId));
+    setContactedIds((prev) => prev.filter((id) => id !== facultyId));
+    const supabase = createClient();
+    const { error } = await supabase.from('faculty').delete().eq('id', facultyId);
+    if (error) {
+      await loadFacultyAndInquiries();
+    }
+  };
+
   const handleCreateFaculty = async (payload: CreateFacultyPayload) => {
     if (!user || !isAdmin) {
       throw new Error('Only admins can add faculty members.');
@@ -477,6 +523,21 @@ export default function FacultyMatchClient({
                 rank={idx}
                 isContacted={contactedIds.includes(result.faculty.id)}
                 onToggleContacted={handleToggleContacted}
+                onEdit={
+                  isAdmin
+                    ? (fac) => {
+                        setEditingFaculty(fac);
+                        setAddFacultyOpen(true);
+                      }
+                    : undefined
+                }
+                onDelete={
+                  isAdmin
+                    ? (fac) => {
+                        setConfirmDeleteFaculty(fac);
+                      }
+                    : undefined
+                }
               />
             ))}
           </div>
@@ -508,12 +569,95 @@ export default function FacultyMatchClient({
       </section>
 
       <CreateFacultyModal
+        key={editingFaculty?.id ?? 'new'}
         isOpen={addFacultyOpen}
         availableDomains={domains}
+        initialFaculty={editingFaculty}
         onAddDomain={handleAddDomain}
-        onClose={() => setAddFacultyOpen(false)}
-        onSubmit={handleCreateFaculty}
+        onClose={() => {
+          setAddFacultyOpen(false);
+          setEditingFaculty(null);
+        }}
+        onSubmit={async (payload) => {
+          if (editingFaculty) {
+            await handleUpdateFaculty(editingFaculty.id, payload);
+          } else {
+            await handleCreateFaculty(payload);
+          }
+        }}
       />
+
+      <AnimatePresence>
+        {confirmDeleteFaculty && (
+          <m.div
+            key="delete-faculty-confirm-backdrop"
+            variants={BACKDROP_VARIANTS}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Confirm delete faculty"
+            onClick={() => setConfirmDeleteFaculty(null)}
+          >
+            <m.div
+              variants={MODAL_VARIANTS}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              className="w-full max-w-sm rounded-2xl border border-white/[0.12] bg-[#0B0B0E]/95 p-5 shadow-2xl backdrop-blur-md"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+                <div className="flex items-center gap-2">
+                  <Trash2 className="h-4 w-4 text-rose-400" />
+                  <h3 className="text-sm font-semibold text-[#FAF9F6]">
+                    Are you sure?
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDeleteFaculty(null)}
+                  aria-label="Close delete confirmation"
+                  className="rounded-md p-1 text-[#B2B7C0] hover:bg-white/[0.06] hover:text-[#FAF9F6] cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <p className="mt-3.5 text-xs leading-relaxed text-[#B2B7C0]">
+                This will permanently remove{' '}
+                <span className="font-medium text-[#FAF9F6]">
+                  {confirmDeleteFaculty.name}
+                </span>{' '}
+                from Faculty Finder. This action cannot be undone.
+              </p>
+
+              <div className="mt-5 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setConfirmDeleteFaculty(null)}
+                  className="rounded-md border border-white/[0.1] bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#FAF9F6] transition-colors hover:bg-white/[0.08] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const targetId = confirmDeleteFaculty.id;
+                    setConfirmDeleteFaculty(null);
+                    void handleDeleteFaculty(targetId);
+                  }}
+                  className="rounded-md bg-rose-600 px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-rose-500 cursor-pointer"
+                >
+                  Delete Faculty
+                </button>
+              </div>
+            </m.div>
+          </m.div>
+        )}
+      </AnimatePresence>
 
       {/* Problem Intake Modal (styled like CreatePostModal) */}
       <AnimatePresence>

@@ -3,8 +3,9 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
-import { APPLE_SPRING, TAP_FEEDBACK } from '@/lib/motion';
+import { APPLE_SPRING, BACKDROP_VARIANTS, MODAL_VARIANTS, TAP_FEEDBACK } from '@/lib/motion';
 import {
   Ban,
   Bug,
@@ -377,6 +378,7 @@ export default function AdminPage() {
   const [activeTab, setActiveTab] = useState<AdminTab>('posts');
   const [newWordInput, setNewWordInput] = useState('');
   const [confirmDeleteUserId, setConfirmDeleteUserId] = useState<string | null>(null);
+  const [confirmDeleteEvent, setConfirmDeleteEvent] = useState<ClubEvent | null>(null);
   const [deletingUserId, setDeletingUserId] = useState<string | null>(null);
   const [memberActionError, setMemberActionError] = useState('');
 
@@ -1085,7 +1087,7 @@ export default function AdminPage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleDeleteEvent(ev.id)}
+                    onClick={() => setConfirmDeleteEvent(ev)}
                     className="inline-flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-xs font-medium text-rose-700 transition-all hover:bg-rose-500/15 active:scale-[0.97] cursor-pointer dark:text-rose-400"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -1097,6 +1099,78 @@ export default function AdminPage() {
           </div>
         </div>
       )}
+
+      <AnimatePresence>
+        {confirmDeleteEvent && (
+          <m.div
+            key="admin-delete-event-confirm-backdrop"
+            variants={BACKDROP_VARIANTS}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Confirm delete event"
+            onClick={() => setConfirmDeleteEvent(null)}
+          >
+            <m.div
+              variants={MODAL_VARIANTS}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              className="w-full max-w-sm rounded-2xl border border-white/[0.12] bg-[#0B0B0E]/95 p-5 shadow-2xl backdrop-blur-md"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+                <div className="flex items-center gap-2">
+                  <Trash2 className="h-4 w-4 text-rose-400" />
+                  <h3 className="text-sm font-semibold text-[#FAF9F6]">
+                    Are you sure?
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setConfirmDeleteEvent(null)}
+                  aria-label="Close delete confirmation"
+                  className="rounded-md p-1 text-[#B2B7C0] hover:bg-white/[0.06] hover:text-[#FAF9F6] cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <p className="mt-3.5 text-xs leading-relaxed text-[#B2B7C0]">
+                This will permanently delete{' '}
+                <span className="font-medium text-[#FAF9F6]">
+                  &ldquo;{confirmDeleteEvent.title}&rdquo;
+                </span>
+                . This action cannot be undone.
+              </p>
+
+              <div className="mt-5 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setConfirmDeleteEvent(null)}
+                  className="rounded-md border border-white/[0.1] bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#FAF9F6] transition-colors hover:bg-white/[0.08] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const targetId = confirmDeleteEvent.id;
+                    setConfirmDeleteEvent(null);
+                    void handleDeleteEvent(targetId);
+                  }}
+                  className="rounded-md bg-rose-600 px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-rose-500 cursor-pointer"
+                >
+                  Delete Event
+                </button>
+              </div>
+            </m.div>
+          </m.div>
+        )}
+      </AnimatePresence>
 
       {/* Tab 3: Member Roles & Quick Restrictions */}
       {activeTab === 'members' && (
