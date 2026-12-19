@@ -38,6 +38,17 @@ export async function GET(request: Request) {
     if (!error) {
       return NextResponse.redirect(`${origin}${safeNext}`);
     }
+    if (type === 'recovery') {
+      return NextResponse.redirect(
+        `${origin}/reset-password?error=${encodeURIComponent(error.message)}`
+      );
+    }
+  }
+
+  if (safeNext === '/reset-password') {
+    return NextResponse.redirect(
+      `${origin}/reset-password?error=${encodeURIComponent('Reset link is invalid or expired. Please request a new one.')}`
+    );
   }
 
   return NextResponse.redirect(`${origin}/login?error=auth_callback_failed`);

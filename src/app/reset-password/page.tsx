@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { CheckCircle2, Cpu, KeyRound } from 'lucide-react';
@@ -13,6 +13,90 @@ export default function ResetPasswordPage() {
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
+  const [verifying, setVerifying] = useState(true);
+
+  useEffect(() => {
+    let active = true;
+
+    const verifyRecoveryLink = async () => {
+      const supabase = createClient();
+      const url = new URL(window.location.href);
+      const queryError =
+        url.searchParams.get('error_description') ||
+        url.searchParams.get('error');
+      const code = url.searchParams.get('code');
+      const tokenHash = url.searchParams.get('token_hash');
+      const type = url.searchParams.get('type');
+
+      const hashParams = new URLSearchParams(
+        window.location.hash.replace(/^#/, '')
+      );
+      const hashError =
+        hashParams.get('error_description') || hashParams.get('error');
+      const accessToken = hashParams.get('access_token');
+      const refreshToken = hashParams.get('refresh_token');
+
+      try {
+        if (queryError || hashError) {
+          if (active) {
+            setError(
+              queryError ||
+                hashError ||
+                'Reset link is invalid or expired. Please request a new one.'
+            );
+          }
+          return;
+        }
+
+        if (code) {
+          const { error: exchangeError } =
+            await supabase.auth.exchangeCodeForSession(code);
+          if (exchangeError && active) {
+            setError(
+              exchangeError.message.includes('code verifier')
+                ? 'Please open the reset link in the same browser where you requested it, or request a new link.'
+                : exchangeError.message
+            );
+            return;
+          }
+        } else if (tokenHash && type === 'recovery') {
+          const { error: otpError } = await supabase.auth.verifyOtp({
+            token_hash: tokenHash,
+            type: 'recovery',
+          });
+          if (otpError && active) {
+            setError(otpError.message);
+            return;
+          }
+        } else if (accessToken && refreshToken) {
+          const { error: sessionError } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
+          if (sessionError && active) {
+            setError(sessionError.message);
+            return;
+          }
+        } else {
+          const {
+            data: { session },
+          } = await supabase.auth.getSession();
+          if (!session && active) {
+            setError(
+              'Reset link is invalid or expired. Please request a new password reset link.'
+            );
+          }
+        }
+      } finally {
+        if (active) setVerifying(false);
+      }
+    };
+
+    void verifyRecoveryLink();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -68,7 +152,11 @@ export default function ResetPasswordPage() {
           </div>
         </div>
 
-        {done ? (
+        {verifying ? (
+          <div className="mt-5 py-6 text-center text-xs text-[#B2B7C0]">
+            Verifying reset link...
+          </div>
+        ) : done ? (
           <div className="mt-5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs text-emerald-300">
             <div className="flex items-center gap-2 font-semibold">
               <CheckCircle2 className="h-4 w-4" />

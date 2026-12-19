@@ -375,7 +375,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         rawEmail.trim().toLowerCase(),
         {
           redirectTo: origin
-            ? `${origin}/auth/callback?next=/reset-password`
+            ? `${origin}/reset-password`
             : undefined,
         }
       );
