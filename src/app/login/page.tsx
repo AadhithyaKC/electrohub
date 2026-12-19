@@ -16,7 +16,7 @@ function LoginContent() {
 
   const redirectTo = searchParams.get('redirect') || '/';
   const initialMode =
-    searchParams.get('mode') === 'signup' ? 'signup' : 'signin';
+    searchParams.get('mode') === 'signup' ? 'signup' : searchParams.get('mode') === 'forgot' ? 'forgot' : 'signin';
   const callbackError = searchParams.get('error');
 
   const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>(initialMode);

@@ -1,14 +1,16 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import {
   Bell,
   LogOut,
   Mail,
   ShieldCheck,
+  X,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import {
@@ -17,12 +19,18 @@ import {
   type UserPreferences,
   useStoredState,
 } from '@/data/mockData';
-import { APPLE_SPRING, TAP_FEEDBACK } from '@/lib/motion';
+import {
+  APPLE_SPRING,
+  BACKDROP_VARIANTS,
+  MODAL_VARIANTS,
+  TAP_FEEDBACK,
+} from '@/lib/motion';
 import { createClient } from '@/lib/supabase/client';
 
 export default function SettingsPage() {
   const router = useRouter();
   const { user, isAdmin, logout } = useAuth();
+  const [confirmSignOutOpen, setConfirmSignOutOpen] = useState(false);
   const [preferences, setPreferences] = useStoredState<UserPreferences>(
     STORAGE_KEYS.preferences,
     DEFAULT_PREFERENCES
@@ -149,6 +157,74 @@ export default function SettingsPage() {
         </section>
 
         {/* Account (shown only when signed in; no guest login button) */}
+      <AnimatePresence>
+        {confirmSignOutOpen && (
+          <m.div
+            key="signout-confirm-backdrop"
+            variants={BACKDROP_VARIANTS}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Confirm sign out"
+            onClick={() => setConfirmSignOutOpen(false)}
+          >
+            <m.div
+              variants={MODAL_VARIANTS}
+              initial="initial"
+              animate="animate"
+              exit="exit"
+              className="w-full max-w-sm rounded-2xl border border-white/[0.12] bg-[#0B0B0E]/95 p-5 shadow-2xl backdrop-blur-md"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+                <div className="flex items-center gap-2">
+                  <LogOut className="h-4 w-4 text-rose-400" />
+                  <h3 className="text-sm font-semibold text-[#FAF9F6]">
+                    Sign out?
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setConfirmSignOutOpen(false)}
+                  aria-label="Close sign out confirmation"
+                  className="rounded-md p-1 text-[#B2B7C0] hover:bg-white/[0.06] hover:text-[#FAF9F6] cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              </div>
+
+              <p className="mt-3.5 text-xs leading-relaxed text-[#B2B7C0]">
+                Are you sure you want to sign out of your Electrohub account?
+              </p>
+
+              <div className="mt-5 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setConfirmSignOutOpen(false)}
+                  className="rounded-md border border-white/[0.1] bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#FAF9F6] transition-colors hover:bg-white/[0.08] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmSignOutOpen(false);
+                    void logout();
+                    router.push('/');
+                  }}
+                  className="rounded-md bg-rose-600 px-3.5 py-1.5 text-xs font-medium text-white transition-colors hover:bg-rose-500 cursor-pointer"
+                >
+                  Sign Out
+                </button>
+              </div>
+            </m.div>
+          </m.div>
+        )}
+      </AnimatePresence>
+
         {user && (
           <section className="py-5">
             <h2 className="text-xs font-semibold uppercase tracking-wider text-[#6E7075] dark:text-[#B2B7C0]">
@@ -178,8 +254,8 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    logout();
-                    router.push('/');
+                    setConfirmSignOutOpen(true);
+
                   }}
                   className="inline-flex items-center gap-1.5 rounded-md border border-[#E6E4DD] bg-[#F4F3EF] px-3 py-1.5 text-xs font-medium text-[#141517] transition-all hover:bg-[#EAE8E1] active:scale-[0.97] cursor-pointer dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8] dark:hover:bg-[#222326]"
                 >

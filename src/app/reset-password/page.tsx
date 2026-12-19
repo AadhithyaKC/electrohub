@@ -14,12 +14,24 @@ export default function ResetPasswordPage() {
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
   const [verifying, setVerifying] = useState(true);
+  const [hasSession, setHasSession] = useState(false);
 
   useEffect(() => {
     let active = true;
+    const supabase = createClient();
+
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!active) return;
+      if ((event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN') && session) {
+        setHasSession(true);
+        setError('');
+        setVerifying(false);
+      }
+    });
 
     const verifyRecoveryLink = async () => {
-      const supabase = createClient();
       const url = new URL(window.location.href);
       const queryError =
         url.searchParams.get('error_description') ||
@@ -48,44 +60,76 @@ export default function ResetPasswordPage() {
           return;
         }
 
+        const {
+          data: { session: existingSession },
+        } = await supabase.auth.getSession();
+        if (existingSession) {
+          if (active) {
+            setHasSession(true);
+            window.history.replaceState({}, '', '/reset-password');
+          }
+          return;
+        }
+
         if (code) {
-          const { error: exchangeError } =
+          const { data: exchangeData, error: exchangeError } =
             await supabase.auth.exchangeCodeForSession(code);
-          if (exchangeError && active) {
-            setError(
-              exchangeError.message.includes('code verifier')
-                ? 'Please open the reset link in the same browser where you requested it, or request a new link.'
-                : exchangeError.message
-            );
+          if (exchangeError) {
+            const {
+              data: { session: retrySession },
+            } = await supabase.auth.getSession();
+            if (retrySession) {
+              if (active) {
+                setHasSession(true);
+                window.history.replaceState({}, '', '/reset-password');
+              }
+              return;
+            }
+            if (active) {
+              setError(
+                exchangeError.message.includes('code verifier')
+                  ? 'Please open the reset link in the same browser where you requested it, or request a new link.'
+                  : exchangeError.message
+              );
+            }
             return;
+          }
+          if (exchangeData.session && active) {
+            setHasSession(true);
+            window.history.replaceState({}, '', '/reset-password');
           }
         } else if (tokenHash && type === 'recovery') {
-          const { error: otpError } = await supabase.auth.verifyOtp({
-            token_hash: tokenHash,
-            type: 'recovery',
-          });
-          if (otpError && active) {
-            setError(otpError.message);
+          const { data: otpData, error: otpError } =
+            await supabase.auth.verifyOtp({
+              token_hash: tokenHash,
+              type: 'recovery',
+            });
+          if (otpError) {
+            if (active) setError(otpError.message);
             return;
+          }
+          if (otpData.session && active) {
+            setHasSession(true);
+            window.history.replaceState({}, '', '/reset-password');
           }
         } else if (accessToken && refreshToken) {
-          const { error: sessionError } = await supabase.auth.setSession({
-            access_token: accessToken,
-            refresh_token: refreshToken,
-          });
-          if (sessionError && active) {
-            setError(sessionError.message);
+          const { data: sessionData, error: sessionError } =
+            await supabase.auth.setSession({
+              access_token: accessToken,
+              refresh_token: refreshToken,
+            });
+          if (sessionError) {
+            if (active) setError(sessionError.message);
             return;
           }
-        } else {
-          const {
-            data: { session },
-          } = await supabase.auth.getSession();
-          if (!session && active) {
-            setError(
-              'Reset link is invalid or expired. Please request a new password reset link.'
-            );
+          if (sessionData.session && active) {
+            setHasSession(true);
+            window.history.replaceState({}, '', '/reset-password');
           }
+        } else if (active) {
+          setError(
+            'Reset link is invalid or expired. Please request a new password reset link.'
+          );
         }
       } finally {
         if (active) setVerifying(false);
@@ -95,6 +139,7 @@ export default function ResetPasswordPage() {
     void verifyRecoveryLink();
     return () => {
       active = false;
+      subscription.unsubscribe();
     };
   }, []);
 
@@ -155,6 +200,19 @@ export default function ResetPasswordPage() {
         {verifying ? (
           <div className="mt-5 py-6 text-center text-xs text-[#B2B7C0]">
             Verifying reset link...
+          </div>
+        ) : !hasSession ? (
+          <div className="mt-5 space-y-4">
+            <p className="rounded-md border border-rose-500/30 bg-rose-500/10 px-3 py-2.5 text-xs font-medium text-rose-400">
+              {error ||
+                'Auth session missing. Please request a new password reset link.'}
+            </p>
+            <Link
+              href="/login?mode=forgot"
+              className="inline-flex w-full items-center justify-center rounded-md bg-[#E2E4E9] px-4 py-2.5 text-xs font-semibold text-[#08090A] transition-colors hover:bg-white"
+            >
+              Request New Reset Link
+            </Link>
           </div>
         ) : done ? (
           <div className="mt-5 rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs text-emerald-300">
