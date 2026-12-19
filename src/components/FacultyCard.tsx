@@ -13,6 +13,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { toSafeMailtoHref } from '@/lib/urlValidation';
 import type { FacultyMatchResult, FacultyMember } from '@/data/mockData';
 
 interface FacultyCardProps {
@@ -161,9 +162,10 @@ export default function FacultyCard({
         <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[#E6E4DD] pt-3.5 dark:border-[#222326]">
         <div className="flex min-w-0 max-w-full flex-wrap items-center gap-2">
           <a
-            href={`mailto:${faculty.email}?subject=${encodeURIComponent(
+            href={toSafeMailtoHref(
+              faculty.email,
               'Electrohub ECE Project Consultation'
-            )}`}
+            )}
             onClick={handleEmailClick}
             className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-md bg-[#141517] px-3 py-1.5 text-xs font-medium text-[#FAF9F6] transition-all hover:bg-[#2A2C30] active:scale-[0.97] dark:bg-[#E2E4E9] dark:text-[#08090A] dark:hover:bg-[#FFFFFF]"
           >

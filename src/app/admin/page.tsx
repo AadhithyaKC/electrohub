@@ -414,7 +414,7 @@ export default function AdminPage() {
 
     const loadAdminData = async () => {
       const supabase = createClient();
-      const [postsRes, eventsRes, membersRes, modsRes, postReportsRes, wordsRes, feedbackRes] =
+      const [postsRes, eventsRes, membersRes, privateRes, modsRes, postReportsRes, wordsRes, feedbackRes] =
         await Promise.all([
           supabase
             .from('posts')
@@ -432,9 +432,10 @@ export default function AdminPage() {
           supabase
             .from('profiles')
             .select(
-              'id, email, display_name, roll_number, year_label, initials, avatar_color, avatar_url, role, primary_track'
+              'id, display_name, roll_number, year_label, initials, avatar_color, avatar_url, role, primary_track'
             )
             .order('display_name', { ascending: true }),
+          supabase.from('profile_private').select('id, email'),
           supabase
             .from('user_moderations')
             .select(
@@ -444,19 +445,25 @@ export default function AdminPage() {
           supabase
             .from('post_reports')
             .select(
-              'id, post_id, reason, details, created_at, post:posts(id, title, category, author:profiles!posts_author_id_fkey(display_name)), reporter:profiles(display_name, email)'
+              'id, post_id, reporter_id, reason, details, created_at, post:posts(id, title, category, author:profiles!posts_author_id_fkey(display_name)), reporter:profiles(display_name)'
             )
             .order('created_at', { ascending: false }),
           supabase.from('banned_words').select('word').order('word'),
           supabase
             .from('feedback_reports')
             .select(
-              'id, type, title, description, image_urls, status, created_at, author:profiles!feedback_reports_user_id_fkey(display_name, email)'
+              'id, user_id, type, title, description, image_urls, status, created_at, author:profiles!feedback_reports_user_id_fkey(display_name)'
             )
             .order('created_at', { ascending: false }),
         ]);
 
       if (!active) return;
+
+      const emailById = new Map<string, string>(
+        ((privateRes.data ?? []) as Array<{ id: string; email: string }>).map(
+          (row) => [row.id, row.email]
+        )
+      );
 
       setPosts(
         (postsRes.data ?? []).map((p) => {
@@ -472,6 +479,8 @@ export default function AdminPage() {
           };
         })
       );
+
+
 
       setEvents(
         (eventsRes.data ?? []).map((ev) => ({
@@ -494,11 +503,13 @@ export default function AdminPage() {
         }))
       );
 
+
+
       setMembers(
         (membersRes.data ?? []).map((m) => ({
           id: m.id,
           name: m.display_name,
-          email: m.email,
+          email: emailById.get(m.id) ?? '—',
           rollNumber: m.roll_number ?? '—',
           year: m.year_label,
           initials: m.initials,
@@ -547,7 +558,7 @@ export default function AdminPage() {
             postCategory: (postObj?.category as PostCategory) ?? 'Need Help',
             postAuthorName: postAuthor?.display_name ?? 'ECE Member',
             reporterName: reporter?.display_name ?? 'ECE Member',
-            reporterEmail: reporter?.email ?? null,
+            reporterEmail: emailById.get(item.reporter_id) ?? null,
             reason: item.reason,
             details: item.details ?? null,
             timestamp: formatRelativeTimestamp(item.created_at),
@@ -567,7 +578,7 @@ export default function AdminPage() {
             status: item.status === 'resolved' ? 'resolved' : 'open',
             timestamp: formatRelativeTimestamp(item.created_at),
             authorName: author?.display_name ?? 'Guest / Anonymous',
-            authorEmail: author?.email ?? null,
+            authorEmail: item.user_id ? emailById.get(item.user_id) ?? null : null,
           };
         })
       );
@@ -700,6 +711,8 @@ export default function AdminPage() {
       .update({ status: nextStatus })
       .eq('id', eventId);
     if (error) {
+
+
       setEvents((prev) =>
         prev.map((ev) =>
           ev.id === eventId ? { ...ev, status: target.status } : ev
@@ -803,6 +816,8 @@ export default function AdminPage() {
       .update({ role: nextRole })
       .eq('id', memberId);
     if (error) {
+
+
       setMembers((prev) =>
         prev.map((m) => (m.id === memberId ? { ...m, role: target.role } : m))
       );
@@ -826,6 +841,8 @@ export default function AdminPage() {
         setMemberActionError(json.error || 'Failed to delete user.');
         return;
       }
+
+
       setMembers((prev) => prev.filter((m) => m.id !== memberId));
       setUserModerations((prev) => prev.filter((r) => r.userId !== memberId));
       setConfirmDeleteUserId(null);

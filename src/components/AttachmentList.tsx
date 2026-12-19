@@ -6,6 +6,7 @@ import {
   getUrlExtension,
   isImageAttachment,
 } from '@/lib/attachments';
+import { toSafeHttpUrl } from '@/lib/urlValidation';
 
 interface AttachmentListProps {
   attachments: string[];
@@ -22,8 +23,13 @@ export default function AttachmentList({
 }: AttachmentListProps) {
   if (!attachments || attachments.length === 0) return null;
 
-  const imageUrls = attachments.filter((url) => isImageAttachment(url));
-  const docUrls = attachments.filter((url) => !isImageAttachment(url));
+  const safeUrls = attachments
+    .map((url) => toSafeHttpUrl(url))
+    .filter((url): url is string => Boolean(url));
+  if (safeUrls.length === 0) return null;
+
+  const imageUrls = safeUrls.filter((url) => isImageAttachment(url));
+  const docUrls = safeUrls.filter((url) => !isImageAttachment(url));
 
   return (
     <div className={compact ? 'mt-2 space-y-2' : 'mt-3.5 space-y-2.5'}>
@@ -127,6 +133,7 @@ export default function AttachmentList({
               <a
                 key={url + idx}
                 href={url}
+                download={name}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="group inline-flex max-w-full items-center gap-2 rounded-lg border border-white/[0.1] bg-white/[0.03] px-3 py-2 text-xs text-[#FAF9F6] transition-colors hover:border-white/[0.2] hover:bg-white/[0.07]"

@@ -1,13 +1,26 @@
 import { NextResponse } from 'next/server';
 import { createClient as createSupabaseAdmin } from '@supabase/supabase-js';
 import { createClient } from '@/lib/supabase/server';
+import { isValidUuid } from '@/lib/urlValidation';
 
 export async function POST(request: Request) {
   try {
+    const origin = request.headers.get('origin');
+    const host = request.headers.get('host');
+    if (origin && host) {
+      try {
+        if (new URL(origin).host !== host) {
+          return NextResponse.json({ error: 'Forbidden.' }, { status: 403 });
+        }
+      } catch {
+        return NextResponse.json({ error: 'Forbidden.' }, { status: 403 });
+      }
+    }
+
     const { userId } = (await request.json()) as { userId?: string };
-    if (!userId) {
+    if (!isValidUuid(userId)) {
       return NextResponse.json(
-        { error: 'Missing target userId.' },
+        { error: 'Invalid target userId.' },
         { status: 400 }
       );
     }
@@ -65,8 +78,9 @@ export async function POST(request: Request) {
         userId
       );
       if (deleteErr) {
+        console.error('[delete-user] auth delete failed');
         return NextResponse.json(
-          { error: deleteErr.message || 'Failed to delete user.' },
+          { error: 'Failed to delete user.' },
           { status: 500 }
         );
       }
@@ -78,8 +92,9 @@ export async function POST(request: Request) {
     });
 
     if (rpcErr) {
+      console.error('[delete-user] rpc delete failed');
       return NextResponse.json(
-        { error: rpcErr.message || 'Failed to delete user.' },
+        { error: 'Failed to delete user.' },
         { status: 500 }
       );
     }

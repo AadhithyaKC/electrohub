@@ -10,7 +10,10 @@ export async function GET(request: Request) {
   const nextParam = searchParams.get('next');
   const defaultNext = type === 'recovery' ? '/reset-password' : '/';
   const next = nextParam ?? defaultNext;
-  const safeNext = next.startsWith('/') ? next : '/';
+  const safeNext =
+    next.startsWith('/') && !next.startsWith('//') && !next.includes('\\')
+      ? next
+      : '/';
 
   const supabase = await createClient();
 

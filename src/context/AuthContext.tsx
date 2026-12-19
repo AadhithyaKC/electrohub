@@ -42,12 +42,13 @@ export interface AuthUser {
 
 interface ProfileRow {
   id: string;
-  email: string;
-  display_name: string;
+
+
   initials: string;
   avatar_url: string | null;
   roll_number: string | null;
   year_label: string;
+  display_name: string;
   tracks: string[] | null;
   bio: string | null;
   github_url: string | null;
@@ -169,7 +170,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { data: profileRow, error } = await supabase
         .from('profiles')
         .select(
-          'id, email, display_name, initials, avatar_url, roll_number, year_label, tracks, bio, github_url, linkedin_url, role'
+          'id, display_name, initials, avatar_url, roll_number, year_label, tracks, bio, github_url, linkedin_url, role'
         )
         .eq('id', sbUser.id)
         .maybeSingle<ProfileRow>();
@@ -184,7 +185,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const mapped: AuthUser = {
         id: profileRow.id,
         name: profileRow.display_name,
-        email: profileRow.email,
+        email: sbUser.email ?? '',
         role: profileRow.role,
         initials: profileRow.initials,
         rollNumber: formatRollNumber(profileRow.roll_number ?? ''),
@@ -392,6 +393,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const logout = useCallback(async () => {
     const supabase = getSupabase();
     await supabase.auth.signOut();
+    try {
+      window.localStorage.removeItem(STORAGE_KEYS.profile);
+    } catch {
+      // ignore storage errors
+    }
     setUser(null);
     router.refresh();
   }, [getSupabase, router]);

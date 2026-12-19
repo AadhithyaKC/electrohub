@@ -1,0 +1,5 @@
+.env*
+client_secret_*.json
+implementation_plan.md
+skills-lock.json
+.agents

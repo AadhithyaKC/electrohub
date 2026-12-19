@@ -15,6 +15,7 @@ import {
 } from '@/data/mockData';
 import { formatRelativeTimestamp } from '@/lib/supabase/feed';
 import { createClient } from '@/lib/supabase/server';
+import { isValidUuid } from '@/lib/urlValidation';
 
 const formatRollNumber = (raw: string) =>
   raw.replace(/\s+/g, '').toUpperCase().slice(0, 10);
@@ -39,10 +40,11 @@ async function ProfileServer({
     searchParams,
     cookies(),
   ]);
-  const requestedId =
+  const rawRequestedId =
     typeof resolvedParams.id === 'string' && resolvedParams.id.trim()
       ? resolvedParams.id.trim()
       : null;
+  const requestedId = isValidUuid(rawRequestedId) ? rawRequestedId : null;
 
   const hasAuthCookie = cookieStore
     .getAll()

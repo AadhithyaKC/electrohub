@@ -42,6 +42,7 @@ import {
   type ActiveModeration,
 } from '@/lib/supabase/feed';
 import { createClient } from '@/lib/supabase/client';
+import { isValidUuid } from '@/lib/urlValidation';
 
 type FeedFilter = 'All' | PostCategory;
 
@@ -662,7 +663,7 @@ export default function FeedClient({
   };
 
   const handleToggleConnect = async (memberId: string) => {
-    if (!user) return;
+    if (!user || !isValidUuid(memberId)) return;
     const supabase = createClient();
     const exists = friendRequestIds.includes(memberId);
 

@@ -246,6 +246,11 @@ CREATE OR REPLACE FUNCTION public.compute_initials(full_name text)
 RETURNS text
 LANGUAGE plpgsql
 IMMUTABLE
+SET search_path = public
+AS $$
+RETURNS text
+LANGUAGE plpgsql
+IMMUTABLE
 AS $$
 DECLARE
   parts text[];
@@ -276,6 +281,10 @@ DECLARE
   raw_name text;
   roll text;
 BEGIN
+  IF lower(trim(coalesce(new.email, ''))) NOT LIKE '%@skcet.ac.in' THEN
+    RAISE EXCEPTION 'Only @skcet.ac.in email addresses are permitted';
+  END IF;
+
   raw_name := coalesce(
     nullif(trim(new.raw_user_meta_data ->> 'display_name'), ''),
     nullif(trim(new.raw_user_meta_data ->> 'full_name'), ''),
@@ -330,12 +339,106 @@ CREATE TRIGGER on_auth_user_created
 CREATE OR REPLACE FUNCTION public.set_updated_at()
 RETURNS trigger
 LANGUAGE plpgsql
+SET search_path = public
+AS $$
+RETURNS trigger
+LANGUAGE plpgsql
 AS $$
 BEGIN
   NEW.updated_at = now();
   RETURN NEW;
 END;
 $$;
+
+-- Server-side enforcement: 5-minute member post cooldown, restricted words, and safe attachment URLs
+CREATE OR REPLACE FUNCTION public.enforce_post_security()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  combined_text text;
+  matched_word text;
+  last_post_at timestamptz;
+  img_url text;
+BEGIN
+  IF TG_OP = 'INSERT' AND NOT public.is_admin(NEW.author_id) THEN
+    SELECT created_at INTO last_post_at
+    FROM public.posts
+    WHERE author_id = NEW.author_id
+    ORDER BY created_at DESC
+    LIMIT 1;
+
+    IF last_post_at IS NOT NULL AND last_post_at > now() - interval '5 minutes' THEN
+      RAISE EXCEPTION 'Members can only create one post every 5 minutes';
+    END IF;
+  END IF;
+
+  combined_text := lower(
+    coalesce(NEW.title, '') || ' ' ||
+    coalesce(NEW.content, '') || ' ' ||
+    array_to_string(coalesce(NEW.tags, '{}'::text[]), ' ')
+  );
+  SELECT bw.word INTO matched_word
+  FROM public.banned_words bw
+  WHERE trim(bw.word) <> ''
+    AND strpos(combined_text, lower(trim(bw.word))) > 0
+  LIMIT 1;
+
+  IF matched_word IS NOT NULL THEN
+    RAISE EXCEPTION 'Post contains a restricted word: %', matched_word;
+  END IF;
+
+  FOREACH img_url IN ARRAY coalesce(NEW.images, '{}'::text[]) LOOP
+    IF img_url !~* '^https://' THEN
+      RAISE EXCEPTION 'Invalid attachment URL scheme';
+    END IF;
+  END LOOP;
+
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_posts_security ON public.posts;
+CREATE TRIGGER trg_posts_security
+  BEFORE INSERT OR UPDATE ON public.posts
+  FOR EACH ROW EXECUTE FUNCTION public.enforce_post_security();
+
+CREATE OR REPLACE FUNCTION public.enforce_comment_security()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path = public
+AS $$
+DECLARE
+  matched_word text;
+  att_url text;
+BEGIN
+  SELECT bw.word INTO matched_word
+  FROM public.banned_words bw
+  WHERE trim(bw.word) <> ''
+    AND strpos(lower(coalesce(NEW.content, '')), lower(trim(bw.word))) > 0
+  LIMIT 1;
+
+  IF matched_word IS NOT NULL THEN
+    RAISE EXCEPTION 'Comment contains a restricted word: %', matched_word;
+  END IF;
+
+  FOREACH att_url IN ARRAY coalesce(NEW.attachments, '{}'::text[]) LOOP
+    IF att_url !~* '^https://' THEN
+      RAISE EXCEPTION 'Invalid attachment URL scheme';
+    END IF;
+  END LOOP;
+
+  RETURN NEW;
+END;
+$$;
+
+DROP TRIGGER IF EXISTS trg_comments_security ON public.comments;
+CREATE TRIGGER trg_comments_security
+  BEFORE INSERT OR UPDATE ON public.comments
+  FOR EACH ROW EXECUTE FUNCTION public.enforce_comment_security();
 
 DROP TRIGGER IF EXISTS trg_profiles_updated_at ON public.profiles;
 CREATE TRIGGER trg_profiles_updated_at
@@ -490,6 +593,13 @@ LEFT JOIN (
 LEFT JOIN (SELECT user_id, count(*) AS cnt FROM public.event_registrations GROUP BY user_id) ec ON ec.user_id = p.id
 ORDER BY points DESC, p.created_at ASC;
 
+-- Private profile view exposing email & preferences only to owner or admins
+CREATE OR REPLACE VIEW public.profile_private AS
+SELECT id, email, preferences
+FROM public.profiles
+WHERE id = auth.uid() OR public.is_admin();
+
+GRANT SELECT ON public.profile_private TO authenticated;
 GRANT SELECT ON public.events_with_counts TO anon, authenticated;
 GRANT SELECT ON public.contributor_leaderboard TO anon, authenticated;
 
@@ -517,8 +627,26 @@ ALTER TABLE public.tech_domains ENABLE ROW LEVEL SECURITY;
 -- ============================================================================
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
 
+REVOKE SELECT ON public.profiles FROM anon, authenticated;
+GRANT SELECT (
+  id,
+  display_name,
+  initials,
+  avatar_color,
+  avatar_url,
+  roll_number,
+  year_label,
+  primary_track,
+  tracks,
+  bio,
+  github_url,
+  linkedin_url,
+  role,
+  created_at,
+  updated_at
+) ON public.profiles TO anon, authenticated;
+
 GRANT SELECT ON
-  public.profiles,
   public.posts,
   public.comments,
   public.post_upvotes,
@@ -651,8 +779,8 @@ CREATE POLICY "comments_author_or_admin_delete"
 -- POST UPVOTES
 CREATE POLICY "post_upvotes_public_select"
   ON public.post_upvotes FOR SELECT
-  TO anon, authenticated
-  USING (true);
+  TO authenticated
+  USING (auth.uid() = user_id);
 
 CREATE POLICY "post_upvotes_member_insert"
   ON public.post_upvotes FOR INSERT
@@ -667,8 +795,8 @@ CREATE POLICY "post_upvotes_member_delete"
 -- COMMENT UPVOTES
 CREATE POLICY "comment_upvotes_public_select"
   ON public.comment_upvotes FOR SELECT
-  TO anon, authenticated
-  USING (true);
+  TO authenticated
+  USING (auth.uid() = user_id);
 
 CREATE POLICY "comment_upvotes_member_insert"
   ON public.comment_upvotes FOR INSERT
@@ -713,6 +841,7 @@ CREATE POLICY "event_registrations_member_insert"
   TO authenticated
   WITH CHECK (
     auth.uid() = user_id
+    AND NOT public.is_user_moderated(auth.uid())
     AND EXISTS (
       SELECT 1 FROM public.events e
       WHERE e.id = event_id AND e.status <> 'Closed'
@@ -733,7 +862,11 @@ CREATE POLICY "friend_requests_select_participants"
 CREATE POLICY "friend_requests_member_insert"
   ON public.friend_requests FOR INSERT
   TO authenticated
-  WITH CHECK (auth.uid() = sender_id AND status = 'pending');
+  WITH CHECK (
+    auth.uid() = sender_id
+    AND status = 'pending'
+    AND NOT public.is_user_moderated(auth.uid())
+  );
 
 CREATE POLICY "friend_requests_receiver_respond"
   ON public.friend_requests FOR UPDATE
@@ -787,7 +920,7 @@ CREATE POLICY "faculty_inquiries_own"
   ON public.faculty_inquiries FOR ALL
   TO authenticated
   USING (auth.uid() = user_id)
-  WITH CHECK (auth.uid() = user_id);
+  WITH CHECK (auth.uid() = user_id AND NOT public.is_user_moderated(auth.uid()));
 
 -- POST REPORTS
 CREATE POLICY "post_reports_select_own_or_admin"
@@ -798,7 +931,10 @@ CREATE POLICY "post_reports_select_own_or_admin"
 CREATE POLICY "post_reports_member_insert"
   ON public.post_reports FOR INSERT
   TO authenticated
-  WITH CHECK (auth.uid() = reporter_id);
+  WITH CHECK (
+    auth.uid() = reporter_id
+    AND NOT public.is_user_moderated(auth.uid())
+  );
 
 CREATE POLICY "post_reports_admin_delete"
   ON public.post_reports FOR DELETE
@@ -857,6 +993,14 @@ CREATE POLICY "post_images_member_upload"
             AND (storage.foldername(existing.name))[2] = auth.uid()::text
             AND (storage.foldername(existing.name))[3] = (storage.foldername(name))[3]
         ) < 3
+        AND (
+          SELECT coalesce(sum((existing.metadata->>'size')::bigint), 0)
+          FROM storage.objects existing
+          WHERE existing.bucket_id = 'post-images'
+            AND (storage.foldername(existing.name))[1] = 'feedback'
+            AND (storage.foldername(existing.name))[2] = auth.uid()::text
+            AND (storage.foldername(existing.name))[3] = (storage.foldername(name))[3]
+        ) <= 5242880
       )
       OR (
         (storage.foldername(name))[1] = auth.uid()::text
@@ -868,6 +1012,13 @@ CREATE POLICY "post_images_member_upload"
             AND (storage.foldername(existing.name))[1] = auth.uid()::text
             AND (storage.foldername(existing.name))[2] = (storage.foldername(name))[2]
         ) < 3
+        AND (
+          SELECT coalesce(sum((existing.metadata->>'size')::bigint), 0)
+          FROM storage.objects existing
+          WHERE existing.bucket_id = 'post-images'
+            AND (storage.foldername(existing.name))[1] = auth.uid()::text
+            AND (storage.foldername(existing.name))[2] = (storage.foldername(name))[2]
+        ) <= 5242880
       )
     )
   );
@@ -945,6 +1096,24 @@ CREATE POLICY "tech_domains_admin_delete"
   TO authenticated
   USING (public.is_admin());
 
+-- ADMIN AUDIT LOGS
+CREATE TABLE IF NOT EXISTS public.admin_audit_logs (
+  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  actor_id uuid REFERENCES public.profiles(id) ON DELETE SET NULL,
+  action text NOT NULL,
+  target_id text,
+  details jsonb NOT NULL DEFAULT '{}'::jsonb,
+  created_at timestamptz NOT NULL DEFAULT now()
+);
+
+ALTER TABLE public.admin_audit_logs ENABLE ROW LEVEL SECURITY;
+GRANT SELECT ON public.admin_audit_logs TO authenticated;
+
+CREATE POLICY "admin_audit_logs_admin_select"
+  ON public.admin_audit_logs FOR SELECT
+  TO authenticated
+  USING (public.is_admin());
+
 -- HEAD ADMIN USER DELETION (SECURITY DEFINER)
 CREATE OR REPLACE FUNCTION public.head_admin_delete_user(target_user_id uuid)
 RETURNS void
@@ -965,6 +1134,8 @@ BEGIN
   ) THEN
     RAISE EXCEPTION 'Cannot delete another head admin';
   END IF;
+  INSERT INTO public.admin_audit_logs (actor_id, action, target_id)
+  VALUES (auth.uid(), 'head_admin_delete_user', target_user_id::text);
   DELETE FROM auth.users WHERE id = target_user_id;
 END;
 $$;

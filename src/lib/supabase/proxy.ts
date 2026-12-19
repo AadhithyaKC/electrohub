@@ -34,7 +34,8 @@ export async function updateSession(request: NextRequest) {
     cookieOptions: {
       path: '/',
       sameSite: 'lax',
-      maxAge: 60 * 60 * 24 * 365,
+      secure: process.env.NODE_ENV === 'production',
+      maxAge: 60 * 60 * 24 * 30,
     },
     cookies: {
       getAll() {
@@ -50,7 +51,8 @@ export async function updateSession(request: NextRequest) {
             ...options,
             path: options?.path ?? '/',
             sameSite: options?.sameSite ?? 'lax',
-            maxAge: options?.maxAge ?? 60 * 60 * 24 * 365,
+            secure: options?.secure ?? process.env.NODE_ENV === 'production',
+            maxAge: options?.maxAge ?? 60 * 60 * 24 * 30,
           })
         );
       },

@@ -1,5 +1,7 @@
 ﻿import { useCallback, useSyncExternalStore } from 'react';
 
+import { toSafeHttpUrl } from '@/lib/urlValidation';
+
 export type PostCategory =
   | 'Achievements'
   | 'Need Help'
@@ -166,10 +168,7 @@ export interface ClubMember {
 }
 
 export function normalizeExternalUrl(raw: string): string {
-  const trimmed = raw.trim();
-  if (!trimmed) return '';
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  return `https://${trimmed.replace(/^\/+/, '')}`;
+  return toSafeHttpUrl(raw);
 }
 
 export type TechDomain = string;

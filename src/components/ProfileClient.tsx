@@ -52,15 +52,17 @@ import {
 import { compressAvatarFile } from '@/lib/imageCompress';
 import { formatRelativeTimestamp } from '@/lib/supabase/feed';
 import { createClient } from '@/lib/supabase/client';
+import {
+  isValidUuid,
+  toSafeHttpUrl,
+  toSafeMailtoHref,
+} from '@/lib/urlValidation';
 
 const YEAR_OPTIONS = ['1st Year', '2nd Year', '3rd Year', '4th Year'] as const;
 const DEPARTMENT_OPTIONS = ['ECE'] as const;
 
 function normalizeExternalUrl(raw: string): string {
-  const trimmed = raw.trim();
-  if (!trimmed) return '';
-  if (/^https?:\/\//i.test(trimmed)) return trimmed;
-  return `https://${trimmed.replace(/^\/+/, '')}`;
+  return toSafeHttpUrl(raw);
 }
 
 function parseYearAndDepartment(yearLabel: string): {
@@ -221,7 +223,8 @@ function ProfileContent({
   const searchParams = useSearchParams();
   const { user, isLoading, refreshProfile } = useAuth();
 
-  const requestedId = searchParams.get('id');
+  const rawRequestedId = searchParams.get('id');
+  const requestedId = isValidUuid(rawRequestedId) ? rawRequestedId.trim() : null;
   const targetUserId =
     requestedId || user?.id || initialData?.targetUserId || null;
   const isOwnProfile = Boolean(
@@ -1737,7 +1740,7 @@ function ProfileContent({
                       </div>
                       <div className="flex items-center gap-2">
                         <a
-                          href={`mailto:${fac.email}`}
+                          href={toSafeMailtoHref(fac.email)}
                           className="inline-flex items-center gap-1.5 rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-2.5 py-1.5 font-mono text-xs font-medium text-[#141517] dark:border-[#222326] dark:bg-[#101113] dark:text-[#F7F8F8]"
                         >
                           <Mail className="h-3.5 w-3.5" />

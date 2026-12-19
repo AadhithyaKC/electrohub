@@ -32,11 +32,10 @@ export default function EventCard({
   const handleRegisterClick = () => {
     if (isClosed) return;
     if (event.registrationUrl) {
-      window.open(
-        normalizeExternalUrl(event.registrationUrl),
-        '_blank',
-        'noopener,noreferrer'
-      );
+      const safeUrl = normalizeExternalUrl(event.registrationUrl);
+      if (safeUrl) {
+        window.open(safeUrl, '_blank', 'noopener,noreferrer');
+      }
       return;
     }
     if (!requireAuth(`register for ${event.title}`, '/events')) return;
