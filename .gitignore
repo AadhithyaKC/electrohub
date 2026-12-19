@@ -44,3 +44,5 @@ next-env.d.ts
 /implementation_plan.md
 
 .vercel
+
+client_secret_*.json

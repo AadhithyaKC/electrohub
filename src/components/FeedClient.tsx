@@ -288,6 +288,31 @@ export default function FeedClient({
     if (!user) throw new Error('You must be logged in to publish.');
     const supabase = createClient();
 
+    if (!isAdmin) {
+      const { data: latestPost } = await supabase
+        .from('posts')
+        .select('created_at')
+        .eq('author_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (latestPost?.created_at) {
+        const elapsedMs = Date.now() - Date.parse(latestPost.created_at);
+        const cooldownMs = 5 * 60 * 1000;
+        if (elapsedMs >= 0 && elapsedMs < cooldownMs) {
+          const remainingSec = Math.ceil((cooldownMs - elapsedMs) / 1000);
+          const mins = Math.floor(remainingSec / 60);
+          const secs = remainingSec % 60;
+          const waitText =
+            mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
+          throw new Error(
+            `You can only post once every 5 minutes. Please wait ${waitText} before posting again.`
+          );
+        }
+      }
+    }
+
     const { data: freshWordsData } = await supabase
       .from('banned_words')
       .select('word');

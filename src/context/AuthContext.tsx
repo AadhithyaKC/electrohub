@@ -67,6 +67,7 @@ interface AuthContextValue {
   isHeadAdmin: boolean;
   isLoading: boolean;
   signInWithPassword: (email: string, password: string) => Promise<AuthActionResult>;
+  signInWithGoogle: (redirectTo?: string) => Promise<AuthActionResult>;
   signUpWithEmail: (params: {
     email: string;
     password: string;
@@ -305,6 +306,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const supabase = getSupabase();
       const origin =
         typeof window !== 'undefined' ? window.location.origin : '';
+      const normalizedEmail = rawEmail.trim().toLowerCase();
+      if (!normalizedEmail.endsWith('@skcet.ac.in')) {
+        return {
+          error: 'Only @skcet.ac.in email addresses can create an account.',
+        };
+      }
       const { data, error } = await supabase.auth.signUp({
         email: rawEmail.trim().toLowerCase(),
         password: rawPassword,
@@ -330,6 +337,33 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { error: null, needsEmailVerification: true };
     },
     [getSupabase, loadUserProfile, router]
+  );
+
+  const signInWithGoogle = useCallback(
+    async (redirectTo?: string): Promise<AuthActionResult> => {
+      const supabase = getSupabase();
+      const origin =
+        typeof window !== 'undefined' ? window.location.origin : '';
+      const nextPath =
+        redirectTo && redirectTo.startsWith('/') ? redirectTo : '/';
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: origin
+            ? `${origin}/auth/callback?next=${encodeURIComponent(nextPath)}`
+            : undefined,
+          queryParams: {
+            hd: 'skcet.ac.in',
+            prompt: 'select_account',
+          },
+        },
+      });
+      if (error) {
+        return { error: error.message };
+      }
+      return { error: null };
+    },
+    [getSupabase]
   );
 
   const sendPasswordReset = useCallback(
@@ -392,6 +426,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isHeadAdmin: user?.role === 'head_admin',
         isLoading,
         signInWithPassword,
+        signInWithGoogle,
         signUpWithEmail,
         sendPasswordReset,
         logout,
@@ -409,6 +444,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           redirectTo={modalState.redirectTo}
           onClose={closeModal}
           signInWithPassword={signInWithPassword}
+          signInWithGoogle={signInWithGoogle}
           signUpWithEmail={signUpWithEmail}
           sendPasswordReset={sendPasswordReset}
         />

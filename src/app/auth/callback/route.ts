@@ -17,6 +17,15 @@ export async function GET(request: Request) {
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      const email = user?.email?.toLowerCase() ?? '';
+      const provider = user?.app_metadata?.provider;
+      if (provider === 'google' && !email.endsWith('@skcet.ac.in')) {
+        await supabase.auth.signOut();
+        return NextResponse.redirect(`${origin}/login?error=skcet_email_required`);
+      }
       return NextResponse.redirect(`${origin}${safeNext}`);
     }
   }

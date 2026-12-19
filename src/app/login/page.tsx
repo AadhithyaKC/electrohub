@@ -12,7 +12,7 @@ import { MODAL_VARIANTS } from '@/lib/motion';
 function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { signInWithPassword, signUpWithEmail, sendPasswordReset } = useAuth();
+  const { signInWithPassword, signInWithGoogle, signUpWithEmail, sendPasswordReset } = useAuth();
 
   const redirectTo = searchParams.get('redirect') || '/';
   const initialMode =
@@ -27,6 +27,8 @@ function LoginContent() {
   const [formError, setFormError] = useState(
     callbackError === 'auth_callback_failed'
       ? 'Verification link expired or invalid. Please try again.'
+      : callbackError === 'skcet_email_required'
+      ? 'Only @skcet.ac.in Google accounts are allowed.'
       : ''
   );
   const [infoMessage, setInfoMessage] = useState('');
@@ -65,6 +67,10 @@ function LoginContent() {
       if (mode === 'signup') {
         if (!name.trim()) {
           setFormError('Enter your full name.');
+          return;
+        }
+        if (!email.trim().toLowerCase().endsWith('@skcet.ac.in')) {
+          setFormError('Only @skcet.ac.in email addresses can create an account.');
           return;
         }
         const res = await signUpWithEmail({
@@ -223,7 +229,7 @@ function LoginContent() {
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@ece.electrohub.edu"
+                  placeholder="rollno@skcet.ac.in"
                   className="mt-1 w-full rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141517] placeholder-[#6E7075] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
                 />
               </div>
@@ -281,6 +287,55 @@ function LoginContent() {
                   ? 'Create Account'
                   : 'Send Reset Link'}
               </button>
+              {mode !== 'forgot' && (
+                <div className="pt-1">
+                  <div className="relative my-3 flex items-center">
+                    <div className="flex-grow border-t border-[#E6E4DD] dark:border-[#222326]" />
+                    <span className="mx-3 shrink-0 text-[11px] uppercase tracking-wider text-[#6E7075] dark:text-[#B2B7C0]">
+                      or
+                    </span>
+                    <div className="flex-grow border-t border-[#E6E4DD] dark:border-[#222326]" />
+                  </div>
+                  <button
+                    type="button"
+                    disabled={isSubmitting}
+                    onClick={async () => {
+                      setFormError('');
+                      setIsSubmitting(true);
+                      try {
+                        const res = await signInWithGoogle(redirectTo);
+                        if (res.error) setFormError(res.error);
+                      } finally {
+                        setIsSubmitting(false);
+                      }
+                    }}
+                    className="flex w-full items-center justify-center gap-2 rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-4 py-2 text-sm font-medium text-[#141517] transition-all hover:bg-[#F4F3EF] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8] dark:hover:bg-[#222326]"
+                  >
+                    <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
+                      <path
+                        fill="#4285F4"
+                        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+                      />
+                      <path
+                        fill="#34A853"
+                        d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.08.72-2.45 1.16-4.22 1.16-3.24 0-5.99-2.19-6.97-5.13H1.03v3.14C3.04 21.14 7.21 24 12 24Z"
+                      />
+                      <path
+                        fill="#FBBC05"
+                        d="M5.03 14.02A7.18 7.18 0 0 1 4.65 12c0-.7.13-1.38.38-2.02V6.84H1.03A11.98 11.98 0 0 0 0 12c0 1.94.46 3.77 1.03 5.16l4-3.14Z"
+                      />
+                      <path
+                        fill="#EA4335"
+                        d="M12 4.75c1.8 0 3.41.62 4.68 1.84l3.51-3.51C18.07 1.19 15.3 0 12 0 7.21 0 3.04 2.86 1.03 6.84l4 3.14C6.01 6.94 8.76 4.75 12 4.75Z"
+                      />
+                    </svg>
+                    <span>Continue with Google</span>
+                    <span className="text-[11px] text-[#6E7075] dark:text-[#B2B7C0]">
+                      (@skcet.ac.in)
+                    </span>
+                  </button>
+                </div>
+              )}
             </form>
           )}
 
