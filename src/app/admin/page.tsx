@@ -1379,6 +1379,9 @@ export default function AdminPage() {
                     <p className="font-mono text-[11px] text-[#6E7075] dark:text-[#B2B7C0]">
                       {member.rollNumber} · {member.track}
                     </p>
+                    <p className="font-mono text-[11px] text-[#52565E] dark:text-[#9CA3AF]">
+                      {member.email}
+                    </p>
                   </div>
                 </div>
 
