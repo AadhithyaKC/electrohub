@@ -12,6 +12,10 @@ const NavigationDrawer = dynamic(
   () => import('@/components/NavigationDrawer'),
   { ssr: false }
 );
+const NotificationBell = dynamic(
+  () => import('@/components/NotificationBell'),
+  { ssr: false }
+);
 
 export default function Navbar() {
   const { isAuthenticated, openLoginModal } = useAuth();
@@ -65,7 +69,9 @@ export default function Navbar() {
                 }
               }}
             />
-            {!isAuthenticated && (
+            {isAuthenticated ? (
+              <NotificationBell />
+            ) : (
               <button
                 type="button"
                 onClick={() => {
