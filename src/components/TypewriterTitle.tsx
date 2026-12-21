@@ -345,7 +345,7 @@ export default function TypewriterTitle({
   return (
     <Component
       className={cn(
-        "@container flex w-full items-center justify-center font-mono text-white tracking-tight",
+        "@container flex w-full items-center justify-center font-mono text-[#141517] dark:text-white tracking-tight",
         className
       )}
     >

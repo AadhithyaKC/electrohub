@@ -60,8 +60,13 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       )}
       <body
         suppressHydrationWarning
-        className="min-h-full flex flex-col overflow-x-hidden bg-[#111214] text-[#EEEEF0]"
+        className="min-h-full flex flex-col overflow-x-hidden bg-[#FAF9F6] text-[#141517] dark:bg-[#111214] dark:text-[#EEEEF0]"
       >
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var t=localStorage.getItem('electrohub-theme');if(t==='light'){document.documentElement.classList.remove('dark');document.documentElement.style.colorScheme='light';}else if(t==='dark'){document.documentElement.classList.add('dark');document.documentElement.style.colorScheme='dark';}}catch(e){}`,
+          }}
+        />
         <MotionProvider>
           <AuthProvider>
             <Navbar />

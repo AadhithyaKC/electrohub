@@ -97,10 +97,10 @@ export default function SaveButton({
       className={cn(
         "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium outline-none cursor-pointer",
         "transition-colors duration-150 ease-out",
-        "focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950",
+        "focus-visible:ring-2 focus-visible:ring-zinc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-zinc-950",
         saved
-          ? "border-[#FAF9F6] bg-[#FAF9F6] text-[#08080A] hover:bg-white"
-          : "border-[#222326] bg-[#101113] text-[#B2B7C0] hover:bg-[#17181B] hover:text-[#FAF9F6]",
+          ? "border-[#141517] bg-[#141517] text-[#FAF9F6] hover:bg-[#2A2C30] dark:border-[#FAF9F6] dark:bg-[#FAF9F6] dark:text-[#08090A] dark:hover:bg-white"
+          : "border-[#E6E4DD] bg-[#FFFFFF] text-[#52565E] hover:bg-[#F4F3EF] hover:text-[#141517] dark:border-[#222326] dark:bg-[#101113] dark:text-[#B2B7C0] dark:hover:bg-[#17181B] dark:hover:text-[#FAF9F6]",
         className
       )}
       onClick={handleClick}

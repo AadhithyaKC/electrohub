@@ -450,6 +450,7 @@ export default function ActivityTerrain({
     if (!(canvas && ctx && s.width)) {
       return;
     }
+    const isDark = document.documentElement.classList.contains("dark");
     // Colours come from CSS, read once per theme rather than every frame.
     paletteRef.current ??= readPalette(canvas);
     const palette = paletteRef.current;
@@ -473,13 +474,16 @@ export default function ActivityTerrain({
         ctx.fillStyle = fill;
         ctx.fill();
         if (face.tone === 0) {
-          ctx.strokeStyle =
-            cell.level === 0
+          ctx.strokeStyle = isDark
+            ? cell.level === 0
               ? "rgba(255, 255, 255, 0.14)"
-              : "rgba(255, 255, 255, 0.22)";
+              : "rgba(255, 255, 255, 0.22)"
+            : cell.level === 0
+            ? "rgba(20, 21, 23, 0.14)"
+            : "rgba(20, 21, 23, 0.18)";
           ctx.lineWidth = 0.85;
         } else {
-          ctx.strokeStyle = "rgba(0, 0, 0, 0.28)";
+          ctx.strokeStyle = isDark ? "rgba(0, 0, 0, 0.28)" : "rgba(20, 21, 23, 0.14)";
           ctx.lineWidth = 0.6;
         }
         ctx.stroke();
@@ -672,7 +676,17 @@ export default function ActivityTerrain({
     };
     motion.addEventListener("change", onMotion);
 
+    const themeObserver = new MutationObserver(() => {
+      paletteRef.current = null;
+      draw();
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+
     return () => {
+      themeObserver.disconnect();
       resize.disconnect();
       intersection.disconnect();
       document.removeEventListener("visibilitychange", update);
@@ -832,14 +846,14 @@ export default function ActivityTerrain({
     <div
       className={cn(
         "relative flex w-full flex-col justify-between py-2 select-none",
-        "[--terrain-0:#25272d] [--terrain-1:#1e3a8a] [--terrain-2:#2563eb] [--terrain-3:#3b82f6] [--terrain-4:#60a5fa] [--terrain-accent:#93c5fd] [--terrain-text:#c4c9d4]",
+        "[--terrain-0:#e4e4e7] [--terrain-1:#bfdbfe] [--terrain-2:#60a5fa] [--terrain-3:#3b82f6] [--terrain-4:#1d4ed8] [--terrain-accent:#1e40af] [--terrain-text:#52565e] dark:[--terrain-0:#25272d] dark:[--terrain-1:#1e3a8a] dark:[--terrain-2:#2563eb] dark:[--terrain-3:#3b82f6] dark:[--terrain-4:#60a5fa] dark:[--terrain-accent:#93c5fd] dark:[--terrain-text:#c4c9d4]",
         className
       )}
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-baseline gap-2.5">
-          <h2 className="text-sm font-semibold text-[#F7F8F8]">{title}</h2>
-          <span className="font-mono text-[11px] tabular-nums text-zinc-300">
+          <h2 className="text-sm font-semibold text-[#141517] dark:text-[#F7F8F8]">{title}</h2>
+          <span className="font-mono text-[11px] tabular-nums text-[#52565E] dark:text-zinc-300">
             {total} contributions
           </span>
         </div>
@@ -847,7 +861,7 @@ export default function ActivityTerrain({
         <button
           type="button"
           onClick={toggleView}
-          className="rounded-md border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-[#FAF9F6]"
+          className="rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-2.5 py-1 font-mono text-[11px] text-[#52565E] transition-colors hover:bg-[#F4F3EF] hover:text-[#141517] cursor-pointer dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:bg-white/[0.08] dark:hover:text-[#FAF9F6]"
         >
           {flat ? "3D Terrain" : "2D Grid"}
         </button>
@@ -871,7 +885,7 @@ export default function ActivityTerrain({
         />
       </div>
 
-      <div className="mt-2 flex min-h-5 items-center justify-between gap-3 font-mono text-[11px] text-zinc-300">
+      <div className="mt-2 flex min-h-5 items-center justify-between gap-3 font-mono text-[11px] text-[#52565E] dark:text-zinc-300">
         <span>
           {active
             ? `${formatDay(active.date)} · ${active.count} ${
@@ -885,7 +899,7 @@ export default function ActivityTerrain({
           {[0, 1, 2, 3, 4].map((lvl) => (
             <span
               key={lvl}
-              className="h-2.5 w-2.5 rounded-[2px] border border-white/[0.08]"
+              className="h-2.5 w-2.5 rounded-[2px] border border-black/10 dark:border-white/[0.08]"
               style={{ backgroundColor: `var(--terrain-${lvl})` }}
             />
           ))}

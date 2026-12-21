@@ -96,15 +96,15 @@ export default function Sidebar({
 
   return (
     <aside className="hidden lg:block lg:sticky lg:top-20">
-      <div className="divide-y divide-white/[0.08]">
+      <div className="divide-y divide-[#E6E4DD] dark:divide-white/[0.08]">
         {/* Club Overview & Stats */}
         <section className="pb-4">
           <div className="pb-3">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#FAF9F6] text-[#08080A]">
+              <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#141517] text-[#FAF9F6] dark:bg-[#FAF9F6] dark:text-[#08080A]">
                 <Cpu className="h-4 w-4" />
               </div>
-              <h2 className="text-sm font-semibold text-[#FAF9F6]">
+              <h2 className="text-sm font-semibold text-[#141517] dark:text-[#FAF9F6]">
                 Electrohub Collective
               </h2>
             </div>
@@ -114,13 +114,13 @@ export default function Sidebar({
             {statItems.map(({ label, value, icon: Icon }) => (
               <div
                 key={label}
-                className="border-l border-white/[0.08] pl-3 py-1"
+                className="border-l border-[#E6E4DD] pl-3 py-1 dark:border-white/[0.08]"
               >
-                <div className="flex items-center justify-between text-zinc-300">
+                <div className="flex items-center justify-between text-[#52565E] dark:text-zinc-300">
                   <span className="text-[11px] font-medium">{label}</span>
                   <Icon className="h-3.5 w-3.5" />
                 </div>
-                <p className="mt-1 font-mono text-base font-semibold tabular-nums text-[#FAF9F6]">
+                <p className="mt-1 font-mono text-base font-semibold tabular-nums text-[#141517] dark:text-[#FAF9F6]">
                   {value}
                 </p>
               </div>
@@ -132,12 +132,12 @@ export default function Sidebar({
         <section className="p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <Award className="h-4 w-4 text-zinc-300" />
-              <h2 className="text-sm font-semibold text-[#FAF9F6]">
+              <Award className="h-4 w-4 text-[#52565E] dark:text-zinc-300" />
+              <h2 className="text-sm font-semibold text-[#141517] dark:text-[#FAF9F6]">
                 Top Contributors
               </h2>
             </div>
-            <span className="font-mono text-[11px] text-zinc-300">
+            <span className="font-mono text-[11px] text-[#52565E] dark:text-zinc-300">
               30d pts
             </span>
           </div>
@@ -152,7 +152,7 @@ export default function Sidebar({
                   <li key={member.id} className="flex items-center gap-2.5">
                     <span
                       className={`w-3.5 text-center font-mono text-xs font-semibold tabular-nums ${
-                        idx === 0 ? 'text-amber-400' : 'text-zinc-300'
+                        idx === 0 ? 'text-amber-600 dark:text-amber-400' : 'text-[#52565E] dark:text-zinc-300'
                       }`}
                     >
                       {idx + 1}
@@ -164,7 +164,7 @@ export default function Sidebar({
                         alt={member.name}
                         loading="lazy"
                         decoding="async"
-                        className="h-7 w-7 shrink-0 rounded-md border border-white/[0.08] object-cover"
+                        className="h-7 w-7 shrink-0 rounded-md border border-[#E6E4DD] object-cover dark:border-white/[0.08]"
                       />
                     ) : (
                       <span
@@ -174,10 +174,10 @@ export default function Sidebar({
                       </span>
                     )}
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-xs font-semibold text-[#FAF9F6]">
+                      <p className="truncate text-xs font-semibold text-[#141517] dark:text-[#FAF9F6]">
                         {member.name}
                       </p>
-                      <p className="truncate text-[11px] text-zinc-300">
+                      <p className="truncate text-[11px] text-[#52565E] dark:text-zinc-300">
                         {member.specialty} ·{' '}
                         <span className="font-mono tabular-nums">
                           {member.points}
@@ -192,8 +192,8 @@ export default function Sidebar({
                         title={isSent ? 'Request Sent' : 'Send teammate request'}
                         className={`inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition-all active:scale-[0.97] cursor-pointer ${
                           isSent
-                            ? 'animate-pop border-emerald-500/40 bg-emerald-500/10 text-emerald-400'
-                            : 'border-white/[0.08] bg-white/[0.04] text-[#FAF9F6] hover:bg-white/[0.08]'
+                            ? 'animate-pop border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                            : 'border-[#E6E4DD] bg-[#FFFFFF] text-[#141517] hover:bg-[#F4F3EF] dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-[#FAF9F6] dark:hover:bg-white/[0.08]'
                         }`}
                       >
                         {isSent ? (
@@ -214,7 +214,7 @@ export default function Sidebar({
               })}
             </ul>
           ) : (
-            <p className="mt-3 text-xs text-zinc-300">
+            <p className="mt-3 text-xs text-[#52565E] dark:text-zinc-300">
               Leaderboard populates as members post, reply, and attend events.
             </p>
           )}
@@ -224,13 +224,13 @@ export default function Sidebar({
         <section className="p-3.5">
           <Link
             href="/events"
-            className="flex items-center justify-between rounded-lg border border-white/[0.07] bg-white/[0.03] px-3 py-2 text-xs font-medium text-[#FAF9F6] transition-all hover:bg-white/[0.07] active:scale-[0.98]"
+            className="flex items-center justify-between rounded-lg border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-2 text-xs font-medium text-[#141517] transition-all hover:bg-[#F4F3EF] active:scale-[0.98] dark:border-white/[0.07] dark:bg-white/[0.03] dark:text-[#FAF9F6] dark:hover:bg-white/[0.07]"
           >
             <span className="flex items-center gap-2">
               <Calendar className="h-3.5 w-3.5 text-[#3B82F6]" />
               Upcoming Hackathons
             </span>
-            <ArrowUpRight className="h-3.5 w-3.5 text-zinc-300" />
+            <ArrowUpRight className="h-3.5 w-3.5 text-[#52565E] dark:text-zinc-300" />
           </Link>
         </section>
       </div>

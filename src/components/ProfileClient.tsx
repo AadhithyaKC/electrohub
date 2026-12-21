@@ -284,6 +284,15 @@ function ProfileContent({
     hasInitialMatch && initialData ? initialData.profile : EMPTY_PROFILE
   );
   const [isEditing, setIsEditing] = useState(false);
+  const [isDark, setIsDark] = useState(true);
+  useEffect(() => {
+    const root = document.documentElement;
+    const sync = () => setIsDark(root.classList.contains('dark'));
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
+    return () => observer.disconnect();
+  }, []);
   const [savedBanner, setSavedBanner] = useState(false);
   const [profileError, setProfileError] = useState('');
   const [savingProfile, setSavingProfile] = useState(false);
@@ -838,20 +847,20 @@ function ProfileContent({
   if (!targetUserId || loadingProfile) {
     return (
       <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
-        <div className="border-b border-white/[0.08] pb-6 text-center">
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#FAF9F6]">
+        <div className="border-b border-black/[0.06] pb-6 text-center dark:border-white/[0.08]">
+          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#141517] dark:text-[#FAF9F6]">
             Profile &amp; Insights
           </h1>
         </div>
         <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[360px_minmax(0,1fr)]">
-          <div className="mx-auto h-[470px] w-full max-w-[360px] animate-pulse rounded-[22px] bg-white/[0.04]" />
+          <div className="mx-auto h-[470px] w-full max-w-[360px] animate-pulse rounded-[22px] bg-black/[0.05] dark:bg-white/[0.04]" />
           <div className="space-y-5">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-              <div className="h-20 animate-pulse rounded-lg bg-white/[0.04]" />
-              <div className="h-20 animate-pulse rounded-lg bg-white/[0.04]" />
-              <div className="h-20 animate-pulse rounded-lg bg-white/[0.04]" />
+              <div className="h-20 animate-pulse rounded-lg bg-black/[0.05] dark:bg-white/[0.04]" />
+              <div className="h-20 animate-pulse rounded-lg bg-black/[0.05] dark:bg-white/[0.04]" />
+              <div className="h-20 animate-pulse rounded-lg bg-black/[0.05] dark:bg-white/[0.04]" />
             </div>
-            <div className="h-64 animate-pulse rounded-lg bg-white/[0.04]" />
+            <div className="h-64 animate-pulse rounded-lg bg-black/[0.05] dark:bg-white/[0.04]" />
           </div>
         </div>
       </div>
@@ -861,8 +870,8 @@ function ProfileContent({
   return (
     <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
       {/* Centered Header */}
-      <div className="border-b border-white/[0.08] pb-6 text-center">
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#FAF9F6]">
+      <div className="border-b border-black/[0.06] pb-6 text-center dark:border-white/[0.08]">
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#141517] dark:text-[#FAF9F6]">
           Profile &amp; Insights
         </h1>
 
@@ -876,7 +885,7 @@ function ProfileContent({
           {isOwnProfile && (
             <Link
               href="/settings"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#B2B7C0] transition-colors hover:text-[#FAF9F6]"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#52565E] transition-colors hover:text-[#141517] dark:text-[#B2B7C0] dark:hover:text-[#FAF9F6]"
             >
               <Settings className="h-3.5 w-3.5" />
               <span>Settings</span>
@@ -895,7 +904,7 @@ function ProfileContent({
               return (
                 <form onSubmit={handleSaveProfile}>
                   <ReflectiveCard
-                    theme="dark"
+                    theme={isDark ? 'dark' : 'light'}
                     tint={roleTheme.tint}
                     metalness={0.9}
                     roughness={0.32}
@@ -909,7 +918,7 @@ function ProfileContent({
                   >
                     <div className="reflective-card__header">
                       <span className="reflective-card__badge">
-                        <BadgeCheck className="h-4 w-4 text-[#FAF9F6]" />
+                        <BadgeCheck className="h-4 w-4 text-[#141517] dark:text-[#FAF9F6]" />
                         <span>Verified</span>
                       </span>
                       <span className="reflective-card__status">
@@ -930,10 +939,10 @@ function ProfileContent({
                             height={80}
                             decoding="async"
                             fetchPriority="high"
-                            className="h-20 w-20 rounded-xl border border-white/20 object-cover shadow-lg"
+                            className="h-20 w-20 rounded-xl border border-black/15 object-cover shadow-lg dark:border-white/20"
                           />
                         ) : (
-                          <span className="flex h-20 w-20 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-xl font-semibold tracking-tight text-[#FAF9F6] shadow-inner backdrop-blur-sm">
+                          <span className="flex h-20 w-20 items-center justify-center rounded-xl border border-black/15 bg-black/[0.06] text-xl font-semibold tracking-tight text-[#141517] shadow-inner backdrop-blur-sm dark:border-white/20 dark:bg-white/10 dark:text-[#FAF9F6]">
                             {profile.initials}
                           </span>
                         )}
@@ -963,7 +972,7 @@ function ProfileContent({
                       </div>
 
                       {!isEditing ? (
-                        <p className="mt-3 line-clamp-3 max-w-[280px] text-xs leading-relaxed text-[#E4E4E7]/85">
+                        <p className="mt-3 line-clamp-3 max-w-[280px] text-xs leading-relaxed text-[#374151] dark:text-[#E4E4E7]/85">
                           {profile.bio ||
                             (isOwnProfile
                               ? 'Add your bio using Edit Profile.'
@@ -981,7 +990,7 @@ function ProfileContent({
                               bio: e.target.value,
                             })
                           }
-                          className="mt-3 w-full max-w-[290px] rounded-md border border-white/20 bg-black/45 px-2.5 py-1.5 text-center text-xs text-[#FAF9F6] placeholder-zinc-400 focus:border-white/50 focus:outline-none"
+                          className="mt-3 w-full max-w-[290px] rounded-md border border-black/20 bg-white/80 px-2.5 py-1.5 text-center text-xs text-[#141517] placeholder-zinc-500 focus:border-[#141517]/50 focus:outline-none dark:border-white/20 dark:bg-black/45 dark:text-[#FAF9F6] dark:placeholder-zinc-400 dark:focus:border-white/50"
                         />
                       )}
                     </div>
@@ -1012,14 +1021,14 @@ function ProfileContent({
                                 displayName: e.target.value,
                               })
                             }
-                            className="w-full rounded-md border border-white/20 bg-black/45 px-2.5 py-1 text-base font-medium text-[#FAF9F6] focus:border-white/50 focus:outline-none"
+                            className="w-full rounded-md border border-black/20 bg-white/80 px-2.5 py-1 text-base font-medium text-[#141517] focus:border-[#141517]/50 focus:outline-none dark:border-white/20 dark:bg-black/45 dark:text-[#FAF9F6] dark:focus:border-white/50"
                           />
                           <div className="grid grid-cols-2 gap-1.5">
                             <select
                               aria-label="Year"
                               value={draftYear}
                               onChange={(e) => setDraftYear(e.target.value)}
-                              className="w-full rounded-md border border-white/20 bg-black/55 px-2 py-1 text-xs text-[#FAF9F6] focus:border-white/50 focus:outline-none [color-scheme:dark]"
+                              className="w-full rounded-md border border-black/20 bg-white/85 px-2 py-1 text-xs text-[#141517] [color-scheme:light] focus:border-[#141517]/50 focus:outline-none dark:border-white/20 dark:bg-black/55 dark:text-[#FAF9F6] dark:[color-scheme:dark] dark:focus:border-white/50"
                             >
                               <option value="">Year</option>
                               {YEAR_OPTIONS.map((yr) => (
@@ -1034,7 +1043,7 @@ function ProfileContent({
                               onChange={(e) =>
                                 setDraftDepartment(e.target.value)
                               }
-                              className="w-full rounded-md border border-white/20 bg-black/55 px-2 py-1 text-xs text-[#FAF9F6] focus:border-white/50 focus:outline-none [color-scheme:dark]"
+                              className="w-full rounded-md border border-black/20 bg-white/85 px-2 py-1 text-xs text-[#141517] [color-scheme:light] focus:border-[#141517]/50 focus:outline-none dark:border-white/20 dark:bg-black/55 dark:text-[#FAF9F6] dark:[color-scheme:dark] dark:focus:border-white/50"
                             >
                               <option value="">Dept</option>
                               {DEPARTMENT_OPTIONS.map((dept) => (
@@ -1068,13 +1077,13 @@ function ProfileContent({
                                 rollNumber: formatRollNumber(e.target.value),
                               })
                             }
-                            className="w-32 rounded-md border border-white/20 bg-black/45 px-2 py-1 font-mono text-xs uppercase text-[#FAF9F6] focus:border-white/50 focus:outline-none"
+                            className="w-32 rounded-md border border-black/20 bg-white/80 px-2 py-1 font-mono text-xs uppercase text-[#141517] focus:border-[#141517]/50 focus:outline-none dark:border-white/20 dark:bg-black/45 dark:text-[#FAF9F6] dark:focus:border-white/50"
                           />
                         )}
                       </div>
 
                       <div className="flex flex-col items-end gap-2">
-                        <div className="flex items-center gap-2 text-xs font-mono text-[#E4E4E7]/90">
+                        <div className="flex items-center gap-2 text-xs font-mono text-[#374151] dark:text-[#E4E4E7]/90">
                           {isOwnProfile ? (
                             <button
                               type="button"
@@ -1087,7 +1096,7 @@ function ProfileContent({
                               }}
                               title="View connections"
                               aria-label={`${friendsCount} connections — click to view`}
-                              className="inline-flex w-11 items-center justify-center gap-1 rounded py-0.5 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
+                              className="inline-flex w-11 items-center justify-center gap-1 rounded py-0.5 transition-colors hover:bg-black/10 hover:text-black cursor-pointer dark:hover:bg-white/10 dark:hover:text-white"
                             >
                               <Users className="h-3.5 w-3.5 text-[#3B82F6]" />
                               <span className="tabular-nums">{friendsCount}</span>
@@ -1123,7 +1132,7 @@ function ProfileContent({
                                 rel="noopener noreferrer"
                                 aria-label="GitHub profile"
                                 title="GitHub"
-                                className="reflective-card__tile transition-colors hover:text-white"
+                                className="reflective-card__tile transition-colors hover:text-black dark:hover:text-white"
                               >
                                 <svg
                                   viewBox="0 0 24 24"
@@ -1142,7 +1151,7 @@ function ProfileContent({
                                 rel="noopener noreferrer"
                                 aria-label="LinkedIn profile"
                                 title="LinkedIn"
-                                className="reflective-card__tile transition-colors hover:text-white"
+                                className="reflective-card__tile transition-colors hover:text-black dark:hover:text-white"
                               >
                                 <svg
                                   viewBox="0 0 24 24"
@@ -1171,7 +1180,7 @@ function ProfileContent({
                                   githubUrl: e.target.value,
                                 })
                               }
-                              className="w-36 rounded-md border border-white/20 bg-black/45 px-2 py-1 font-mono text-[11px] text-[#FAF9F6] placeholder-zinc-400 focus:border-white/50 focus:outline-none"
+                              className="w-36 rounded-md border border-black/20 bg-white/80 px-2 py-1 font-mono text-[11px] text-[#141517] placeholder-zinc-500 focus:border-[#141517]/50 focus:outline-none dark:border-white/20 dark:bg-black/45 dark:text-[#FAF9F6] dark:placeholder-zinc-400 dark:focus:border-white/50"
                             />
                             <input
                               type="text"
@@ -1184,7 +1193,7 @@ function ProfileContent({
                                   linkedinUrl: e.target.value,
                                 })
                               }
-                              className="w-36 rounded-md border border-white/20 bg-black/45 px-2 py-1 font-mono text-[11px] text-[#FAF9F6] placeholder-zinc-400 focus:border-white/50 focus:outline-none"
+                              className="w-36 rounded-md border border-black/20 bg-white/80 px-2 py-1 font-mono text-[11px] text-[#141517] placeholder-zinc-500 focus:border-[#141517]/50 focus:outline-none dark:border-white/20 dark:bg-black/45 dark:text-[#FAF9F6] dark:placeholder-zinc-400 dark:focus:border-white/50"
                             />
                           </div>
                         )}
@@ -1193,20 +1202,20 @@ function ProfileContent({
 
                     {isEditing && (
                       <div
-                        className="mt-3 flex items-center justify-end gap-2 border-t border-white/10 pt-2.5"
+                        className="mt-3 flex items-center justify-end gap-2 border-t border-black/10 pt-2.5 dark:border-white/10"
                         onPointerDown={(e) => e.stopPropagation()}
                       >
                         <button
                           type="button"
                           onClick={() => setIsEditing(false)}
-                          className="rounded-md border border-white/15 bg-black/40 px-3 py-1 text-[11px] font-medium text-[#FAF9F6] hover:bg-white/10 cursor-pointer"
+                          className="rounded-md border border-black/15 bg-white/75 px-3 py-1 text-[11px] font-medium text-[#141517] hover:bg-black/5 cursor-pointer dark:border-white/15 dark:bg-black/40 dark:text-[#FAF9F6] dark:hover:bg-white/10"
                         >
                           Cancel
                         </button>
                         <button
                           type="submit"
                           disabled={savingProfile}
-                          className="rounded-md bg-[#FAF9F6] px-3 py-1 text-[11px] font-semibold text-[#08090A] hover:bg-white disabled:opacity-60 cursor-pointer"
+                          className="rounded-md bg-[#141517] px-3 py-1 text-[11px] font-semibold text-[#FAF9F6] hover:bg-[#2A2C30] disabled:opacity-60 cursor-pointer dark:bg-[#FAF9F6] dark:text-[#08090A] dark:hover:bg-white"
                         >
                           {savingProfile ? 'Saving...' : 'Save'}
                         </button>
@@ -1247,7 +1256,7 @@ function ProfileContent({
                     setDraftDepartment(parsed.department);
                     setIsEditing(true);
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-white/[0.1] bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-[#FAF9F6] transition-all hover:bg-white/[0.08] active:scale-[0.97] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-black/[0.06] bg-[#F4F3EF] px-2.5 py-1.5 text-xs font-medium text-[#141517] transition-all hover:bg-[#EAE8E1] active:scale-[0.97] cursor-pointer dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-[#FAF9F6] dark:hover:bg-white/[0.08]"
                 >
                   <Edit3 className="h-3.5 w-3.5" />
                   <span>Edit Profile</span>
@@ -1261,7 +1270,7 @@ function ProfileContent({
         <div className="space-y-5">
           {/* 3 KPI Summary Metrics */}
           <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="border-l border-white/[0.08] pl-4 py-1">
+            <div className="border-l border-black/[0.06] pl-4 py-1 dark:border-white/[0.08]">
               <div className="flex items-center justify-between text-[11px] font-medium text-[#6E7075] dark:text-[#B2B7C0]">
                 <button
                   type="button"
@@ -1288,7 +1297,7 @@ function ProfileContent({
               </p>
 
               {formulaOpen && (
-                <div className="mt-3 space-y-1 border-t border-[#E6E4DD] pt-2.5 font-mono text-[11px] text-[#6E7075] dark:border-[#222326] dark:text-[#B2B7C0]">
+                <div className="mt-3 space-y-1 border-t border-black/[0.06] pt-2.5 font-mono text-[11px] text-[#6E7075] dark:border-[#222326] dark:text-[#B2B7C0]">
                   <div className="flex justify-between">
                     <span>
                       {metrics.postsCount} posts × {SCORE_WEIGHTS.post}
@@ -1325,7 +1334,7 @@ function ProfileContent({
               )}
             </div>
 
-            <div className="border-l border-white/[0.08] pl-4 py-1">
+            <div className="border-l border-black/[0.06] pl-4 py-1 dark:border-white/[0.08]">
               <div className="flex items-center justify-between text-[11px] font-medium text-[#6E7075] dark:text-[#B2B7C0]">
                 <span>Active Streak</span>
                 <Flame className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
@@ -1338,7 +1347,7 @@ function ProfileContent({
               </p>
             </div>
 
-            <div className="border-l border-white/[0.08] pl-4 py-1">
+            <div className="border-l border-black/[0.06] pl-4 py-1 dark:border-white/[0.08]">
               <div className="flex items-center justify-between text-[11px] font-medium text-[#6E7075] dark:text-[#B2B7C0]">
                 <span>Replies</span>
                 <MessageSquare className="h-3.5 w-3.5 text-[#3B82F6]" />
@@ -1361,8 +1370,8 @@ function ProfileContent({
           />
 
           {/* Itemized Activity Tabs */}
-          <section ref={activityLogRef} className="border-t border-white/[0.08] pt-5">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E6E4DD] pb-3.5 dark:border-[#222326]">
+          <section ref={activityLogRef} className="border-t border-black/[0.06] pt-5 dark:border-white/[0.08]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-black/[0.06] pb-3.5 dark:border-[#222326]">
               <h2 className="text-base font-semibold text-[#141517] dark:text-[#F7F8F8]">
                 Activity Log
               </h2>
@@ -1377,8 +1386,8 @@ function ProfileContent({
                   }}
                   className={`relative inline-flex items-center gap-1.5 pb-1.5 text-xs font-medium transition-colors cursor-pointer ${
                     activeTab === 'posts'
-                      ? 'text-[#FAF9F6]'
-                      : 'text-[#B2B7C0] hover:text-[#FAF9F6]'
+                      ? 'text-[#141517] dark:text-[#FAF9F6]'
+                      : 'text-[#52565E] hover:text-[#141517] dark:text-[#B2B7C0] dark:hover:text-[#FAF9F6]'
                   }`}
                 >
                   <MessageSquare className="h-3.5 w-3.5" />
@@ -1387,7 +1396,7 @@ function ProfileContent({
                     <m.span
                       layoutId="profile-activity-tab"
                       transition={APPLE_SPRING}
-                      className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
+                      className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#141517] dark:bg-[#FAF9F6]"
                     />
                   )}
                 </m.button>
@@ -1401,8 +1410,8 @@ function ProfileContent({
                   }}
                   className={`relative inline-flex items-center gap-1.5 pb-1.5 text-xs font-medium transition-colors cursor-pointer ${
                     activeTab === 'saved'
-                      ? 'text-[#FAF9F6]'
-                      : 'text-[#B2B7C0] hover:text-[#FAF9F6]'
+                      ? 'text-[#141517] dark:text-[#FAF9F6]'
+                      : 'text-[#52565E] hover:text-[#141517] dark:text-[#B2B7C0] dark:hover:text-[#FAF9F6]'
                   }`}
                 >
                   <Bookmark className="h-3.5 w-3.5" />
@@ -1411,7 +1420,7 @@ function ProfileContent({
                     <m.span
                       layoutId="profile-activity-tab"
                       transition={APPLE_SPRING}
-                      className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
+                      className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#141517] dark:bg-[#FAF9F6]"
                     />
                   )}
                 </m.button>
@@ -1425,8 +1434,8 @@ function ProfileContent({
                   }}
                   className={`relative inline-flex items-center gap-1.5 pb-1.5 text-xs font-medium transition-colors cursor-pointer ${
                     activeTab === 'events'
-                      ? 'text-[#FAF9F6]'
-                      : 'text-[#B2B7C0] hover:text-[#FAF9F6]'
+                      ? 'text-[#141517] dark:text-[#FAF9F6]'
+                      : 'text-[#52565E] hover:text-[#141517] dark:text-[#B2B7C0] dark:hover:text-[#FAF9F6]'
                   }`}
                 >
                   <CalendarDays className="h-3.5 w-3.5" />
@@ -1435,7 +1444,7 @@ function ProfileContent({
                     <m.span
                       layoutId="profile-activity-tab"
                       transition={APPLE_SPRING}
-                      className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
+                      className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#141517] dark:bg-[#FAF9F6]"
                     />
                   )}
                 </m.button>
@@ -1449,8 +1458,8 @@ function ProfileContent({
                   }}
                   className={`relative inline-flex items-center gap-1.5 pb-1.5 text-xs font-medium transition-colors cursor-pointer ${
                     activeTab === 'faculty'
-                      ? 'text-[#FAF9F6]'
-                      : 'text-[#B2B7C0] hover:text-[#FAF9F6]'
+                      ? 'text-[#141517] dark:text-[#FAF9F6]'
+                      : 'text-[#52565E] hover:text-[#141517] dark:text-[#B2B7C0] dark:hover:text-[#FAF9F6]'
                   }`}
                 >
                   <GraduationCap className="h-3.5 w-3.5" />
@@ -1459,7 +1468,7 @@ function ProfileContent({
                     <m.span
                       layoutId="profile-activity-tab"
                       transition={APPLE_SPRING}
-                      className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
+                      className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#141517] dark:bg-[#FAF9F6]"
                     />
                   )}
                 </m.button>
@@ -1474,8 +1483,8 @@ function ProfileContent({
                     }}
                     className={`relative inline-flex items-center gap-1.5 pb-1.5 text-xs font-medium transition-colors cursor-pointer ${
                       activeTab === 'connections'
-                        ? 'text-[#FAF9F6]'
-                        : 'text-[#B2B7C0] hover:text-[#FAF9F6]'
+                        ? 'text-[#141517] dark:text-[#FAF9F6]'
+                        : 'text-[#52565E] hover:text-[#141517] dark:text-[#B2B7C0] dark:hover:text-[#FAF9F6]'
                     }`}
                   >
                     <Users className="h-3.5 w-3.5" />
@@ -1484,7 +1493,7 @@ function ProfileContent({
                       <m.span
                         layoutId="profile-activity-tab"
                         transition={APPLE_SPRING}
-                        className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
+                        className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#141517] dark:bg-[#FAF9F6]"
                       />
                     )}
                   </m.button>
@@ -1499,7 +1508,7 @@ function ProfileContent({
                     {connections.map((conn) => (
                       <div
                         key={conn.requestId}
-                        className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] py-3 first:border-t-0"
+                        className="flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.06] py-3 first:border-t-0 dark:border-white/[0.08]"
                       >
                         <div className="flex min-w-0 items-center gap-3">
                           <Link
@@ -1518,7 +1527,7 @@ function ProfileContent({
                                 className="h-9 w-9 rounded-md border border-[#222326] object-cover"
                               />
                             ) : (
-                              <span className="flex h-9 w-9 items-center justify-center rounded-md bg-[#1C1E22] text-xs font-semibold text-[#FAF9F6] ring-1 ring-white/15">
+                              <span className="flex h-9 w-9 items-center justify-center rounded-md bg-[#141517] text-xs font-semibold text-[#FAF9F6] ring-1 ring-black/10 dark:bg-[#1C1E22] dark:ring-white/15">
                                 {conn.initials}
                               </span>
                             )}
@@ -1527,7 +1536,7 @@ function ProfileContent({
                             <div className="flex flex-wrap items-center gap-2">
                               <Link
                                 href={`/profile?id=${conn.peerId}`}
-                                className="truncate text-sm font-semibold text-[#FAF9F6] hover:underline"
+                                className="truncate text-sm font-semibold text-[#141517] hover:underline dark:text-[#FAF9F6]"
                               >
                                 {conn.name}
                               </Link>
@@ -1537,7 +1546,7 @@ function ProfileContent({
                                     ? 'bg-emerald-500/15 text-emerald-400'
                                     : conn.direction === 'incoming'
                                     ? 'bg-amber-500/15 text-amber-300'
-                                    : 'bg-white/[0.08] text-[#B2B7C0]'
+                                    : 'bg-black/[0.06] text-[#52565E] dark:bg-white/[0.08] dark:text-[#B2B7C0]'
                                 }`}
                               >
                                 {conn.status === 'accepted'
@@ -1547,7 +1556,7 @@ function ProfileContent({
                                   : 'Request Sent'}
                               </span>
                             </div>
-                            <p className="truncate font-mono text-[11px] text-[#B2B7C0]">
+                            <p className="truncate font-mono text-[11px] text-[#52565E] dark:text-[#B2B7C0]">
                               {[conn.rollNumber, conn.year]
                                 .filter(Boolean)
                                 .join(' · ') || 'ECE Member'}
@@ -1588,7 +1597,7 @@ function ProfileContent({
                     ))}
                   </div>
                 ) : (
-                  <p className="py-6 text-center text-xs text-[#B2B7C0]">
+                  <p className="py-6 text-center text-xs text-[#52565E] dark:text-[#B2B7C0]">
                     No connections yet. Click Connect on any member&apos;s post to reach out.
                   </p>
                 )
@@ -1599,11 +1608,11 @@ function ProfileContent({
                   myPosts.map((post) => (
                     <div
                       key={post.id}
-                      className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] py-3 first:border-t-0"
+                      className="flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.06] py-3 first:border-t-0 dark:border-white/[0.08]"
                     >
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 text-[11px] text-[#B2B7C0]">
-                          <span className="font-medium text-[#60A5FA]">
+                        <div className="flex items-center gap-2 text-[11px] text-[#52565E] dark:text-[#B2B7C0]">
+                          <span className="font-medium text-[#2563EB] dark:text-[#60A5FA]">
                             {post.category}
                           </span>
                           <span>·</span>
@@ -1633,24 +1642,24 @@ function ProfileContent({
                   savedPosts.map((post) => (
                     <div
                       key={post.id}
-                      className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] py-3 first:border-t-0"
+                      className="flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.06] py-3 first:border-t-0 dark:border-white/[0.08]"
                     >
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-2 text-[11px] text-[#B2B7C0]">
-                          <span className="font-medium text-[#60A5FA]">
+                        <div className="flex items-center gap-2 text-[11px] text-[#52565E] dark:text-[#B2B7C0]">
+                          <span className="font-medium text-[#2563EB] dark:text-[#60A5FA]">
                             {post.category}
                           </span>
                           <span>·</span>
                           <span>{post.timestamp}</span>
                         </div>
-                        <p className="mt-1 truncate text-sm font-semibold text-[#FAF9F6]">
+                        <p className="mt-1 truncate text-sm font-semibold text-[#141517] dark:text-[#FAF9F6]">
                           {post.title}
                         </p>
                       </div>
                       <div className="flex items-center gap-3">
                         <Link
                           href="/"
-                          className="inline-flex items-center gap-1 text-xs font-medium text-[#FAF9F6] hover:underline"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-[#141517] hover:underline dark:text-[#FAF9F6]"
                         >
                           <span>View</span>
                           <ArrowUpRight className="h-3.5 w-3.5" />
@@ -1688,7 +1697,7 @@ function ProfileContent({
                     </div>
                   ))
                 ) : (
-                  <p className="py-6 text-center text-xs text-[#B2B7C0]">
+                  <p className="py-6 text-center text-xs text-[#52565E] dark:text-[#B2B7C0]">
                     No saved posts yet.
                   </p>
                 ))}
@@ -1698,7 +1707,7 @@ function ProfileContent({
                   myEvents.map((ev) => (
                     <div
                       key={ev.id}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E6E4DD] bg-[#F4F3EF] p-3.5 dark:border-[#222326] dark:bg-[#17181B]"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-black/[0.06] bg-[#F4F3EF] p-3.5 dark:border-[#222326] dark:bg-[#17181B]"
                     >
                       <div>
                         <p className="text-sm font-semibold text-[#141517] dark:text-[#F7F8F8]">
@@ -1710,7 +1719,7 @@ function ProfileContent({
                       </div>
                       <Link
                         href="/events"
-                        className="inline-flex items-center gap-1 rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-medium text-[#141517] hover:bg-[#FAF9F6] dark:border-[#222326] dark:bg-[#101113] dark:text-[#F7F8F8]"
+                        className="inline-flex items-center gap-1 rounded-md border border-black/[0.06] bg-[#FFFFFF] px-2.5 py-1.5 text-xs font-medium text-[#141517] hover:bg-[#FAF9F6] dark:border-[#222326] dark:bg-[#101113] dark:text-[#F7F8F8]"
                       >
                         <span>View Event</span>
                         <ArrowUpRight className="h-3.5 w-3.5" />
@@ -1728,7 +1737,7 @@ function ProfileContent({
                   myFaculty.map((fac) => (
                     <div
                       key={fac.id}
-                      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-[#E6E4DD] bg-[#F4F3EF] p-3.5 dark:border-[#222326] dark:bg-[#17181B]"
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-black/[0.06] bg-[#F4F3EF] p-3.5 dark:border-[#222326] dark:bg-[#17181B]"
                     >
                       <div>
                         <p className="text-sm font-semibold text-[#141517] dark:text-[#F7F8F8]">
@@ -1741,7 +1750,7 @@ function ProfileContent({
                       <div className="flex items-center gap-2">
                         <a
                           href={toSafeMailtoHref(fac.email)}
-                          className="inline-flex items-center gap-1.5 rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-2.5 py-1.5 font-mono text-xs font-medium text-[#141517] dark:border-[#222326] dark:bg-[#101113] dark:text-[#F7F8F8]"
+                          className="inline-flex items-center gap-1.5 rounded-md border border-black/[0.06] bg-[#FFFFFF] px-2.5 py-1.5 font-mono text-xs font-medium text-[#141517] dark:border-[#222326] dark:bg-[#101113] dark:text-[#F7F8F8]"
                         >
                           <Mail className="h-3.5 w-3.5" />
                           <span>Email</span>
@@ -1781,8 +1790,8 @@ export default function ProfileClient({
     <Suspense
       fallback={
         <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
-          <div className="border-b border-white/[0.08] pb-6 text-center">
-            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#FAF9F6]">
+          <div className="border-b border-black/[0.06] pb-6 text-center dark:border-white/[0.08]">
+            <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#141517] dark:text-[#FAF9F6]">
               Profile &amp; Insights
             </h1>
           </div>

@@ -19,12 +19,17 @@
   overflow: hidden;
   border-radius: var(--rc-radius);
   background: rgba(16, 16, 20, 0.28);
+  transition: background-color 0.2s ease;
   backdrop-filter: blur(8px);
   box-shadow: var(--rc-shadow);
   transform: translate3d(0, var(--rc-lift, 0px), 0) rotateX(var(--rc-rotate-x, 0deg)) rotateY(var(--rc-rotate-y, 0deg));
   opacity: var(--rc-presence, 1);
   isolation: isolate;
   will-change: transform;
+}
+
+.reflective-card[data-theme='light'] .reflective-card__body {
+  background: rgba(255, 255, 255, 0.48);
 }
 
 .reflective-card__canvas {

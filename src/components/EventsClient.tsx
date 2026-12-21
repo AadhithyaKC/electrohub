@@ -206,23 +206,23 @@ export default function EventsClient({
   return (
     <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
       {/* Centered Header */}
-      <div className="border-b border-white/[0.08] pb-6 text-center">
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#FAF9F6]">
+      <div className="border-b border-black/[0.06] pb-6 text-center dark:border-white/[0.08]">
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#141517] dark:text-[#FAF9F6]">
           Events &amp; Hackathons
         </h1>
 
         {/* Summary Metrics & Admin Add Button */}
         <div className="mt-4 flex flex-wrap items-center justify-center gap-4">
-          <div className="border-l border-white/[0.08] pl-3 py-0.5 text-xs">
-            <span className="text-[#B2B7C0]">
+          <div className="border-l border-black/[0.06] pl-3 py-0.5 text-xs dark:border-white/[0.08]">
+            <span className="text-[#52565E] dark:text-[#B2B7C0]">
               Closing soon:{' '}
             </span>
             <span className="font-mono font-semibold tabular-nums text-amber-400">
               {closingSoonCount}
             </span>
           </div>
-          <div className="border-l border-white/[0.08] pl-3 py-0.5 text-xs">
-            <span className="text-[#B2B7C0]">
+          <div className="border-l border-black/[0.06] pl-3 py-0.5 text-xs dark:border-white/[0.08]">
+            <span className="text-[#52565E] dark:text-[#B2B7C0]">
               Registered:{' '}
             </span>
             <span className="font-mono font-semibold tabular-nums text-emerald-400">
@@ -247,7 +247,7 @@ export default function EventsClient({
       </div>
 
       {/* Filter Bar */}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] pb-2.5">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-b border-black/[0.06] pb-2.5 dark:border-white/[0.08]">
         <div className="flex flex-wrap items-center gap-5">
           {(['All', 'Hackathon', 'Workshop', 'Other Colleges'] as EventFilter[]).map((item) => {
             const active = filter === item;
@@ -261,8 +261,8 @@ export default function EventsClient({
                 }}
                 className={`relative pb-1.5 text-xs font-medium transition-colors cursor-pointer ${
                   active
-                    ? 'text-[#FAF9F6]'
-                    : 'text-[#B2B7C0] hover:text-[#FAF9F6]'
+                    ? 'text-[#141517] dark:text-[#FAF9F6]'
+                    : 'text-[#52565E] hover:text-[#141517] dark:text-[#B2B7C0] dark:hover:text-[#FAF9F6]'
                 }`}
               >
                 {item === 'All'
@@ -274,7 +274,7 @@ export default function EventsClient({
                   <m.span
                     layoutId="events-filter-tab"
                     transition={APPLE_SPRING}
-                    className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
+                    className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#141517] dark:bg-[#FAF9F6]"
                   />
                 )}
               </m.button>
@@ -291,7 +291,7 @@ export default function EventsClient({
           className={`inline-flex items-center gap-1.5 border-b-2 pb-1 text-xs font-medium transition-colors cursor-pointer ${
             registeredOnly
               ? 'border-emerald-400 text-emerald-400'
-              : 'border-transparent text-[#B2B7C0] hover:text-[#FAF9F6]'
+              : 'border-transparent text-[#52565E] hover:text-[#141517] dark:text-[#B2B7C0] dark:hover:text-[#FAF9F6]'
           }`}
         >
           <CheckCircle2 className="h-3.5 w-3.5" />
@@ -337,7 +337,7 @@ export default function EventsClient({
                   setFilter('All');
                   setRegisteredOnly(false);
                 }}
-                className="rounded-md border border-[#E6E4DD] bg-[#F4F3EF] px-4 py-2 text-xs font-medium text-[#141517] hover:bg-[#EAE8E1] cursor-pointer dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8]"
+                className="rounded-md border border-black/[0.06] bg-[#F4F3EF] px-4 py-2 text-xs font-medium text-[#141517] hover:bg-[#EAE8E1] cursor-pointer dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8]"
               >
                 Show All Events
               </button>
@@ -377,13 +377,13 @@ export default function EventsClient({
               initial="initial"
               animate="animate"
               exit="exit"
-              className="w-full max-w-sm rounded-2xl border border-white/[0.12] bg-[#0B0B0E]/95 p-5 shadow-2xl backdrop-blur-md"
+              className="w-full max-w-sm rounded-2xl border border-black/[0.06] bg-[#FFFFFF]/95 p-5 shadow-2xl backdrop-blur-md dark:border-white/[0.12] dark:bg-[#0B0B0E]/95"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+              <div className="flex items-center justify-between border-b border-black/[0.06] pb-3 dark:border-white/[0.08]">
                 <div className="flex items-center gap-2">
                   <Trash2 className="h-4 w-4 text-rose-400" />
-                  <h3 className="text-sm font-semibold text-[#FAF9F6]">
+                  <h3 className="text-sm font-semibold text-[#141517] dark:text-[#FAF9F6]">
                     Are you sure?
                   </h3>
                 </div>
@@ -391,15 +391,15 @@ export default function EventsClient({
                   type="button"
                   onClick={() => setConfirmDeleteEvent(null)}
                   aria-label="Close delete confirmation"
-                  className="rounded-md p-1 text-[#B2B7C0] hover:bg-white/[0.06] hover:text-[#FAF9F6] cursor-pointer"
+                  className="rounded-md p-1 text-[#52565E] hover:bg-black/[0.05] hover:text-[#141517] cursor-pointer dark:text-[#B2B7C0] dark:hover:bg-white/[0.06] dark:hover:text-[#FAF9F6]"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              <p className="mt-3.5 text-xs leading-relaxed text-[#B2B7C0]">
+              <p className="mt-3.5 text-xs leading-relaxed text-[#52565E] dark:text-[#B2B7C0]">
                 This will permanently delete{' '}
-                <span className="font-medium text-[#FAF9F6]">
+                <span className="font-medium text-[#141517] dark:text-[#FAF9F6]">
                   &ldquo;{confirmDeleteEvent.title}&rdquo;
                 </span>
                 . This action cannot be undone.
@@ -409,7 +409,7 @@ export default function EventsClient({
                 <button
                   type="button"
                   onClick={() => setConfirmDeleteEvent(null)}
-                  className="rounded-md border border-white/[0.1] bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#FAF9F6] transition-colors hover:bg-white/[0.08] cursor-pointer"
+                  className="rounded-md border border-black/[0.06] bg-[#F4F3EF] px-3 py-1.5 text-xs font-medium text-[#141517] transition-colors hover:bg-[#EAE8E1] cursor-pointer dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-[#FAF9F6] dark:hover:bg-white/[0.08]"
                 >
                   Cancel
                 </button>

@@ -102,13 +102,13 @@ export default function LeaderboardPage() {
   return (
     <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
       {/* Centered Header */}
-      <div className="border-b border-white/[0.08] pb-6 text-center">
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#FAF9F6]">
+      <div className="border-b border-[#E6E4DD] pb-6 text-center dark:border-white/[0.08]">
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#141517] dark:text-[#FAF9F6]">
           Leaderboard
         </h1>
 
         <div className="mt-4 flex flex-wrap items-center justify-center gap-4">
-          <span className="text-xs text-[#B2B7C0]">
+          <span className="text-xs text-[#52565E] dark:text-[#B2B7C0]">
             Graph Top
           </span>
           {TOP_COUNT_OPTIONS.map((count) => {
@@ -123,8 +123,8 @@ export default function LeaderboardPage() {
                 }}
                 className={`relative pb-1 font-mono text-xs font-medium transition-colors cursor-pointer ${
                   active
-                    ? 'text-[#FAF9F6]'
-                    : 'text-[#B2B7C0] hover:text-[#FAF9F6]'
+                    ? 'text-[#141517] dark:text-[#FAF9F6]'
+                    : 'text-[#52565E] hover:text-[#141517] dark:text-[#B2B7C0] dark:hover:text-[#FAF9F6]'
                 }`}
               >
                 {count}
@@ -132,7 +132,7 @@ export default function LeaderboardPage() {
                   <motion.span
                     layoutId="leaderboard-top-count-tab"
                     transition={APPLE_SPRING}
-                    className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
+                    className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#141517] dark:bg-[#FAF9F6]"
                   />
                 )}
               </motion.button>
@@ -142,7 +142,7 @@ export default function LeaderboardPage() {
       </div>
 
       {/* Linear-style Stacked Bar Chart */}
-      <section className="mt-6 border-t border-white/[0.08] pt-5">
+      <section className="mt-6 border-t border-[#E6E4DD] pt-5 dark:border-white/[0.08]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <BarChart3 className="h-4 w-4 text-[#3B82F6]" />
@@ -352,7 +352,7 @@ export default function LeaderboardPage() {
       </section>
 
       {/* Filterable Leaderboard Table */}
-      <section className="mt-6 border-t border-white/[0.08] pt-5">
+      <section className="mt-6 border-t border-[#E6E4DD] pt-5 dark:border-white/[0.08]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-5">
             {METRIC_OPTIONS.map((opt) => {
@@ -367,8 +367,8 @@ export default function LeaderboardPage() {
                   }}
                   className={`relative pb-1.5 text-xs font-medium transition-colors cursor-pointer ${
                     active
-                      ? 'text-[#FAF9F6]'
-                      : 'text-[#B2B7C0] hover:text-[#FAF9F6]'
+                      ? 'text-[#141517] dark:text-[#FAF9F6]'
+                      : 'text-[#52565E] hover:text-[#141517] dark:text-[#B2B7C0] dark:hover:text-[#FAF9F6]'
                   }`}
                 >
                   {opt.label}
@@ -376,7 +376,7 @@ export default function LeaderboardPage() {
                     <motion.span
                       layoutId="leaderboard-metric-tab"
                       transition={APPLE_SPRING}
-                      className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
+                      className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#141517] dark:bg-[#FAF9F6]"
                     />
                   )}
                 </motion.button>

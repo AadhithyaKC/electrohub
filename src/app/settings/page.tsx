@@ -80,8 +80,8 @@ export default function SettingsPage() {
   return (
     <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
       {/* Centered Header */}
-      <div className="border-b border-white/[0.08] pb-6 text-center">
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#FAF9F6]">
+      <div className="border-b border-black/[0.06] pb-6 text-center dark:border-white/[0.08]">
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#141517] dark:text-[#FAF9F6]">
           Settings
         </h1>
       </div>
@@ -108,8 +108,8 @@ export default function SettingsPage() {
               whileTap={TAP_FEEDBACK}
               className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 cursor-pointer ${
                 preferences.hackathonAlerts
-                  ? 'justify-end bg-[#E2E4E9]'
-                  : 'justify-start bg-[#222326]'
+                  ? 'justify-end bg-[#141517] dark:bg-[#E2E4E9]'
+                  : 'justify-start bg-[#D1D5DB] dark:bg-[#222326]'
               }`}
             >
               <m.span
@@ -117,14 +117,14 @@ export default function SettingsPage() {
                 transition={APPLE_SPRING}
                 className={`pointer-events-none inline-block h-5 w-5 rounded-full shadow-xs ${
                   preferences.hackathonAlerts
-                    ? 'bg-[#08090A]'
+                    ? 'bg-[#FFFFFF] dark:bg-[#08090A]'
                     : 'bg-[#FFFFFF]'
                 }`}
               />
             </m.button>
           </div>
 
-          <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#E6E4DD]/80 pt-4 dark:border-[#222326]">
+          <div className="mt-4 flex items-center justify-between gap-3 border-t border-black/[0.06]/80 pt-4 dark:border-[#222326]">
             <div className="flex items-center gap-2.5">
               <Mail className="h-4 w-4 text-[#3B82F6]" />
               <span className="text-sm font-medium text-[#141517] dark:text-[#F7F8F8]">
@@ -139,8 +139,8 @@ export default function SettingsPage() {
               whileTap={TAP_FEEDBACK}
               className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full p-0.5 transition-colors duration-200 cursor-pointer ${
                 preferences.weeklyDigest
-                  ? 'justify-end bg-[#E2E4E9]'
-                  : 'justify-start bg-[#222326]'
+                  ? 'justify-end bg-[#141517] dark:bg-[#E2E4E9]'
+                  : 'justify-start bg-[#D1D5DB] dark:bg-[#222326]'
               }`}
             >
               <m.span
@@ -148,7 +148,7 @@ export default function SettingsPage() {
                 transition={APPLE_SPRING}
                 className={`pointer-events-none inline-block h-5 w-5 rounded-full shadow-xs ${
                   preferences.weeklyDigest
-                    ? 'bg-[#08090A]'
+                    ? 'bg-[#FFFFFF] dark:bg-[#08090A]'
                     : 'bg-[#FFFFFF]'
                 }`}
               />
@@ -176,13 +176,13 @@ export default function SettingsPage() {
               initial="initial"
               animate="animate"
               exit="exit"
-              className="w-full max-w-sm rounded-2xl border border-white/[0.12] bg-[#0B0B0E]/95 p-5 shadow-2xl backdrop-blur-md"
+              className="w-full max-w-sm rounded-2xl border border-black/[0.06] bg-[#FFFFFF]/95 p-5 shadow-2xl backdrop-blur-md dark:border-white/[0.12] dark:bg-[#0B0B0E]/95"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+              <div className="flex items-center justify-between border-b border-black/[0.06] pb-3 dark:border-white/[0.08]">
                 <div className="flex items-center gap-2">
                   <LogOut className="h-4 w-4 text-rose-400" />
-                  <h3 className="text-sm font-semibold text-[#FAF9F6]">
+                  <h3 className="text-sm font-semibold text-[#141517] dark:text-[#FAF9F6]">
                     Sign out?
                   </h3>
                 </div>
@@ -190,13 +190,13 @@ export default function SettingsPage() {
                   type="button"
                   onClick={() => setConfirmSignOutOpen(false)}
                   aria-label="Close sign out confirmation"
-                  className="rounded-md p-1 text-[#B2B7C0] hover:bg-white/[0.06] hover:text-[#FAF9F6] cursor-pointer"
+                  className="rounded-md p-1 text-[#52565E] hover:bg-black/[0.05] hover:text-[#141517] cursor-pointer dark:text-[#B2B7C0] dark:hover:bg-white/[0.06] dark:hover:text-[#FAF9F6]"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              <p className="mt-3.5 text-xs leading-relaxed text-[#B2B7C0]">
+              <p className="mt-3.5 text-xs leading-relaxed text-[#52565E] dark:text-[#B2B7C0]">
                 Are you sure you want to sign out of your Electrohub account?
               </p>
 
@@ -204,7 +204,7 @@ export default function SettingsPage() {
                 <button
                   type="button"
                   onClick={() => setConfirmSignOutOpen(false)}
-                  className="rounded-md border border-white/[0.1] bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#FAF9F6] transition-colors hover:bg-white/[0.08] cursor-pointer"
+                  className="rounded-md border border-black/[0.06] bg-[#F4F3EF] px-3 py-1.5 text-xs font-medium text-[#141517] transition-colors hover:bg-[#EAE8E1] cursor-pointer dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-[#FAF9F6] dark:hover:bg-white/[0.08]"
                 >
                   Cancel
                 </button>
@@ -257,7 +257,7 @@ export default function SettingsPage() {
                     setConfirmSignOutOpen(true);
 
                   }}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-[#E6E4DD] bg-[#F4F3EF] px-3 py-1.5 text-xs font-medium text-[#141517] transition-all hover:bg-[#EAE8E1] active:scale-[0.97] cursor-pointer dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8] dark:hover:bg-[#222326]"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-black/[0.06] bg-[#F4F3EF] px-3 py-1.5 text-xs font-medium text-[#141517] transition-all hover:bg-[#EAE8E1] active:scale-[0.97] cursor-pointer dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8] dark:hover:bg-[#222326]"
                 >
                   <LogOut className="h-3.5 w-3.5" />
                   <span>Sign Out</span>

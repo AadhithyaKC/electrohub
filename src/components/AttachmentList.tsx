@@ -39,7 +39,7 @@ export default function AttachmentList({
             <button
               type="button"
               onClick={() => onOpenLightbox?.(0)}
-              className={`block overflow-hidden rounded-lg border border-[#222326] bg-[#17181B] transition-opacity hover:opacity-95 ${
+              className={`block overflow-hidden rounded-lg border border-[#E6E4DD] bg-[#F4F3EF] transition-opacity hover:opacity-95 dark:border-[#222326] dark:bg-[#17181B] ${
                 onOpenLightbox ? 'cursor-pointer' : 'cursor-default'
               } ${compact ? 'max-w-xs' : 'w-full'}`}
             >
@@ -65,7 +65,7 @@ export default function AttachmentList({
                   key={src + idx}
                   type="button"
                   onClick={() => onOpenLightbox?.(idx)}
-                  className={`overflow-hidden rounded-lg border border-[#222326] bg-[#17181B] transition-opacity hover:opacity-95 ${
+                  className={`overflow-hidden rounded-lg border border-[#E6E4DD] bg-[#F4F3EF] transition-opacity hover:opacity-95 dark:border-[#222326] dark:bg-[#17181B] ${
                     onOpenLightbox ? 'cursor-pointer' : 'cursor-default'
                   }`}
                 >
@@ -105,7 +105,7 @@ export default function AttachmentList({
                   key={src + idx}
                   type="button"
                   onClick={() => onOpenLightbox?.(idx + 1)}
-                  className={`overflow-hidden rounded-lg border border-[#222326] bg-[#17181B] transition-opacity hover:opacity-95 ${
+                  className={`overflow-hidden rounded-lg border border-[#E6E4DD] bg-[#F4F3EF] transition-opacity hover:opacity-95 dark:border-[#222326] dark:bg-[#17181B] ${
                     onOpenLightbox ? 'cursor-pointer' : 'cursor-default'
                   }`}
                 >
@@ -136,16 +136,16 @@ export default function AttachmentList({
                 download={name}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group inline-flex max-w-full items-center gap-2 rounded-lg border border-white/[0.1] bg-white/[0.03] px-3 py-2 text-xs text-[#FAF9F6] transition-colors hover:border-white/[0.2] hover:bg-white/[0.07]"
+                className="group inline-flex max-w-full items-center gap-2 rounded-lg border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-2 text-xs text-[#141517] transition-colors hover:border-[#D4D1C8] hover:bg-[#F4F3EF] dark:border-white/[0.1] dark:bg-white/[0.03] dark:text-[#FAF9F6] dark:hover:border-white/[0.2] dark:hover:bg-white/[0.07]"
               >
-                <FileText className="h-3.5 w-3.5 shrink-0 text-[#B2B7C0]" />
+                <FileText className="h-3.5 w-3.5 shrink-0 text-[#52565E] dark:text-[#B2B7C0]" />
                 <span className="max-w-[200px] truncate font-medium">
                   {name}
                 </span>
-                <span className="rounded bg-white/[0.08] px-1.5 py-0.5 font-mono text-[10px] text-[#B2B7C0]">
+                <span className="rounded bg-[#F4F3EF] px-1.5 py-0.5 font-mono text-[10px] text-[#52565E] dark:bg-white/[0.08] dark:text-[#B2B7C0]">
                   {ext}
                 </span>
-                <ExternalLink className="h-3 w-3 shrink-0 text-[#B2B7C0] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <ExternalLink className="h-3 w-3 shrink-0 text-[#52565E] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 dark:text-[#B2B7C0]" />
               </a>
             );
           })}

@@ -50,14 +50,14 @@ export default function EventCard({
   };
 
   return (
-    <article className="flex flex-col justify-between rounded-lg border-t border-white/[0.08] px-1 pt-5 pb-2 transition-colors duration-150 hover:bg-white/[0.015]">
+    <article className="flex flex-col justify-between rounded-lg border-t border-[#E6E4DD] px-1 pt-5 pb-2 transition-colors duration-150 hover:bg-black/[0.02] dark:border-white/[0.08] dark:hover:bg-white/[0.015]">
       <div>
         {/* Metadata Row */}
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span
               className={`font-medium ${
-                isHackathon ? 'text-[#60A5FA]' : 'text-emerald-400'
+                isHackathon ? 'text-[#2563EB] dark:text-[#60A5FA]' : 'text-emerald-600 dark:text-emerald-400'
               }`}
             >
               {event.type}
@@ -77,7 +77,7 @@ export default function EventCard({
                   ? 'text-amber-400'
                   : event.status === 'Closed'
                   ? 'text-rose-400'
-                  : 'text-[#B2B7C0]'
+                  : 'text-[#52565E] dark:text-[#B2B7C0]'
               }`}
             >
               {event.status}
@@ -146,7 +146,7 @@ export default function EventCard({
           {event.tags.map((tag) => (
             <span
               key={tag}
-              className="font-mono text-[11px] font-medium text-[#B2B7C0]"
+              className="font-mono text-[11px] font-medium text-[#52565E] dark:text-[#B2B7C0]"
             >
               #{tag}
             </span>
@@ -156,7 +156,7 @@ export default function EventCard({
 
       {/* Spec Strip & Registration Action */}
       <div className="mt-5 space-y-4">
-        <div className="grid grid-cols-2 gap-3 border-t border-white/[0.08] pt-3">
+        <div className="grid grid-cols-2 gap-3 border-t border-[#E6E4DD] pt-3 dark:border-white/[0.08]">
           <div>
             <p className="flex items-center gap-1 text-[11px] font-medium text-[#6E7075] dark:text-[#B2B7C0]">
               <Calendar className="h-3 w-3" />

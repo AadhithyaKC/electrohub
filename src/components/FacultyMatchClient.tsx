@@ -379,8 +379,8 @@ export default function FacultyMatchClient({
   return (
     <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
       {/* Centered Header */}
-      <div className="border-b border-white/[0.08] pb-6 text-center">
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#FAF9F6]">
+      <div className="border-b border-black/[0.06] pb-6 text-center dark:border-white/[0.08]">
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#141517] dark:text-[#FAF9F6]">
           Faculty Finder
         </h1>
 
@@ -402,7 +402,7 @@ export default function FacultyMatchClient({
               onClick={() => {
                 setAddFacultyOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 rounded-md border border-[#E6E4DD] bg-[#FFFFFF]/80 px-3.5 py-2 text-xs font-medium text-[#141517] transition-all hover:bg-[#F4F3EF] active:scale-[0.97] cursor-pointer dark:border-[#222326] dark:bg-[#101113]/80 dark:text-[#F7F8F8] dark:hover:bg-[#17181B]"
+              className="inline-flex items-center gap-1.5 rounded-md border border-black/[0.06] bg-[#FFFFFF]/80 px-3.5 py-2 text-xs font-medium text-[#141517] transition-all hover:bg-[#F4F3EF] active:scale-[0.97] cursor-pointer dark:border-[#222326] dark:bg-[#101113]/80 dark:text-[#F7F8F8] dark:hover:bg-[#17181B]"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Add Faculty</span>
@@ -412,7 +412,7 @@ export default function FacultyMatchClient({
       </div>
 
       {/* Quick Domain Switcher + Active Problem Summary */}
-      <div className="mt-5 flex flex-wrap items-center justify-center sm:justify-between gap-3 border-b border-white/[0.08] pb-2.5">
+      <div className="mt-5 flex flex-wrap items-center justify-center sm:justify-between gap-3 border-b border-black/[0.06] pb-2.5 dark:border-white/[0.08]">
         <div className="flex flex-wrap items-center gap-5">
           {domains.length > 0 ? (
             domains.map((domain) => {
@@ -425,8 +425,8 @@ export default function FacultyMatchClient({
                     onClick={() => handleSelectPrimaryDomain(domain)}
                     className={`relative pb-1.5 text-xs font-medium transition-colors cursor-pointer ${
                       active
-                        ? 'text-[#FAF9F6]'
-                        : 'text-[#B2B7C0] hover:text-[#FAF9F6]'
+                        ? 'text-[#141517] dark:text-[#FAF9F6]'
+                        : 'text-[#52565E] hover:text-[#141517] dark:text-[#B2B7C0] dark:hover:text-[#FAF9F6]'
                     }`}
                   >
                     {domain}
@@ -434,7 +434,7 @@ export default function FacultyMatchClient({
                       <m.span
                         layoutId="faculty-domain-tab"
                         transition={APPLE_SPRING}
-                        className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
+                        className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#141517] dark:bg-[#FAF9F6]"
                       />
                     )}
                   </m.button>
@@ -472,12 +472,12 @@ export default function FacultyMatchClient({
                 type="text"
                 value={newDomainInput}
                 onChange={(e) => setNewDomainInput(e.target.value)}
-                className="min-w-0 flex-1 sm:w-36 sm:flex-initial rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-2.5 py-1 text-xs text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
+                className="min-w-0 flex-1 sm:w-36 sm:flex-initial rounded-md border border-black/[0.06] bg-[#FFFFFF] px-2.5 py-1 text-xs text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
               />
               <button
                 type="submit"
                 disabled={!newDomainInput.trim()}
-                className="inline-flex items-center gap-1 rounded-md border border-[#E6E4DD] bg-[#F4F3EF] px-2.5 py-1 text-xs font-medium text-[#141517] hover:bg-[#EAE8E1] disabled:opacity-45 cursor-pointer dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8]"
+                className="inline-flex items-center gap-1 rounded-md border border-black/[0.06] bg-[#F4F3EF] px-2.5 py-1 text-xs font-medium text-[#141517] hover:bg-[#EAE8E1] disabled:opacity-45 cursor-pointer dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8]"
               >
                 <Plus className="h-3 w-3" />
                 <span>Add Domain</span>
@@ -606,13 +606,13 @@ export default function FacultyMatchClient({
               initial="initial"
               animate="animate"
               exit="exit"
-              className="w-full max-w-sm rounded-2xl border border-white/[0.12] bg-[#0B0B0E]/95 p-5 shadow-2xl backdrop-blur-md"
+              className="w-full max-w-sm rounded-2xl border border-black/[0.06] bg-[#FFFFFF]/95 p-5 shadow-2xl backdrop-blur-md dark:border-white/[0.12] dark:bg-[#0B0B0E]/95"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+              <div className="flex items-center justify-between border-b border-black/[0.06] pb-3 dark:border-white/[0.08]">
                 <div className="flex items-center gap-2">
                   <Trash2 className="h-4 w-4 text-rose-400" />
-                  <h3 className="text-sm font-semibold text-[#FAF9F6]">
+                  <h3 className="text-sm font-semibold text-[#141517] dark:text-[#FAF9F6]">
                     Are you sure?
                   </h3>
                 </div>
@@ -620,15 +620,15 @@ export default function FacultyMatchClient({
                   type="button"
                   onClick={() => setConfirmDeleteFaculty(null)}
                   aria-label="Close delete confirmation"
-                  className="rounded-md p-1 text-[#B2B7C0] hover:bg-white/[0.06] hover:text-[#FAF9F6] cursor-pointer"
+                  className="rounded-md p-1 text-[#52565E] hover:bg-black/[0.05] hover:text-[#141517] cursor-pointer dark:text-[#B2B7C0] dark:hover:bg-white/[0.06] dark:hover:text-[#FAF9F6]"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              <p className="mt-3.5 text-xs leading-relaxed text-[#B2B7C0]">
+              <p className="mt-3.5 text-xs leading-relaxed text-[#52565E] dark:text-[#B2B7C0]">
                 This will permanently remove{' '}
-                <span className="font-medium text-[#FAF9F6]">
+                <span className="font-medium text-[#141517] dark:text-[#FAF9F6]">
                   {confirmDeleteFaculty.name}
                 </span>{' '}
                 from Faculty Finder. This action cannot be undone.
@@ -638,7 +638,7 @@ export default function FacultyMatchClient({
                 <button
                   type="button"
                   onClick={() => setConfirmDeleteFaculty(null)}
-                  className="rounded-md border border-white/[0.1] bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#FAF9F6] transition-colors hover:bg-white/[0.08] cursor-pointer"
+                  className="rounded-md border border-black/[0.06] bg-[#F4F3EF] px-3 py-1.5 text-xs font-medium text-[#141517] transition-colors hover:bg-[#EAE8E1] cursor-pointer dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-[#FAF9F6] dark:hover:bg-white/[0.08]"
                 >
                   Cancel
                 </button>
@@ -679,10 +679,10 @@ export default function FacultyMatchClient({
               initial="initial"
               animate="animate"
               exit="exit"
-              className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#E6E4DD]/80 bg-[#FFFFFF]/80 p-6 backdrop-blur-md shadow-[0_24px_60px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.65)] dark:border-[#222326]/90 dark:bg-[#101113]/80 dark:shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.05)]"
+              className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-black/[0.06]/80 bg-[#FFFFFF]/80 p-6 backdrop-blur-md shadow-[0_24px_60px_rgba(0,0,0,0.18),inset_0_1px_0_rgba(255,255,255,0.65)] dark:border-[#222326]/90 dark:bg-[#101113]/80 dark:shadow-[0_24px_60px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.05)]"
               onClick={(e) => e.stopPropagation()}
             >
-            <div className="flex items-center justify-between border-b border-[#E6E4DD] pb-4 dark:border-[#222326]">
+            <div className="flex items-center justify-between border-b border-black/[0.06] pb-4 dark:border-[#222326]">
               <h2
                 id="problem-intake-modal-title"
                 className="text-lg font-semibold text-[#141517] dark:text-[#F7F8F8]"
@@ -729,7 +729,7 @@ export default function FacultyMatchClient({
                           className={`rounded-md border px-2.5 py-1.5 text-xs font-medium transition-all active:scale-[0.97] cursor-pointer ${
                             active
                               ? 'border-[#141517] bg-[#141517] text-[#FAF9F6] dark:border-[#E2E4E9] dark:bg-[#E2E4E9] dark:text-[#08090A]'
-                              : 'border-[#E6E4DD] bg-[#F4F3EF] text-[#6E7075] hover:text-[#141517] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#B2B7C0] dark:hover:text-[#F7F8F8]'
+                              : 'border-black/[0.06] bg-[#F4F3EF] text-[#6E7075] hover:text-[#141517] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#B2B7C0] dark:hover:text-[#F7F8F8]'
                           }`}
                         >
                           {domain}
@@ -763,7 +763,7 @@ export default function FacultyMatchClient({
                             className={`rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
                               selected
                                 ? 'border-[#3B82F6]/40 bg-[#3B82F6]/10 text-[#2563EB] dark:text-[#60A5FA]'
-                                : 'border-[#E6E4DD] bg-[#FFFFFF] text-[#6E7075] hover:bg-[#F4F3EF] dark:border-[#222326] dark:bg-[#08090A] dark:text-[#B2B7C0]'
+                                : 'border-black/[0.06] bg-[#FFFFFF] text-[#6E7075] hover:bg-[#F4F3EF] dark:border-[#222326] dark:bg-[#08090A] dark:text-[#B2B7C0]'
                             }`}
                           >
                             + {domain}
@@ -786,7 +786,7 @@ export default function FacultyMatchClient({
                   id="project-stage"
                   value={stage}
                   onChange={(e) => setStage(e.target.value as ProjectStage)}
-                  className="mt-2 w-full rounded-md border border-[#E6E4DD] bg-[#F4F3EF] px-3 py-2 text-sm text-[#141517] focus:border-[#3B82F6] focus:bg-[#FFFFFF] focus:outline-none dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8] dark:[color-scheme:dark]"
+                  className="mt-2 w-full rounded-md border border-black/[0.06] bg-[#F4F3EF] px-3 py-2 text-sm text-[#141517] focus:border-[#3B82F6] focus:bg-[#FFFFFF] focus:outline-none dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8] dark:[color-scheme:dark]"
                 >
                   {PROJECT_STAGES.map((st) => (
                     <option key={st} value={st}>
@@ -809,17 +809,17 @@ export default function FacultyMatchClient({
                   rows={4}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="mt-2 w-full rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-3.5 py-2.5 text-sm leading-relaxed text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
+                  className="mt-2 w-full rounded-md border border-black/[0.06] bg-[#FFFFFF] px-3.5 py-2.5 text-sm leading-relaxed text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2.5 border-t border-[#E6E4DD] pt-4 dark:border-[#222326]">
+              <div className="flex items-center justify-end gap-2.5 border-t border-black/[0.06] pt-4 dark:border-[#222326]">
                 <button
                   type="button"
                   onClick={() => {
                     setIntakeOpen(false);
                   }}
-                  className="rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-4 py-2 text-sm font-medium text-[#141517] hover:bg-[#F4F3EF] cursor-pointer dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8]"
+                  className="rounded-md border border-black/[0.06] bg-[#FFFFFF] px-4 py-2 text-sm font-medium text-[#141517] hover:bg-[#F4F3EF] cursor-pointer dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8]"
                 >
                   Cancel
                 </button>

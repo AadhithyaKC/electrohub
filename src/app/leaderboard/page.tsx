@@ -102,13 +102,13 @@ export default function LeaderboardPage() {
   return (
     <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
       {/* Centered Header */}
-      <div className="border-b border-white/[0.08] pb-6 text-center">
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#FAF9F6]">
+      <div className="border-b border-black/[0.06] pb-6 text-center dark:border-white/[0.08]">
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#141517] dark:text-[#FAF9F6]">
           Leaderboard
         </h1>
 
         <div className="mt-4 flex flex-wrap items-center justify-center gap-4">
-          <span className="text-xs text-[#B2B7C0]">
+          <span className="text-xs text-[#52565E] dark:text-[#B2B7C0]">
             Graph Top
           </span>
           {TOP_COUNT_OPTIONS.map((count) => {
@@ -123,8 +123,8 @@ export default function LeaderboardPage() {
                 }}
                 className={`relative pb-1 font-mono text-xs font-medium transition-colors cursor-pointer ${
                   active
-                    ? 'text-[#FAF9F6]'
-                    : 'text-[#B2B7C0] hover:text-[#FAF9F6]'
+                    ? 'text-[#141517] dark:text-[#FAF9F6]'
+                    : 'text-[#52565E] hover:text-[#141517] dark:text-[#B2B7C0] dark:hover:text-[#FAF9F6]'
                 }`}
               >
                 {count}
@@ -132,7 +132,7 @@ export default function LeaderboardPage() {
                   <motion.span
                     layoutId="leaderboard-top-count-tab"
                     transition={APPLE_SPRING}
-                    className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
+                    className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#141517] dark:bg-[#FAF9F6]"
                   />
                 )}
               </motion.button>
@@ -142,7 +142,7 @@ export default function LeaderboardPage() {
       </div>
 
       {/* Linear-style Stacked Bar Chart */}
-      <section className="mt-6 border-t border-white/[0.08] pt-5">
+      <section className="mt-6 border-t border-black/[0.06] pt-5 dark:border-white/[0.08]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <BarChart3 className="h-4 w-4 text-[#3B82F6]" />
@@ -182,7 +182,7 @@ export default function LeaderboardPage() {
                       style={{ top: `${topPct}%` }}
                       className="pointer-events-none absolute right-0 left-0 flex items-center"
                     >
-                      <div className="w-full border-t border-dashed border-[#E6E4DD] dark:border-[#222326]" />
+                      <div className="w-full border-t border-dashed border-black/[0.06] dark:border-[#222326]" />
                       <span className="ml-2 w-8 text-right font-mono text-[10px] tabular-nums text-[#6E7075] dark:text-[#B2B7C0]">
                         {tick}
                       </span>
@@ -270,7 +270,7 @@ export default function LeaderboardPage() {
                           <img
                             src={member.avatarUrl}
                             alt={member.name}
-                            className="h-6 w-6 rounded-full border border-[#E6E4DD] object-cover dark:border-[#222326]"
+                            className="h-6 w-6 rounded-full border border-black/[0.06] object-cover dark:border-[#222326]"
                           />
                         ) : (
                           <span
@@ -289,7 +289,7 @@ export default function LeaderboardPage() {
                             initial="initial"
                             animate="animate"
                             exit="exit"
-                            className="absolute bottom-9 left-1/2 z-30 w-56 origin-bottom -translate-x-1/2 rounded-xl border border-[#E6E4DD] bg-[#FFFFFF]/95 p-3 shadow-lg backdrop-blur-xl dark:border-[#222326] dark:bg-[#101113]/95"
+                            className="absolute bottom-9 left-1/2 z-30 w-56 origin-bottom -translate-x-1/2 rounded-xl border border-black/[0.06] bg-[#FFFFFF]/95 p-3 shadow-lg backdrop-blur-xl dark:border-[#222326] dark:bg-[#101113]/95"
                           >
                           <div className="flex items-center gap-2.5">
                             {member.avatarUrl ? (
@@ -297,7 +297,7 @@ export default function LeaderboardPage() {
                               <img
                                 src={member.avatarUrl}
                                 alt={member.name}
-                                className="h-8 w-8 shrink-0 rounded-md border border-[#E6E4DD] object-cover dark:border-[#222326]"
+                                className="h-8 w-8 shrink-0 rounded-md border border-black/[0.06] object-cover dark:border-[#222326]"
                               />
                             ) : (
                               <span
@@ -323,7 +323,7 @@ export default function LeaderboardPage() {
                             <span>Events: {member.eventsAttended}</span>
                           </div>
 
-                          <div className="mt-2.5 flex items-center justify-between border-t border-[#E6E4DD] pt-2 text-[11px] dark:border-[#222326]">
+                          <div className="mt-2.5 flex items-center justify-between border-t border-black/[0.06] pt-2 text-[11px] dark:border-[#222326]">
                             <span className="font-mono font-semibold text-[#141517] dark:text-[#F7F8F8]">
                               {member.points} pts
                             </span>
@@ -352,7 +352,7 @@ export default function LeaderboardPage() {
       </section>
 
       {/* Filterable Leaderboard Table */}
-      <section className="mt-6 border-t border-white/[0.08] pt-5">
+      <section className="mt-6 border-t border-black/[0.06] pt-5 dark:border-white/[0.08]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-5">
             {METRIC_OPTIONS.map((opt) => {
@@ -367,8 +367,8 @@ export default function LeaderboardPage() {
                   }}
                   className={`relative pb-1.5 text-xs font-medium transition-colors cursor-pointer ${
                     active
-                      ? 'text-[#FAF9F6]'
-                      : 'text-[#B2B7C0] hover:text-[#FAF9F6]'
+                      ? 'text-[#141517] dark:text-[#FAF9F6]'
+                      : 'text-[#52565E] hover:text-[#141517] dark:text-[#B2B7C0] dark:hover:text-[#FAF9F6]'
                   }`}
                 >
                   {opt.label}
@@ -376,7 +376,7 @@ export default function LeaderboardPage() {
                     <motion.span
                       layoutId="leaderboard-metric-tab"
                       transition={APPLE_SPRING}
-                      className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
+                      className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#141517] dark:bg-[#FAF9F6]"
                     />
                   )}
                 </motion.button>
@@ -391,7 +391,7 @@ export default function LeaderboardPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Filter by name or track..."
-              className="w-full rounded-md border border-[#E6E4DD] bg-[#FFFFFF] py-1.5 pr-3 pl-8 text-xs text-[#141517] placeholder-[#6E7075] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
+              className="w-full rounded-md border border-black/[0.06] bg-[#FFFFFF] py-1.5 pr-3 pl-8 text-xs text-[#141517] placeholder-[#6E7075] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
             />
           </div>
         </div>
@@ -399,7 +399,7 @@ export default function LeaderboardPage() {
         <div className="mt-4 overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-[#E6E4DD] text-[11px] font-medium uppercase tracking-wider text-[#6E7075] dark:border-[#222326] dark:text-[#B2B7C0]">
+              <tr className="border-b border-black/[0.06] text-[11px] font-medium uppercase tracking-wider text-[#6E7075] dark:border-[#222326] dark:text-[#B2B7C0]">
                 <th className="py-2.5 pr-3">Rank</th>
                 <th className="py-2.5 pr-3">Member</th>
                 <th className="py-2.5 px-3 text-right">Posts</th>
@@ -429,7 +429,7 @@ export default function LeaderboardPage() {
                           <img
                             src={member.avatarUrl}
                             alt={member.name}
-                            className="h-7 w-7 shrink-0 rounded-md border border-[#E6E4DD] object-cover dark:border-[#222326]"
+                            className="h-7 w-7 shrink-0 rounded-md border border-black/[0.06] object-cover dark:border-[#222326]"
                           />
                         ) : (
                           <span

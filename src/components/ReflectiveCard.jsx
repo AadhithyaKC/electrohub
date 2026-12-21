@@ -1014,7 +1014,7 @@ const ReflectiveCard = ({
   };
 
   return (
-    <div ref={rootRef} className={`reflective-card ${className}`.trim()} style={{ ...cardStyle, ...style }}>
+    <div ref={rootRef} data-theme={palette} className={`reflective-card ${className}`.trim()} style={{ ...cardStyle, ...style }}>
       <div ref={bodyRef} className="reflective-card__body">
         <canvas ref={canvasRef} className="reflective-card__canvas" aria-hidden="true" />
         <div className="reflective-card__content">

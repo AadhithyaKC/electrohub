@@ -22,7 +22,7 @@ export default function ProfileInsightsCharts({
   const terrainEndDate = heatmapDays.at(-1)?.date;
 
   return (
-    <section className="grid grid-cols-1 items-stretch gap-6 border-t border-white/[0.08] pt-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+    <section className="grid grid-cols-1 items-stretch gap-6 border-t border-[#E6E4DD] pt-5 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] dark:border-white/[0.08]">
       {/* Interactive 3D/2D Activity Terrain */}
       <ActivityTerrain
         title="Activity Graph"

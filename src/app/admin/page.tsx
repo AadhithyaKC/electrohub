@@ -187,7 +187,7 @@ function AdminEventFormCard({
   };
 
   return (
-    <form onSubmit={handleSubmit} className="rounded-xl border border-white/[0.08] p-5">
+    <form onSubmit={handleSubmit} className="rounded-xl border border-black/[0.06] p-5 dark:border-white/[0.08]">
       <h2 className="text-base font-semibold text-[#141517] dark:text-[#F7F8F8]">
         {heading}
       </h2>
@@ -209,7 +209,7 @@ function AdminEventFormCard({
                   className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-all active:scale-[0.97] cursor-pointer ${
                     active
                       ? 'border-[#141517] bg-[#141517] text-[#FAF9F6] dark:border-[#E2E4E9] dark:bg-[#E2E4E9] dark:text-[#08090A]'
-                      : 'border-[#E6E4DD] bg-[#F4F3EF] text-[#6E7075] hover:text-[#141517] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#B2B7C0]'
+                      : 'border-black/[0.06] bg-[#F4F3EF] text-[#6E7075] hover:text-[#141517] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#B2B7C0]'
                   }`}
                 >
                   {item}
@@ -228,7 +228,7 @@ function AdminEventFormCard({
             required
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="mt-1.5 w-full rounded-lg border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
+            className="mt-1.5 w-full rounded-lg border border-black/[0.06] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
           />
         </div>
 
@@ -241,7 +241,7 @@ function AdminEventFormCard({
             inputMode="url"
             value={url}
             onChange={(e) => setUrl(e.target.value)}
-            className="mt-1.5 w-full rounded-lg border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-2 font-mono text-xs text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
+            className="mt-1.5 w-full rounded-lg border border-black/[0.06] bg-[#FFFFFF] px-3 py-2 font-mono text-xs text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
           />
         </div>
 
@@ -254,7 +254,7 @@ function AdminEventFormCard({
               type="date"
               value={date}
               onChange={(e) => setDate(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141517] [color-scheme:light] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8] dark:[color-scheme:dark]"
+              className="mt-1.5 w-full rounded-lg border border-black/[0.06] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141517] [color-scheme:light] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8] dark:[color-scheme:dark]"
             />
           </div>
           <div>
@@ -265,7 +265,7 @@ function AdminEventFormCard({
               type="text"
               value={time}
               onChange={(e) => setTime(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
+              className="mt-1.5 w-full rounded-lg border border-black/[0.06] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
             />
           </div>
           <div>
@@ -276,7 +276,7 @@ function AdminEventFormCard({
               type="text"
               value={venue}
               onChange={(e) => setVenue(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
+              className="mt-1.5 w-full rounded-lg border border-black/[0.06] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
             />
           </div>
           <div>
@@ -287,7 +287,7 @@ function AdminEventFormCard({
               type="date"
               value={deadline}
               onChange={(e) => setDeadline(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141517] [color-scheme:light] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8] dark:[color-scheme:dark]"
+              className="mt-1.5 w-full rounded-lg border border-black/[0.06] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141517] [color-scheme:light] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8] dark:[color-scheme:dark]"
             />
           </div>
         </div>
@@ -308,7 +308,7 @@ function AdminEventFormCard({
                     setMaxTeam(nextMin);
                   }
                 }}
-                className="w-full rounded-lg border border-[#E6E4DD] bg-[#FFFFFF] px-2.5 py-2 text-sm text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
+                className="w-full rounded-lg border border-black/[0.06] bg-[#FFFFFF] px-2.5 py-2 text-sm text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
               >
                 <option value="">Min</option>
                 {TEAM_SIZE_OPTIONS.map((num) => (
@@ -327,7 +327,7 @@ function AdminEventFormCard({
                     setMinTeam(nextMax);
                   }
                 }}
-                className="w-full rounded-lg border border-[#E6E4DD] bg-[#FFFFFF] px-2.5 py-2 text-sm text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
+                className="w-full rounded-lg border border-black/[0.06] bg-[#FFFFFF] px-2.5 py-2 text-sm text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
               >
                 <option value="">Max</option>
                 {TEAM_SIZE_OPTIONS.map((num) => (
@@ -346,7 +346,7 @@ function AdminEventFormCard({
               type="text"
               value={tagsRaw}
               onChange={(e) => setTagsRaw(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-2 font-mono text-xs text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
+              className="mt-1.5 w-full rounded-lg border border-black/[0.06] bg-[#FFFFFF] px-3 py-2 font-mono text-xs text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
             />
           </div>
         </div>
@@ -360,7 +360,7 @@ function AdminEventFormCard({
             required
             value={desc}
             onChange={(e) => setDesc(e.target.value)}
-            className="mt-1.5 w-full rounded-lg border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
+            className="mt-1.5 w-full rounded-lg border border-black/[0.06] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
           />
         </div>
 
@@ -941,31 +941,31 @@ export default function AdminPage() {
   return (
     <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
       {/* Centered Header */}
-      <div className="border-b border-white/[0.08] pb-6 text-center">
-        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-400">
+      <div className="border-b border-black/[0.06] pb-6 text-center dark:border-white/[0.08]">
+        <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-700 dark:text-amber-400">
           <ShieldCheck className="h-3.5 w-3.5" />
           <span>
             {isHeadAdmin ? 'Head Admin' : 'Club Lead'} · {user.name}
           </span>
         </div>
-        <h1 className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-[#FAF9F6]">
+        <h1 className="mt-2 text-2xl sm:text-3xl font-semibold tracking-tight text-[#141517] dark:text-[#FAF9F6]">
           Admin Dashboard
         </h1>
 
         <div className="mt-4 flex flex-wrap items-center justify-center gap-6">
-          <div className="border-l border-white/[0.08] pl-3 py-1">
+          <div className="border-l border-black/[0.06] pl-3 py-1 dark:border-white/[0.08]">
             <p className="text-[11px] text-[#6E7075] dark:text-[#B2B7C0]">Members</p>
             <p className="font-mono text-base font-semibold tabular-nums text-[#141517] dark:text-[#F7F8F8]">
               {members.length}
             </p>
           </div>
-          <div className="border-l border-white/[0.08] pl-3 py-1">
+          <div className="border-l border-black/[0.06] pl-3 py-1 dark:border-white/[0.08]">
             <p className="text-[11px] text-[#6E7075] dark:text-[#B2B7C0]">Posts</p>
             <p className="font-mono text-base font-semibold tabular-nums text-[#141517] dark:text-[#F7F8F8]">
               {posts.length}
             </p>
           </div>
-          <div className="border-l border-white/[0.08] pl-3 py-1">
+          <div className="border-l border-black/[0.06] pl-3 py-1 dark:border-white/[0.08]">
             <p className="text-[11px] text-[#6E7075] dark:text-[#B2B7C0]">Events</p>
             <p className="font-mono text-base font-semibold tabular-nums text-[#141517] dark:text-[#F7F8F8]">
               {events.length}
@@ -976,7 +976,7 @@ export default function AdminPage() {
 
       {/* Section Tabs */}
       <div
-        className="mt-5 flex flex-nowrap items-center gap-5 overflow-x-auto border-b border-white/[0.08] pb-2 sm:flex-wrap"
+        className="mt-5 flex flex-nowrap items-center gap-5 overflow-x-auto border-b border-black/[0.06] pb-2 sm:flex-wrap dark:border-white/[0.08]"
         role="tablist"
       >
         {(
@@ -1004,7 +1004,7 @@ export default function AdminPage() {
               whileTap={TAP_FEEDBACK}
               onClick={() => setActiveTab(key)}
               className={`relative inline-flex shrink-0 items-center gap-2 pb-1.5 text-xs font-semibold transition-colors cursor-pointer ${
-                active ? 'text-[#FAF9F6]' : 'text-[#B2B7C0] hover:text-[#FAF9F6]'
+                active ? 'text-[#141517] dark:text-[#FAF9F6]' : 'text-[#52565E] hover:text-[#141517] dark:text-[#B2B7C0] dark:hover:text-[#FAF9F6]'
               }`}
             >
               <Icon className="h-3.5 w-3.5" />
@@ -1013,7 +1013,7 @@ export default function AdminPage() {
                 <m.span
                   layoutId="admin-section-tab"
                   transition={APPLE_SPRING}
-                  className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
+                  className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#141517] dark:bg-[#FAF9F6]"
                 />
               )}
             </m.button>
@@ -1109,30 +1109,30 @@ export default function AdminPage() {
             postReports.map((report) => (
               <div
                 key={report.id}
-                className="flex flex-wrap items-start justify-between gap-4 border-t border-white/[0.08] py-4 first:border-t-0"
+                className="flex flex-wrap items-start justify-between gap-4 border-t border-black/[0.06] py-4 first:border-t-0 dark:border-white/[0.08]"
               >
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2 text-xs">
                     <span className="rounded px-2 py-0.5 text-[11px] font-medium bg-rose-500/15 text-rose-400">
                       {report.reason}
                     </span>
-                    <span className="font-medium text-[#60A5FA]">
+                    <span className="font-medium text-[#2563EB] dark:text-[#60A5FA]">
                       {report.postCategory}
                     </span>
-                    <span className="font-mono text-[11px] text-[#B2B7C0]">
+                    <span className="font-mono text-[11px] text-[#52565E] dark:text-[#B2B7C0]">
                       Reported by {report.reporterName}
                       {report.reporterEmail ? ` (${report.reporterEmail})` : ''} ·{' '}
                       {report.timestamp}
                     </span>
                   </div>
-                  <p className="mt-2 text-sm font-semibold text-[#FAF9F6]">
+                  <p className="mt-2 text-sm font-semibold text-[#141517] dark:text-[#FAF9F6]">
                     {report.postTitle}
                   </p>
-                  <p className="mt-0.5 text-xs text-[#B2B7C0]">
+                  <p className="mt-0.5 text-xs text-[#52565E] dark:text-[#B2B7C0]">
                     Author: {report.postAuthorName}
                   </p>
                   {report.details && (
-                    <p className="mt-1.5 whitespace-pre-wrap text-xs leading-relaxed text-[#E4E4E7]">
+                    <p className="mt-1.5 whitespace-pre-wrap text-xs leading-relaxed text-[#374151] dark:text-[#E4E4E7]">
                       {report.details}
                     </p>
                   )}
@@ -1142,7 +1142,7 @@ export default function AdminPage() {
                   <button
                     type="button"
                     onClick={() => void dismissPostReport(report.id)}
-                    className="inline-flex items-center gap-1 rounded-md border border-white/[0.12] bg-white/[0.04] px-2.5 py-1.5 text-xs font-medium text-[#FAF9F6] transition-colors hover:bg-white/[0.08] cursor-pointer"
+                    className="inline-flex items-center gap-1 rounded-md border border-black/[0.06] bg-[#F4F3EF] px-2.5 py-1.5 text-xs font-medium text-[#141517] transition-colors hover:bg-[#EAE8E1] cursor-pointer dark:border-white/[0.12] dark:bg-white/[0.04] dark:text-[#FAF9F6] dark:hover:bg-white/[0.08]"
                   >
                     <Check className="h-3.5 w-3.5" />
                     <span>Dismiss</span>
@@ -1160,10 +1160,10 @@ export default function AdminPage() {
             ))
           ) : (
             <div className="py-12 text-center">
-              <p className="text-sm font-medium text-[#FAF9F6]">
+              <p className="text-sm font-medium text-[#141517] dark:text-[#FAF9F6]">
                 No reported posts
               </p>
-              <p className="mt-1 text-xs text-[#B2B7C0]">
+              <p className="mt-1 text-xs text-[#52565E] dark:text-[#B2B7C0]">
                 Posts flagged by members will appear here for review.
               </p>
             </div>
@@ -1264,13 +1264,13 @@ export default function AdminPage() {
               initial="initial"
               animate="animate"
               exit="exit"
-              className="w-full max-w-sm rounded-2xl border border-white/[0.12] bg-[#0B0B0E]/95 p-5 shadow-2xl backdrop-blur-md"
+              className="w-full max-w-sm rounded-2xl border border-black/[0.06] bg-[#FFFFFF]/95 p-5 shadow-2xl backdrop-blur-md dark:border-white/[0.12] dark:bg-[#0B0B0E]/95"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+              <div className="flex items-center justify-between border-b border-black/[0.06] pb-3 dark:border-white/[0.08]">
                 <div className="flex items-center gap-2">
                   <Trash2 className="h-4 w-4 text-rose-400" />
-                  <h3 className="text-sm font-semibold text-[#FAF9F6]">
+                  <h3 className="text-sm font-semibold text-[#141517] dark:text-[#FAF9F6]">
                     Are you sure?
                   </h3>
                 </div>
@@ -1278,15 +1278,15 @@ export default function AdminPage() {
                   type="button"
                   onClick={() => setConfirmDeleteEvent(null)}
                   aria-label="Close delete confirmation"
-                  className="rounded-md p-1 text-[#B2B7C0] hover:bg-white/[0.06] hover:text-[#FAF9F6] cursor-pointer"
+                  className="rounded-md p-1 text-[#52565E] hover:bg-black/[0.05] hover:text-[#141517] cursor-pointer dark:text-[#B2B7C0] dark:hover:bg-white/[0.06] dark:hover:text-[#FAF9F6]"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              <p className="mt-3.5 text-xs leading-relaxed text-[#B2B7C0]">
+              <p className="mt-3.5 text-xs leading-relaxed text-[#52565E] dark:text-[#B2B7C0]">
                 This will permanently delete{' '}
-                <span className="font-medium text-[#FAF9F6]">
+                <span className="font-medium text-[#141517] dark:text-[#FAF9F6]">
                   &ldquo;{confirmDeleteEvent.title}&rdquo;
                 </span>
                 . This action cannot be undone.
@@ -1296,7 +1296,7 @@ export default function AdminPage() {
                 <button
                   type="button"
                   onClick={() => setConfirmDeleteEvent(null)}
-                  className="rounded-md border border-white/[0.1] bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#FAF9F6] transition-colors hover:bg-white/[0.08] cursor-pointer"
+                  className="rounded-md border border-black/[0.06] bg-[#F4F3EF] px-3 py-1.5 text-xs font-medium text-[#141517] transition-colors hover:bg-[#EAE8E1] cursor-pointer dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-[#FAF9F6] dark:hover:bg-white/[0.08]"
                 >
                   Cancel
                 </button>
@@ -1336,7 +1336,7 @@ export default function AdminPage() {
             return (
               <div
                 key={member.id}
-                className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-4 pb-2"
+                className="flex flex-wrap items-center justify-between gap-3 border-t border-black/[0.06] pt-4 pb-2 dark:border-white/[0.08]"
               >
                 <div className="flex items-center gap-3">
                   <Link
@@ -1355,7 +1355,7 @@ export default function AdminPage() {
                         className="h-9 w-9 rounded-md border border-[#222326] object-cover"
                       />
                     ) : (
-                      <span className="flex h-9 w-9 items-center justify-center rounded-md bg-[#1C1E22] text-xs font-semibold text-[#FAF9F6] ring-1 ring-white/15">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-md bg-[#141517] text-xs font-semibold text-[#FAF9F6] ring-1 ring-black/10 dark:bg-[#1C1E22] dark:ring-white/15">
                         {member.initials}
                       </span>
                     )}
@@ -1364,7 +1364,7 @@ export default function AdminPage() {
                     <div className="flex items-center gap-2">
                       <Link
                         href={`/profile?id=${member.id}`}
-                        className="text-sm font-semibold text-[#F7F8F8] transition-colors hover:text-white hover:underline"
+                        className="text-sm font-semibold text-[#141517] transition-colors hover:text-black hover:underline dark:text-[#F7F8F8] dark:hover:text-white"
                       >
                         {member.name}
                       </Link>
@@ -1402,7 +1402,7 @@ export default function AdminPage() {
                       className={`rounded-md border px-2.5 py-1.5 text-xs font-semibold transition-all active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 cursor-pointer ${
                         member.role === 'admin'
                           ? 'border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400'
-                          : 'border-[#E6E4DD] bg-[#F4F3EF] text-[#141517] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8]'
+                          : 'border-black/[0.06] bg-[#F4F3EF] text-[#141517] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8]'
                       }`}
                     >
                       {member.role === 'admin' ? 'Admin' : 'Member'}
@@ -1442,7 +1442,7 @@ export default function AdminPage() {
                         <button
                           type="button"
                           onClick={() => setConfirmDeleteUserId(null)}
-                          className="rounded-md border border-[#222326] px-2 py-1.5 text-xs font-medium text-[#B2B7C0] hover:text-[#FAF9F6] cursor-pointer"
+                          className="rounded-md border border-black/[0.06] px-2 py-1.5 text-xs font-medium text-[#52565E] hover:text-[#141517] cursor-pointer dark:border-[#222326] dark:text-[#B2B7C0] dark:hover:text-[#FAF9F6]"
                         >
                           Cancel
                         </button>
@@ -1526,7 +1526,7 @@ export default function AdminPage() {
                         e.target.value
                       )
                     }
-                    className="rounded-md border border-[#E6E4DD] bg-[#F4F3EF] px-2.5 py-1.5 text-xs text-[#141517] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8] dark:[color-scheme:dark]"
+                    className="rounded-md border border-black/[0.06] bg-[#F4F3EF] px-2.5 py-1.5 text-xs text-[#141517] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#F7F8F8] dark:[color-scheme:dark]"
                   >
                     {MODERATION_DURATIONS.map((opt) => (
                       <option key={opt.id} value={opt.id}>
@@ -1558,7 +1558,7 @@ export default function AdminPage() {
 
       {/* Tab 4: Banned Words Filter */}
       {activeTab === 'words' && (
-        <section className="mt-5 max-w-2xl border-t border-white/[0.08] pt-5">
+        <section className="mt-5 max-w-2xl border-t border-black/[0.06] pt-5 dark:border-white/[0.08]">
           <h2 className="text-sm font-semibold text-[#141517] dark:text-[#F7F8F8]">
             Restricted Words &amp; Phrases
           </h2>
@@ -1569,7 +1569,7 @@ export default function AdminPage() {
               value={newWordInput}
               onChange={(e) => setNewWordInput(e.target.value)}
               placeholder="Add restricted word or phrase..."
-              className="flex-1 rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141517] placeholder-[#6E7075] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8] dark:placeholder-[#B2B7C0]"
+              className="flex-1 rounded-md border border-black/[0.06] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141517] placeholder-[#6E7075] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8] dark:placeholder-[#B2B7C0]"
             />
             <button
               type="submit"
@@ -1657,7 +1657,7 @@ export default function AdminPage() {
                           href={url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="group relative h-20 w-28 overflow-hidden rounded-lg border border-[#E6E4DD] bg-[#F4F3EF] transition-transform hover:scale-[1.02] dark:border-[#222326] dark:bg-[#17181B]"
+                          className="group relative h-20 w-28 overflow-hidden rounded-lg border border-black/[0.06] bg-[#F4F3EF] transition-transform hover:scale-[1.02] dark:border-[#222326] dark:bg-[#17181B]"
                         >
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
@@ -1677,7 +1677,7 @@ export default function AdminPage() {
                     onClick={() => toggleFeedbackStatus(report.id)}
                     className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-all active:scale-[0.97] cursor-pointer ${
                       report.status === 'resolved'
-                        ? 'border-[#E6E4DD] bg-[#FFFFFF] text-[#6E7075] hover:text-[#141517] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#B2B7C0]'
+                        ? 'border-black/[0.06] bg-[#FFFFFF] text-[#6E7075] hover:text-[#141517] dark:border-[#222326] dark:bg-[#17181B] dark:text-[#B2B7C0]'
                         : 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 hover:bg-emerald-500/15 dark:text-emerald-400'
                     }`}
                   >

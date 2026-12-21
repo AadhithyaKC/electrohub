@@ -748,7 +748,7 @@ export default function FeedClient({
   return (
     <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
       {/* Centered Page Heading with Typewriter Effect */}
-      <div className="mb-6 border-b border-white/[0.08] pb-6 text-center">
+      <div className="mb-6 border-b border-black/[0.06] pb-6 text-center dark:border-white/[0.08]">
         <TypewriterTitle
           as="h1"
           sequences={[{ text: 'Community Feed', deleteAfter: false }]}
@@ -757,7 +757,7 @@ export default function FeedClient({
           typingSpeed={65}
           typos
           naturalVariance
-          textClassName="text-2xl sm:text-3xl font-semibold tracking-tight text-[#FAF9F6]"
+          textClassName="text-2xl sm:text-3xl font-semibold tracking-tight text-[#141517] dark:text-[#FAF9F6]"
         />
       </div>
 
@@ -781,22 +781,22 @@ export default function FeedClient({
                   }}
                   className={`relative flex w-full items-center justify-between py-1.5 pl-2.5 pr-1 text-xs font-medium transition-colors cursor-pointer ${
                     active
-                      ? 'text-[#FAF9F6]'
-                      : 'text-[#B2B7C0] hover:text-[#FAF9F6]'
+                      ? 'text-[#141517] dark:text-[#FAF9F6]'
+                      : 'text-[#52565E] hover:text-[#141517] dark:text-[#B2B7C0] dark:hover:text-[#FAF9F6]'
                   }`}
                 >
                   {active && (
                     <m.span
                       layoutId="feed-channel-indicator"
                       transition={APPLE_SPRING}
-                      className="absolute inset-y-1 left-0 w-0.5 rounded-full bg-[#FAF9F6]"
+                      className="absolute inset-y-1 left-0 w-0.5 rounded-full bg-[#141517] dark:bg-[#FAF9F6]"
                     />
                   )}
                   <span className="flex items-center gap-2">
                     <Icon className="h-3.5 w-3.5" strokeWidth={1.8} />
                     <span>{label}</span>
                   </span>
-                  <span className="font-mono text-[11px] tabular-nums text-[#B2B7C0]">
+                  <span className="font-mono text-[11px] tabular-nums text-[#52565E] dark:text-[#B2B7C0]">
                     {categoryCounts[value]}
                   </span>
                 </m.button>
@@ -809,7 +809,7 @@ export default function FeedClient({
         <div className="relative min-w-0 space-y-4">
           {/* Linked Event Recruiting Banner */}
           {linkedBannerEvent && (
-            <div className="flex flex-wrap items-center justify-between gap-3 border-y border-white/[0.08] px-1 py-3 text-xs text-[#F7F8F8]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-y border-black/[0.06] px-1 py-3 text-xs text-[#141517] dark:border-white/[0.08] dark:text-[#F7F8F8]">
               <div className="flex items-center gap-2.5">
                 <CalendarDays className="h-4 w-4 shrink-0 text-[#3B82F6]" />
                 <span>
@@ -844,7 +844,7 @@ export default function FeedClient({
           )}
 
           {/* Inline Post Composer */}
-          <div className="border-b border-white/[0.08] pb-4">
+          <div className="border-b border-black/[0.06] pb-4 dark:border-white/[0.08]">
             <div className="flex items-center gap-3">
               {user?.avatarUrl ? (
                 /* eslint-disable-next-line @next/next/no-img-element */
@@ -853,7 +853,7 @@ export default function FeedClient({
                   alt={user.name}
                   loading="lazy"
                   decoding="async"
-                  className="h-8 w-8 shrink-0 rounded-md border border-[#E6E4DD] object-cover dark:border-[#222326]"
+                  className="h-8 w-8 shrink-0 rounded-md border border-black/[0.06] object-cover dark:border-[#222326]"
                 />
               ) : (
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-[#141517] text-xs font-semibold text-[#FAF9F6] dark:bg-[#E2E4E9] dark:text-[#08090A]">
@@ -864,19 +864,19 @@ export default function FeedClient({
                 type="button"
                 whileTap={TAP_FEEDBACK}
                 onClick={() => openComposer('Need Help')}
-                className="flex flex-1 items-center justify-between px-1 py-1.5 text-left text-sm text-[#B2B7C0] transition-colors hover:text-[#FAF9F6] cursor-pointer"
+                className="flex flex-1 items-center justify-between px-1 py-1.5 text-left text-sm text-[#52565E] transition-colors hover:text-[#141517] cursor-pointer dark:text-[#B2B7C0] dark:hover:text-[#FAF9F6]"
               >
                 <span>
                   Share a build, ask for circuit help, or recruit for a hackathon...
                 </span>
-                <PenSquare className="ml-2 h-4 w-4 shrink-0 text-[#B2B7C0]" />
+                <PenSquare className="ml-2 h-4 w-4 shrink-0 text-[#52565E] dark:text-[#B2B7C0]" />
               </m.button>
             </div>
           </div>
 
           {/* Mobile Horizontal Category Tabs */}
           <div
-            className="flex lg:hidden items-center gap-4 overflow-x-auto border-b border-white/[0.08] pb-2"
+            className="flex lg:hidden items-center gap-4 overflow-x-auto border-b border-black/[0.06] pb-2 dark:border-white/[0.08]"
             role="tablist"
             aria-label="Filter posts by category"
           >
@@ -894,19 +894,19 @@ export default function FeedClient({
                   }}
                   className={`relative inline-flex shrink-0 items-center gap-1.5 pb-1.5 text-xs font-medium transition-colors cursor-pointer ${
                     active
-                      ? 'text-[#FAF9F6]'
-                      : 'text-[#B2B7C0] hover:text-[#FAF9F6]'
+                      ? 'text-[#141517] dark:text-[#FAF9F6]'
+                      : 'text-[#52565E] hover:text-[#141517] dark:text-[#B2B7C0] dark:hover:text-[#FAF9F6]'
                   }`}
                 >
                   <span>{category}</span>
-                  <span className="font-mono text-[11px] tabular-nums text-[#B2B7C0]">
+                  <span className="font-mono text-[11px] tabular-nums text-[#52565E] dark:text-[#B2B7C0]">
                     {categoryCounts[category]}
                   </span>
                   {active && (
                     <m.span
                       layoutId="feed-mobile-tab"
                       transition={APPLE_SPRING}
-                      className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#FAF9F6]"
+                      className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#141517] dark:bg-[#FAF9F6]"
                     />
                   )}
                 </m.button>
@@ -973,7 +973,7 @@ export default function FeedClient({
                   <button
                     type="button"
                     onClick={() => setVisibleCount((prev) => prev + 15)}
-                    className="rounded-md border border-white/[0.1] bg-white/[0.04] px-4 py-2 text-xs font-medium text-[#FAF9F6] transition-colors hover:bg-white/[0.08] cursor-pointer"
+                    className="rounded-md border border-black/[0.06] bg-[#F4F3EF] px-4 py-2 text-xs font-medium text-[#141517] transition-colors hover:bg-[#EAE8E1] cursor-pointer dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-[#FAF9F6] dark:hover:bg-white/[0.08]"
                   >
                     Load more posts ({filteredPosts.length - visibleCount} remaining)
                   </button>

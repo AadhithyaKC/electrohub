@@ -417,7 +417,7 @@ function PostCard({
                     setEditCommentText(e.target.value);
                     if (editCommentError) setEditCommentError('');
                   }}
-                  className="min-w-0 flex-1 rounded-md border border-[#222326] bg-[#08090A] px-2.5 py-1.5 text-xs text-[#F7F8F8] focus:border-[#3B82F6] focus:outline-none"
+                  className="min-w-0 flex-1 rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-2.5 py-1.5 text-xs text-[#141517] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8]"
                 />
                 <button
                   type="button"
@@ -426,7 +426,7 @@ function PostCard({
                     setEditCommentText('');
                     setEditCommentError('');
                   }}
-                  className="rounded-md px-2 py-1 text-[11px] font-medium text-[#B2B7C0] hover:text-[#FAF9F6] cursor-pointer"
+                  className="rounded-md px-2 py-1 text-[11px] font-medium text-[#52565E] hover:text-[#141517] cursor-pointer dark:text-[#B2B7C0] dark:hover:text-[#FAF9F6]"
                 >
                   Cancel
                 </button>
@@ -434,7 +434,7 @@ function PostCard({
                   type="submit"
                   whileTap={TAP_FEEDBACK}
                   disabled={savingCommentEdit || !editCommentText.trim()}
-                  className="rounded-md bg-[#E2E4E9] px-2.5 py-1 text-[11px] font-medium text-[#08090A] hover:bg-white disabled:opacity-50 cursor-pointer"
+                  className="rounded-md bg-[#141517] px-2.5 py-1 text-[11px] font-medium text-[#FAF9F6] hover:bg-[#2A2C30] disabled:opacity-50 cursor-pointer dark:bg-[#E2E4E9] dark:text-[#08090A] dark:hover:bg-white"
                 >
                   {savingCommentEdit ? 'Saving...' : 'Save'}
                 </m.button>
@@ -505,7 +505,7 @@ function PostCard({
             )}
 
             {comment.isEdited && (
-              <span className="text-[10px] italic text-[#B2B7C0]">
+              <span className="text-[10px] italic text-[#52565E] dark:text-[#B2B7C0]">
                 edited
               </span>
             )}
@@ -520,7 +520,7 @@ function PostCard({
                   setEditCommentText(comment.content);
                   setEditingCommentId(comment.id);
                 }}
-                className="inline-flex items-center gap-1 text-[11px] font-medium text-[#B2B7C0] transition-colors hover:text-[#FAF9F6] cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11px] font-medium text-[#52565E] transition-colors hover:text-[#141517] cursor-pointer dark:text-[#B2B7C0] dark:hover:text-[#FAF9F6]"
               >
                 <Edit3 className="h-3 w-3" />
                 <span>Edit</span>
@@ -543,7 +543,7 @@ function PostCard({
                   <button
                     type="button"
                     onClick={() => setConfirmDeleteCommentId(null)}
-                    className="text-[#B2B7C0] hover:text-[#FAF9F6] cursor-pointer"
+                    className="text-[#52565E] hover:text-[#141517] cursor-pointer dark:text-[#B2B7C0] dark:hover:text-[#FAF9F6]"
                   >
                     Cancel
                   </button>
@@ -635,7 +635,7 @@ function PostCard({
 
   return (
     <>
-      <article className="min-w-0 rounded-lg px-1 py-5 sm:px-2 transition-colors duration-150 hover:bg-white/[0.015]">
+      <article className="min-w-0 rounded-lg px-1 py-5 sm:px-2 transition-colors duration-150 hover:bg-black/[0.02] dark:hover:bg-white/[0.015]">
         {/* Author + Category Header */}
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex items-center gap-3">
@@ -656,7 +656,7 @@ function PostCard({
                     className="h-9 w-9 rounded-md border border-[#222326] object-cover"
                   />
                 ) : (
-                  <span className="flex h-9 w-9 items-center justify-center rounded-md bg-[#1C1E22] text-xs font-semibold text-[#FAF9F6] ring-1 ring-white/15">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-md bg-[#141517] text-xs font-semibold text-[#FAF9F6] ring-1 ring-black/10 dark:bg-[#1C1E22] dark:ring-white/15">
                     {post.authorInitials}
                   </span>
                 )}
@@ -682,7 +682,7 @@ function PostCard({
                 {post.authorId ? (
                   <Link
                     href={`/profile?id=${post.authorId}`}
-                    className="text-sm font-semibold text-[#F7F8F8] transition-colors hover:text-white hover:underline"
+                    className="text-sm font-semibold text-[#141517] transition-colors hover:text-black hover:underline dark:text-[#F7F8F8] dark:hover:text-white"
                   >
                     {post.authorName}
                   </Link>
@@ -698,7 +698,7 @@ function PostCard({
                     className={`inline-flex items-center gap-1 text-[11px] font-medium transition-colors cursor-pointer ${
                       isRequestSent
                         ? 'animate-pop text-emerald-400'
-                        : 'text-[#B2B7C0] hover:text-[#FAF9F6]'
+                        : 'text-[#52565E] hover:text-[#141517] dark:text-[#B2B7C0] dark:hover:text-[#FAF9F6]'
                     }`}
                   >
                     {isRequestSent ? (
@@ -725,7 +725,7 @@ function PostCard({
                   </span>
                 )}
                 {post.isPinned && (
-                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#B2B7C0]">
+                  <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[#52565E] dark:text-[#B2B7C0]">
                     <Pin className="h-3 w-3" />
                     Pinned
                   </span>
@@ -737,14 +737,14 @@ function PostCard({
                   </span>
                 )}
               </div>
-              <p className="text-xs text-[#B2B7C0]">
+              <p className="text-xs text-[#52565E] dark:text-[#B2B7C0]">
                 {post.authorRole} · {post.timestamp}
               </p>
             </div>
           </div>
 
           <div className="relative flex items-center gap-2.5">
-            <span className="text-[11px] font-medium text-[#60A5FA]">
+            <span className="text-[11px] font-medium text-[#2563EB] dark:text-[#60A5FA]">
               {post.category}
             </span>
 
@@ -775,7 +775,7 @@ function PostCard({
                   initial="initial"
                   animate="animate"
                   exit="exit"
-                  className="absolute top-8 right-0 z-30 w-40 origin-top-right rounded-lg border border-white/[0.12] bg-[#0B0B0E]/95 p-1 shadow-xl backdrop-blur-md"
+                  className="absolute top-8 right-0 z-30 w-40 origin-top-right rounded-lg border border-[#E6E4DD] bg-[#FFFFFF]/95 p-1 shadow-xl backdrop-blur-md dark:border-white/[0.12] dark:bg-[#0B0B0E]/95"
                   onMouseLeave={() => setMenuOpen(false)}
                 >
                 {isOwnPost && !post.isLocked && onEditPost && (
@@ -929,7 +929,7 @@ function PostCard({
             {post.tags.map((tag) => (
               <span
                 key={tag}
-                className="font-mono text-[11px] font-medium text-[#B2B7C0]"
+                className="font-mono text-[11px] font-medium text-[#52565E] dark:text-[#B2B7C0]"
               >
                 #{tag}
               </span>
@@ -1299,7 +1299,7 @@ function PostCard({
               initial="initial"
               animate="animate"
               exit="exit"
-              className="w-full max-w-sm rounded-2xl border border-white/[0.12] bg-[#0B0B0E]/95 p-5 shadow-2xl backdrop-blur-md"
+              className="w-full max-w-sm rounded-2xl border border-[#E6E4DD] bg-[#FFFFFF]/95 p-5 shadow-2xl backdrop-blur-md dark:border-white/[0.12] dark:bg-[#0B0B0E]/95"
               onClick={(e) => e.stopPropagation()}
             >
             <div className="flex items-center justify-between border-b border-[#E6E4DD] pb-3 dark:border-[#222326]">
@@ -1486,13 +1486,13 @@ function PostCard({
               initial="initial"
               animate="animate"
               exit="exit"
-              className="w-full max-w-sm rounded-2xl border border-white/[0.12] bg-[#0B0B0E]/95 p-5 shadow-2xl backdrop-blur-md"
+              className="w-full max-w-sm rounded-2xl border border-[#E6E4DD] bg-[#FFFFFF]/95 p-5 shadow-2xl backdrop-blur-md dark:border-white/[0.12] dark:bg-[#0B0B0E]/95"
               onClick={(e) => e.stopPropagation()}
             >
-            <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+            <div className="flex items-center justify-between border-b border-[#E6E4DD] pb-3 dark:border-white/[0.08]">
               <div className="flex items-center gap-2">
                 <Trash2 className="h-4 w-4 text-rose-400" />
-                <h3 className="text-sm font-semibold text-[#FAF9F6]">
+                <h3 className="text-sm font-semibold text-[#141517] dark:text-[#FAF9F6]">
                   Are you sure?
                 </h3>
               </div>
@@ -1502,15 +1502,15 @@ function PostCard({
                   setDeleteConfirmOpen(false);
                 }}
                 aria-label="Close delete confirmation"
-                className="rounded-md p-1 text-[#B2B7C0] hover:bg-white/[0.06] hover:text-[#FAF9F6] cursor-pointer"
+                className="rounded-md p-1 text-[#52565E] hover:bg-black/[0.05] hover:text-[#141517] cursor-pointer dark:text-[#B2B7C0] dark:hover:bg-white/[0.06] dark:hover:text-[#FAF9F6]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <p className="mt-3.5 text-xs leading-relaxed text-[#B2B7C0]">
+            <p className="mt-3.5 text-xs leading-relaxed text-[#52565E] dark:text-[#B2B7C0]">
               This will permanently delete{' '}
-              <span className="font-medium text-[#FAF9F6]">
+              <span className="font-medium text-[#141517] dark:text-[#FAF9F6]">
                 &ldquo;{post.title}&rdquo;
               </span>{' '}
               and all its comments. This action cannot be undone.
@@ -1522,7 +1522,7 @@ function PostCard({
                 onClick={() => {
                   setDeleteConfirmOpen(false);
                 }}
-                className="rounded-md border border-white/[0.1] bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-[#FAF9F6] transition-colors hover:bg-white/[0.08] cursor-pointer"
+                className="rounded-md border border-[#E6E4DD] bg-[#F4F3EF] px-3 py-1.5 text-xs font-medium text-[#141517] transition-colors hover:bg-[#EAE8E1] cursor-pointer dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-[#FAF9F6] dark:hover:bg-white/[0.08]"
               >
                 Cancel
               </button>

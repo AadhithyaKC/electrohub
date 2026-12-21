@@ -182,23 +182,23 @@ export default function ResetPasswordPage() {
 
   return (
     <div className="mx-auto flex min-h-[calc(100vh-3.5rem)] max-w-md items-center px-4 py-10">
-      <div className="w-full rounded-xl border border-[#222326] bg-[#101113]/90 p-6 shadow-xl backdrop-blur-md">
+      <div className="w-full rounded-xl border border-[#E6E4DD] bg-[#FFFFFF]/95 p-6 shadow-xl backdrop-blur-md dark:border-[#222326] dark:bg-[#101113]/90">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#E2E4E9] text-[#08090A]">
+          <div className="flex h-8 w-8 items-center justify-center rounded-md bg-[#141517] text-[#FAF9F6] dark:bg-[#E2E4E9] dark:text-[#08090A]">
             <Cpu className="h-4 w-4" />
           </div>
           <div>
-            <h1 className="text-base font-semibold tracking-tight text-[#FAF9F6]">
+            <h1 className="text-base font-semibold tracking-tight text-[#141517] dark:text-[#FAF9F6]">
               Set new password
             </h1>
-            <p className="text-xs text-[#B2B7C0]">
+            <p className="text-xs text-[#52565E] dark:text-[#B2B7C0]">
               Choose a new password for your Electrohub account.
             </p>
           </div>
         </div>
 
         {verifying ? (
-          <div className="mt-5 py-6 text-center text-xs text-[#B2B7C0]">
+          <div className="mt-5 py-6 text-center text-xs text-[#52565E] dark:text-[#B2B7C0]">
             Verifying reset link...
           </div>
         ) : !hasSession ? (
@@ -209,7 +209,7 @@ export default function ResetPasswordPage() {
             </p>
             <Link
               href="/login?mode=forgot"
-              className="inline-flex w-full items-center justify-center rounded-md bg-[#E2E4E9] px-4 py-2.5 text-xs font-semibold text-[#08090A] transition-colors hover:bg-white"
+              className="inline-flex w-full items-center justify-center rounded-md bg-[#141517] px-4 py-2.5 text-xs font-semibold text-[#FAF9F6] transition-colors hover:bg-[#2A2C30] dark:bg-[#E2E4E9] dark:text-[#08090A] dark:hover:bg-white"
             >
               Request New Reset Link
             </Link>
@@ -229,7 +229,7 @@ export default function ResetPasswordPage() {
             <div>
               <label
                 htmlFor="reset-new-password"
-                className="block text-xs font-medium text-[#B2B7C0]"
+                className="block text-xs font-medium text-[#52565E] dark:text-[#B2B7C0]"
               >
                 New Password
               </label>
@@ -241,14 +241,14 @@ export default function ResetPasswordPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="At least 6 characters"
-                className="mt-1 w-full rounded-md border border-[#222326] bg-[#08090A] px-3 py-2 text-sm text-[#F7F8F8] placeholder-[#6E7075] focus:border-[#3B82F6] focus:outline-none"
+                className="mt-1 w-full rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141517] placeholder-[#6E7075] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8] dark:placeholder-[#6E7075]"
               />
             </div>
 
             <div>
               <label
                 htmlFor="reset-confirm-password"
-                className="block text-xs font-medium text-[#B2B7C0]"
+                className="block text-xs font-medium text-[#52565E] dark:text-[#B2B7C0]"
               >
                 Confirm Password
               </label>
@@ -260,7 +260,7 @@ export default function ResetPasswordPage() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Re-enter password"
-                className="mt-1 w-full rounded-md border border-[#222326] bg-[#08090A] px-3 py-2 text-sm text-[#F7F8F8] placeholder-[#6E7075] focus:border-[#3B82F6] focus:outline-none"
+                className="mt-1 w-full rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-3 py-2 text-sm text-[#141517] placeholder-[#6E7075] focus:border-[#3B82F6] focus:outline-none dark:border-[#222326] dark:bg-[#08090A] dark:text-[#F7F8F8] dark:placeholder-[#6E7075]"
               />
             </div>
 
@@ -273,7 +273,7 @@ export default function ResetPasswordPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#E2E4E9] px-4 py-2.5 text-xs font-semibold text-[#08090A] transition-colors hover:bg-white disabled:opacity-50 cursor-pointer"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-[#141517] px-4 py-2.5 text-xs font-semibold text-[#FAF9F6] transition-colors hover:bg-[#2A2C30] disabled:opacity-50 cursor-pointer dark:bg-[#E2E4E9] dark:text-[#08090A] dark:hover:bg-white"
             >
               <KeyRound className="h-3.5 w-3.5" />
               <span>{submitting ? 'Updating...' : 'Update Password'}</span>
@@ -282,7 +282,7 @@ export default function ResetPasswordPage() {
             <div className="text-center">
               <Link
                 href="/login"
-                className="text-xs font-medium text-[#B2B7C0] hover:text-[#FAF9F6]"
+                className="text-xs font-medium text-[#52565E] hover:text-[#141517] dark:text-[#B2B7C0] dark:hover:text-[#FAF9F6]"
               >
                 Back to Log in
               </Link>

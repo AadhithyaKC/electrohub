@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import { cookies } from 'next/headers';
+import { connection } from 'next/server';
 import ProfileClient, {
   type ConnectionItem,
   type ProfileInitialData,
@@ -36,6 +37,7 @@ async function ProfileServer({
 }: {
   searchParams: Promise<{ id?: string }>;
 }) {
+  await connection();
   const [resolvedParams, cookieStore] = await Promise.all([
     searchParams,
     cookies(),
@@ -282,20 +284,20 @@ async function ProfileServer({
 function ProfileShellFallback() {
   return (
     <div className="w-full px-4 py-6 sm:px-6 lg:px-8">
-      <div className="border-b border-white/[0.08] pb-6 text-center">
-        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#FAF9F6]">
+      <div className="border-b border-[#E6E4DD] pb-6 text-center dark:border-white/[0.08]">
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#141517] dark:text-[#FAF9F6]">
           Profile &amp; Insights
         </h1>
       </div>
       <div className="mt-6 grid grid-cols-1 gap-6 xl:grid-cols-[360px_minmax(0,1fr)]">
-        <div className="mx-auto h-[470px] w-full max-w-[360px] animate-pulse rounded-[22px] bg-white/[0.04]" />
+        <div className="mx-auto h-[470px] w-full max-w-[360px] animate-pulse rounded-[22px] bg-black/[0.05] dark:bg-white/[0.04]" />
         <div className="space-y-5">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="h-20 animate-pulse rounded-lg bg-white/[0.04]" />
-            <div className="h-20 animate-pulse rounded-lg bg-white/[0.04]" />
-            <div className="h-20 animate-pulse rounded-lg bg-white/[0.04]" />
+            <div className="h-20 animate-pulse rounded-lg bg-black/[0.05] dark:bg-white/[0.04]" />
+            <div className="h-20 animate-pulse rounded-lg bg-black/[0.05] dark:bg-white/[0.04]" />
+            <div className="h-20 animate-pulse rounded-lg bg-black/[0.05] dark:bg-white/[0.04]" />
           </div>
-          <div className="h-64 animate-pulse rounded-lg bg-white/[0.04]" />
+          <div className="h-64 animate-pulse rounded-lg bg-black/[0.05] dark:bg-white/[0.04]" />
         </div>
       </div>
     </div>

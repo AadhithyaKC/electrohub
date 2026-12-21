@@ -142,6 +142,7 @@ export default function WeeklyVelocityChart({
     const n = Math.max(1, list.length);
     const maxH = 3.5;
 
+    const isDark = document.documentElement.classList.contains('dark');
     ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
     ctx.clearRect(0, 0, s.width, s.height);
 
@@ -154,7 +155,9 @@ export default function WeeklyVelocityChart({
 
     // Subtle horizontal grid lines
     const gridRows = 4;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+    ctx.strokeStyle = isDark
+      ? 'rgba(255, 255, 255, 0.08)'
+      : 'rgba(20, 21, 23, 0.09)';
     ctx.lineWidth = 1;
     for (let g = 0; g <= gridRows; g++) {
       const gy = (g / gridRows) * maxH;
@@ -183,11 +186,13 @@ export default function WeeklyVelocityChart({
       const z1 = barDepth / 2;
       const h = bar.height;
 
-      const rgb =
+      const rgb: Rgb =
         bar.idx === s.hovered
           ? BASE_HOVER
           : bar.total === 0
-          ? BASE_ZERO
+          ? isDark
+            ? BASE_ZERO
+            : [220, 223, 228]
           : BASE_ACTIVE;
 
       const faces: { points: [number, number][]; factor: number; isFront?: boolean }[] = [];
@@ -224,17 +229,27 @@ export default function WeeklyVelocityChart({
         drawPolygon(ctx, face.points);
         ctx.fillStyle = shade(rgb, face.factor);
         ctx.fill();
-        ctx.strokeStyle =
-          bar.total === 0
+        ctx.strokeStyle = isDark
+          ? bar.total === 0
             ? 'rgba(255, 255, 255, 0.15)'
-            : 'rgba(255, 255, 255, 0.2)';
+            : 'rgba(255, 255, 255, 0.2)'
+          : bar.total === 0
+          ? 'rgba(20, 21, 23, 0.14)'
+          : 'rgba(20, 21, 23, 0.16)';
         ctx.lineWidth = 0.85;
         ctx.stroke();
       }
 
       // Week label below bar
       const [lx, ly] = proj(x0 + barWidth / 2, -0.35, z1);
-      ctx.fillStyle = bar.idx === s.hovered ? '#FAF9F6' : '#B2B7C0';
+      ctx.fillStyle =
+        bar.idx === s.hovered
+          ? isDark
+            ? '#FAF9F6'
+            : '#141517'
+          : isDark
+          ? '#B2B7C0'
+          : '#52565E';
       ctx.font = '10px ui-monospace, SFMono-Regular, Menlo, monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
@@ -306,7 +321,15 @@ export default function WeeklyVelocityChart({
       draw();
     });
     ro.observe(canvas);
+    const themeObserver = new MutationObserver(() => {
+      draw();
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['class'],
+    });
     return () => {
+      themeObserver.disconnect();
       ro.disconnect();
       cancelAnimationFrame(s.raf);
     };
@@ -416,14 +439,14 @@ export default function WeeklyVelocityChart({
   return (
     <div
       className={cn(
-        'flex flex-col justify-between border-t border-white/[0.08] pt-6 pb-2 select-none xl:border-t-0 xl:border-l xl:pt-2 xl:pl-6',
+        'flex flex-col justify-between border-t border-[#E6E4DD] pt-6 pb-2 select-none xl:border-t-0 xl:border-l xl:pt-2 xl:pl-6 dark:border-white/[0.08]',
         className
       )}
     >
       <div className="flex items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <BarChart3 className="h-4 w-4 text-[#3B82F6]" />
-          <h2 className="text-sm font-semibold text-[#F7F8F8]">
+          <h2 className="text-sm font-semibold text-[#141517] dark:text-[#F7F8F8]">
             Weekly Velocity
           </h2>
         </div>
@@ -431,7 +454,7 @@ export default function WeeklyVelocityChart({
         <button
           type="button"
           onClick={toggleView}
-          className="rounded-md border border-white/[0.08] bg-white/[0.04] px-2.5 py-1 font-mono text-[11px] text-zinc-300 transition-colors hover:bg-white/[0.08] hover:text-[#FAF9F6] cursor-pointer"
+          className="rounded-md border border-[#E6E4DD] bg-[#FFFFFF] px-2.5 py-1 font-mono text-[11px] text-[#52565E] transition-colors hover:bg-[#F4F3EF] hover:text-[#141517] cursor-pointer dark:border-white/[0.08] dark:bg-white/[0.04] dark:text-zinc-300 dark:hover:bg-white/[0.08] dark:hover:text-[#FAF9F6]"
         >
           {flat ? '3D Bars' : '2D Bars'}
         </button>
@@ -466,13 +489,13 @@ export default function WeeklyVelocityChart({
         />
       </div>
 
-      <div className="mt-2 flex min-h-5 items-center justify-between gap-3 font-mono text-[11px] text-zinc-300">
+      <div className="mt-2 flex min-h-5 items-center justify-between gap-3 font-mono text-[11px] text-[#52565E] dark:text-zinc-300">
         <span>
           {activeBar
             ? `W${activeBar.idx + 1} · ${activeBar.posts} posts, ${activeBar.replies} replies`
             : 'Drag to orbit · Hover to inspect'}
         </span>
-        <span className="text-[10px] text-[#B2B7C0]">posts + replies</span>
+        <span className="text-[10px] text-[#6E7075] dark:text-[#B2B7C0]">posts + replies</span>
       </div>
     </div>
   );

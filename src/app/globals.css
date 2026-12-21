@@ -49,11 +49,29 @@
 }
 
 html {
+  color-scheme: light;
+}
+
+html.dark {
   color-scheme: dark;
 }
 
 body {
   position: relative;
+  background-color: #faf9f6;
+  background-image:
+    radial-gradient(ellipse 75% 50% at 15% 0%, rgba(59, 130, 246, 0.045), transparent 62%),
+    radial-gradient(ellipse 115% 105% at 50% 45%, transparent 58%, rgba(20, 21, 23, 0.035) 100%),
+    linear-gradient(180deg, #faf9f6 0%, #f4f3ef 100%);
+  background-attachment: fixed;
+  color: #141517;
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system,
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+html.dark body {
   background-color: #111214;
   background-image:
     radial-gradient(ellipse 75% 50% at 15% 0%, rgba(255, 255, 255, 0.03), transparent 62%),
@@ -61,10 +79,6 @@ body {
     linear-gradient(180deg, #131416 0%, #0f1012 100%);
   background-attachment: fixed;
   color: #eeeef0;
-  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system,
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
 }
 
 body::before {
@@ -82,6 +96,13 @@ body::before {
 
 select,
 option {
+  background-color: #ffffff;
+  color: #141517;
+  color-scheme: light;
+}
+
+html.dark select,
+html.dark option {
   background-color: #1c1d1f;
   color: #eeeef0;
   color-scheme: dark;

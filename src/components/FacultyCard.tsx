@@ -63,7 +63,7 @@ export default function FacultyCard({
   };
 
   return (
-    <article className="flex h-full flex-col justify-between rounded-lg border-t border-white/[0.08] px-1 pt-5 pb-2 transition-colors duration-150 hover:bg-white/[0.015]">
+    <article className="flex h-full flex-col justify-between rounded-lg border-t border-[#E6E4DD] px-1 pt-5 pb-2 transition-colors duration-150 hover:bg-black/[0.02] dark:border-white/[0.08] dark:hover:bg-white/[0.015]">
       <div>
         {/* Faculty Identity */}
         <div className="flex items-start gap-3.5">
@@ -123,7 +123,7 @@ export default function FacultyCard({
               <span
                 key={tag}
                 className={`text-[11px] font-medium ${
-                  isMatched ? 'text-[#60A5FA]' : 'text-[#B2B7C0]'
+                  isMatched ? 'text-[#2563EB] dark:text-[#60A5FA]' : 'text-[#52565E] dark:text-[#B2B7C0]'
                 }`}
               >
                 #{tag}

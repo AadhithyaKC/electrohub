@@ -83,20 +83,20 @@ export default function AttachmentUploadField({
               disabled={disabled}
               whileTap={TAP_FEEDBACK}
               onClick={handleOpen}
-              className={`inline-flex items-center gap-1.5 rounded-lg border border-white/[0.1] bg-white/[0.04] font-medium text-[#FAF9F6] transition-colors hover:border-white/[0.18] hover:bg-white/[0.08] disabled:opacity-50 cursor-pointer ${
+              className={`inline-flex items-center gap-1.5 rounded-lg border border-[#E6E4DD] bg-[#FFFFFF] font-medium text-[#141517] transition-colors hover:border-[#D4D1C8] hover:bg-[#F4F3EF] disabled:opacity-50 cursor-pointer dark:border-white/[0.1] dark:bg-white/[0.04] dark:text-[#FAF9F6] dark:hover:border-white/[0.18] dark:hover:bg-white/[0.08] ${
                 compact ? 'px-2.5 py-1.5 text-[11px]' : 'px-3 py-1.5 text-xs'
               }`}
             >
               <Upload
                 className={
                   compact
-                    ? 'h-3 w-3 text-[#B2B7C0]'
-                    : 'h-3.5 w-3.5 text-[#B2B7C0]'
+                    ? 'h-3 w-3 text-[#52565E] dark:text-[#B2B7C0]'
+                    : 'h-3.5 w-3.5 text-[#52565E] dark:text-[#B2B7C0]'
                 }
               />
               <span>{buttonLabel}</span>
               {attachedCount > 0 && (
-                <span className="rounded bg-white/[0.12] px-1.5 py-0.5 font-mono text-[10px] text-[#FAF9F6]">
+                <span className="rounded bg-[#F4F3EF] px-1.5 py-0.5 font-mono text-[10px] text-[#141517] dark:bg-white/[0.12] dark:text-[#FAF9F6]">
                   {attachedCount}
                 </span>
               )}
@@ -120,14 +120,14 @@ export default function AttachmentUploadField({
         >
           <div className="space-y-1.5 pt-0.5">
             <div className="flex items-center justify-between">
-              <span className="text-[11px] font-medium text-[#B2B7C0]">
+              <span className="text-[11px] font-medium text-[#52565E] dark:text-[#B2B7C0]">
                 Attach files (.docx, .pdf, .jpg, .png · 5 MB total)
               </span>
               <button
                 type="button"
                 tabIndex={expanded ? 0 : -1}
                 onClick={() => setExpanded(false)}
-                className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium text-[#B2B7C0] transition-colors hover:text-[#FAF9F6] cursor-pointer"
+                className="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-medium text-[#52565E] transition-colors hover:text-[#141517] cursor-pointer dark:text-[#B2B7C0] dark:hover:text-[#FAF9F6]"
               >
                 <ChevronUp className="h-3 w-3" />
                 <span>Hide</span>

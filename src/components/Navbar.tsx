@@ -4,7 +4,9 @@ import { useState } from 'react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { Cpu, LogIn, Menu } from 'lucide-react';
+import SwitchButton from '@/components/SwitchButton';
 import { useAuth } from '@/context/AuthContext';
+import { STORAGE_KEYS } from '@/data/mockData';
 
 const NavigationDrawer = dynamic(
   () => import('@/components/NavigationDrawer'),
@@ -50,21 +52,32 @@ export default function Navbar() {
             </Link>
           </div>
 
-          {/* Top-Right: Single Log in Action when signed out */}
-          {!isAuthenticated && (
-            <div className="flex items-center">
+          {/* Top-Right: Theme Toggle + Log in Action when signed out */}
+          <div className="flex items-center gap-2">
+            <SwitchButton
+              size="sm"
+              showLabel={true}
+              onThemeChange={(nextTheme) => {
+                try {
+                  window.localStorage.setItem(STORAGE_KEYS.theme, nextTheme);
+                } catch {
+                  // Ignore storage errors
+                }
+              }}
+            />
+            {!isAuthenticated && (
               <button
                 type="button"
                 onClick={() => {
                   openLoginModal();
                 }}
-                className="inline-flex items-center gap-1.5 rounded-md bg-[#141517] px-3 py-1.5 text-xs font-medium text-[#FAF9F6] transition-colors hover:bg-[#2A2C30] active:scale-[0.97] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] dark:bg-[#E2E4E9] dark:text-[#08090A] dark:hover:bg-[#FFFFFF]"
+                className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#141517] px-3 text-xs font-medium text-[#FAF9F6] transition-colors hover:bg-[#2A2C30] active:scale-[0.97] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#3B82F6] dark:bg-[#E2E4E9] dark:text-[#08090A] dark:hover:bg-[#FFFFFF]"
               >
                 <LogIn className="h-3.5 w-3.5" />
                 <span>Log in</span>
               </button>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </header>
 
