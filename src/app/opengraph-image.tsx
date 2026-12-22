@@ -1,4 +1,5 @@
 import { ImageResponse } from 'next/og';
+import { FEATURE_FLAGS } from '@/lib/features';
 
 export const alt = 'Electrohub — ECE & Engineering Club Community';
 export const size = {
@@ -140,7 +141,11 @@ export default function Image() {
           }}
         >
           <div style={{ display: 'flex', gap: '12px' }}>
-            {['Community Feed', 'Events & Hackathons', 'Faculty Finder'].map(
+            {[
+              'Community Feed',
+              'Events & Hackathons',
+              FEATURE_FLAGS.facultyMatch ? 'Faculty Finder' : 'Leaderboard',
+            ].map(
               (label) => (
                 <div
                   key={label}

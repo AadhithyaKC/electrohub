@@ -1,6 +1,8 @@
 import { Suspense } from 'react';
 import { io } from 'next/cache';
+import { redirect } from 'next/navigation';
 import FacultyMatchClient from '@/components/FacultyMatchClient';
+import { FEATURE_FLAGS } from '@/lib/features';
 import type { FacultyMember, TechDomain } from '@/data/mockData';
 import { matchFacultyProblemsFromList } from '@/lib/facultyMatcher';
 import { createClient } from '@/lib/supabase/server';
@@ -98,6 +100,9 @@ async function FacultyMatchServer() {
 }
 
 export default function FacultyMatchPage() {
+  if (!FEATURE_FLAGS.facultyMatch) {
+    redirect('/');
+  }
   return (
     <Suspense
       fallback={

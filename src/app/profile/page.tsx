@@ -15,6 +15,7 @@ import {
   type TechDomain,
 } from '@/data/mockData';
 import { formatRelativeTimestamp } from '@/lib/supabase/feed';
+import { FEATURE_FLAGS } from '@/lib/features';
 import { createClient } from '@/lib/supabase/server';
 import { isValidUuid } from '@/lib/urlValidation';
 
@@ -98,7 +99,7 @@ async function ProfileServer({
       .from('event_registrations')
       .select('event:events(id, title, date_label, venue)')
       .eq('user_id', targetUserId),
-    isOwnProfile
+    FEATURE_FLAGS.facultyMatch && isOwnProfile
       ? supabase
           .from('faculty_inquiries')
           .select('faculty:faculty(id, name, lab_location, office_hours, email)')

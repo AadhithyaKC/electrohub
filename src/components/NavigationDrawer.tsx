@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import AttachmentUploadField from '@/components/AttachmentUploadField';
 import { useAuth } from '@/context/AuthContext';
+import { FEATURE_FLAGS } from '@/lib/features';
 import {
   DEFAULT_STUDENT_PROFILE,
   STORAGE_KEYS,
@@ -43,7 +44,9 @@ interface NavigationDrawerProps {
 const MAIN_ROUTES = [
   { href: '/', label: 'Community Feed', icon: MessageSquare },
   { href: '/events', label: 'Events & Hackathons', icon: CalendarDays },
-  { href: '/faculty-match', label: 'Faculty Finder', icon: GraduationCap },
+  ...(FEATURE_FLAGS.facultyMatch
+    ? [{ href: '/faculty-match', label: 'Faculty Finder', icon: GraduationCap }]
+    : []),
   { href: '/leaderboard', label: 'Leaderboard', icon: Trophy },
 ];
 

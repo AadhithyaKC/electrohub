@@ -13,6 +13,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import * as m from 'motion/react-m';
 import { APPLE_SPRING, TAP_FEEDBACK } from '@/lib/motion';
+import { FEATURE_FLAGS } from '@/lib/features';
 import {
   ArrowUpRight,
   BadgeCheck,
@@ -1448,30 +1449,32 @@ function ProfileContent({
                     />
                   )}
                 </m.button>
-                <m.button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === 'faculty'}
-                  whileTap={TAP_FEEDBACK}
-                  onClick={() => {
-                    setActiveTab('faculty');
-                  }}
-                  className={`relative inline-flex items-center gap-1.5 pb-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                    activeTab === 'faculty'
-                      ? 'text-[#141517] dark:text-[#FAF9F6]'
-                      : 'text-[#52565E] hover:text-[#141517] dark:text-[#B2B7C0] dark:hover:text-[#FAF9F6]'
-                  }`}
-                >
-                  <GraduationCap className="h-3.5 w-3.5" />
-                  <span>Saved Faculties ({myFaculty.length})</span>
-                  {activeTab === 'faculty' && (
-                    <m.span
-                      layoutId="profile-activity-tab"
-                      transition={APPLE_SPRING}
-                      className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#141517] dark:bg-[#FAF9F6]"
-                    />
-                  )}
-                </m.button>
+                {FEATURE_FLAGS.facultyMatch && (
+                  <m.button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTab === 'faculty'}
+                    whileTap={TAP_FEEDBACK}
+                    onClick={() => {
+                      setActiveTab('faculty');
+                    }}
+                    className={`relative inline-flex items-center gap-1.5 pb-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                      activeTab === 'faculty'
+                        ? 'text-[#141517] dark:text-[#FAF9F6]'
+                        : 'text-[#52565E] hover:text-[#141517] dark:text-[#B2B7C0] dark:hover:text-[#FAF9F6]'
+                    }`}
+                  >
+                    <GraduationCap className="h-3.5 w-3.5" />
+                    <span>Saved Faculties ({myFaculty.length})</span>
+                    {activeTab === 'faculty' && (
+                      <m.span
+                        layoutId="profile-activity-tab"
+                        transition={APPLE_SPRING}
+                        className="absolute right-0 bottom-0 left-0 h-0.5 rounded-full bg-[#141517] dark:bg-[#FAF9F6]"
+                      />
+                    )}
+                  </m.button>
+                )}
                 {isOwnProfile && (
                   <m.button
                     type="button"
@@ -1732,7 +1735,8 @@ function ProfileContent({
                   </p>
                 ))}
 
-              {activeTab === 'faculty' &&
+              {FEATURE_FLAGS.facultyMatch &&
+                activeTab === 'faculty' &&
                 (myFaculty.length > 0 ? (
                   myFaculty.map((fac) => (
                     <div
