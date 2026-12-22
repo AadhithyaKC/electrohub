@@ -911,7 +911,11 @@ function ProfileContent({
                     roughness={0.32}
                     glare={0.45}
                     enableTilt={!isEditing}
-                    statusColor={roleTheme.statusColor}
+                    statusColor={
+                      !isDark && profileRole === 'member'
+                        ? '#52525b'
+                        : roleTheme.statusColor
+                    }
                     width={360}
                     height={isEditing ? 540 : 470}
                     radius={22}

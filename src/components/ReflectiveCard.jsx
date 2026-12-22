@@ -18,16 +18,16 @@ const THEMES = {
     '--rc-rim-highlight': 'rgba(255, 255, 255, 0.1)'
   },
   light: {
-    '--rc-base': '#e7e7ea',
-    '--rc-shadow': '0 22px 44px -22px rgba(24, 24, 27, 0.3), 0 6px 16px -10px rgba(24, 24, 27, 0.16)',
-    '--rc-ink': '#18181b',
-    '--rc-muted': 'rgba(24, 24, 27, 0.6)',
-    '--rc-tile': 'linear-gradient(180deg, #ffffff 0%, #f6f6f8 100%)',
-    '--rc-tile-edge': 'rgba(24, 24, 27, 0.08)',
+    '--rc-base': '#f4f3ef',
+    '--rc-shadow': '0 24px 48px -18px rgba(20, 21, 23, 0.16), 0 8px 20px -10px rgba(20, 21, 23, 0.08)',
+    '--rc-ink': '#141517',
+    '--rc-muted': 'rgba(20, 21, 23, 0.62)',
+    '--rc-tile': 'linear-gradient(180deg, #ffffff 0%, #f2f1ec 100%)',
+    '--rc-tile-edge': 'rgba(20, 21, 23, 0.10)',
     '--rc-tile-highlight': 'rgba(255, 255, 255, 1)',
-    '--rc-tile-shadow': '0 4px 10px -5px rgba(24, 24, 27, 0.25)',
-    '--rc-rim': 'rgba(24, 24, 27, 0.08)',
-    '--rc-rim-highlight': 'rgba(255, 255, 255, 0.8)'
+    '--rc-tile-shadow': '0 4px 12px -4px rgba(20, 21, 23, 0.14), 0 1px 2px rgba(20, 21, 23, 0.06)',
+    '--rc-rim': 'rgba(20, 21, 23, 0.10)',
+    '--rc-rim-highlight': 'rgba(255, 255, 255, 0.95)'
   }
 };
 
