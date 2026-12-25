@@ -41,13 +41,13 @@ export default function SettingsPage() {
     let active = true;
     const supabase = createClient();
     supabase
-      .from('profiles')
-      .select('preferences')
+      .rpc('get_profile_private')
       .eq('id', user.id)
       .maybeSingle()
       .then(({ data }) => {
-        if (!active || !data?.preferences) return;
-        const remote = data.preferences as Partial<UserPreferences>;
+        const row = data as { preferences?: Partial<UserPreferences> } | null;
+        if (!active || !row?.preferences) return;
+        const remote = row.preferences;
         setPreferences((prev) => {
           const merged: UserPreferences = {
             theme: 'dark',

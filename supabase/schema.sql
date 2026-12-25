@@ -529,9 +529,40 @@ CREATE TRIGGER trg_comment_upvotes_count
 -- Views (Public Read Aggregates)
 -- ============================================================================
 
+-- Scoped count helpers so security_invoker views don't leak private event_registrations rows
+CREATE OR REPLACE FUNCTION public.count_event_registrations(p_event_id uuid)
+RETURNS integer
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT count(*)::integer
+  FROM public.event_registrations
+  WHERE event_id = p_event_id;
+$$;
+
+CREATE OR REPLACE FUNCTION public.count_user_events(p_user_id uuid)
+RETURNS integer
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT count(*)::integer
+  FROM public.event_registrations
+  WHERE user_id = p_user_id;
+$$;
+
+REVOKE ALL ON FUNCTION public.count_event_registrations(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.count_event_registrations(uuid) TO anon, authenticated;
+REVOKE ALL ON FUNCTION public.count_user_events(uuid) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.count_user_events(uuid) TO anon, authenticated;
+
 -- Exposes live registration counts and spots_left without leaking attendee user_ids
 DROP VIEW IF EXISTS public.events_with_counts;
-CREATE VIEW public.events_with_counts AS
+CREATE VIEW public.events_with_counts
+WITH (security_invoker = true) AS
 SELECT
   e.id,
   e.slug,
@@ -546,23 +577,19 @@ SELECT
   e.registration_deadline,
   e.team_size_limit,
   e.total_spots,
-  GREATEST(0, e.total_spots - coalesce(reg.cnt, 0))::int AS spots_left,
-  coalesce(reg.cnt, 0)::int AS registered_count,
+  GREATEST(0, e.total_spots - public.count_event_registrations(e.id))::int AS spots_left,
+  public.count_event_registrations(e.id)::int AS registered_count,
   e.description,
   e.tags,
   e.registration_url,
   e.status,
   e.created_by,
   e.created_at
-FROM public.events e
-LEFT JOIN (
-  SELECT event_id, count(*) AS cnt
-  FROM public.event_registrations
-  GROUP BY event_id
-) reg ON reg.event_id = e.id;
+FROM public.events e;
 
 -- Dynamic Contributor Leaderboard matching SCORE_WEIGHTS (25*posts + 10*replies + 5*upvotes + 40*events)
-CREATE OR REPLACE VIEW public.contributor_leaderboard AS
+CREATE OR REPLACE VIEW public.contributor_leaderboard
+WITH (security_invoker = true) AS
 SELECT
   p.id,
   p.display_name AS name,
@@ -574,12 +601,12 @@ SELECT
   coalesce(pc.cnt, 0)::int AS posts_created,
   coalesce(cc.cnt, 0)::int AS helpful_answers,
   coalesce(uc.cnt, 0)::int AS upvotes_received,
-  coalesce(ec.cnt, 0)::int AS events_attended,
+  public.count_user_events(p.id)::int AS events_attended,
   (
     coalesce(pc.cnt, 0) * 25 +
     coalesce(cc.cnt, 0) * 10 +
     coalesce(uc.cnt, 0) * 5 +
-    coalesce(ec.cnt, 0) * 40
+    public.count_user_events(p.id) * 40
   )::int AS points
 FROM public.profiles p
 LEFT JOIN (SELECT author_id, count(*) AS cnt FROM public.posts GROUP BY author_id) pc ON pc.author_id = p.id
@@ -590,16 +617,24 @@ LEFT JOIN (
   JOIN public.posts po ON po.id = pu.post_id
   GROUP BY po.author_id
 ) uc ON uc.author_id = p.id
-LEFT JOIN (SELECT user_id, count(*) AS cnt FROM public.event_registrations GROUP BY user_id) ec ON ec.user_id = p.id
 ORDER BY points DESC, p.created_at ASC;
 
--- Private profile view exposing email & preferences only to owner or admins
-CREATE OR REPLACE VIEW public.profile_private AS
-SELECT id, email, preferences
-FROM public.profiles
-WHERE id = auth.uid() OR public.is_admin();
+-- Private profile RPC exposing email & preferences only to owner or admins
+DROP VIEW IF EXISTS public.profile_private;
+CREATE OR REPLACE FUNCTION public.get_profile_private()
+RETURNS TABLE (id uuid, email text, preferences jsonb)
+LANGUAGE sql
+STABLE
+SECURITY DEFINER
+SET search_path = public
+AS $$
+  SELECT p.id, p.email, p.preferences
+  FROM public.profiles p
+  WHERE p.id = auth.uid() OR public.is_admin();
+$$;
 
-GRANT SELECT ON public.profile_private TO authenticated;
+REVOKE ALL ON FUNCTION public.get_profile_private() FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.get_profile_private() TO authenticated;
 GRANT SELECT ON public.events_with_counts TO anon, authenticated;
 GRANT SELECT ON public.contributor_leaderboard TO anon, authenticated;
 
@@ -659,8 +694,9 @@ GRANT SELECT ON
   public.contributor_leaderboard
 TO anon, authenticated;
 
+GRANT INSERT, UPDATE, DELETE ON public.profiles TO authenticated;
+
 GRANT SELECT, INSERT, UPDATE, DELETE ON
-  public.profiles,
   public.posts,
   public.comments,
   public.post_upvotes,

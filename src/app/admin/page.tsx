@@ -435,7 +435,7 @@ export default function AdminPage() {
               'id, display_name, roll_number, year_label, initials, avatar_color, avatar_url, role, primary_track'
             )
             .order('display_name', { ascending: true }),
-          supabase.from('profile_private').select('id, email'),
+          supabase.rpc('get_profile_private'),
           supabase
             .from('user_moderations')
             .select(
