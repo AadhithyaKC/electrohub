@@ -480,6 +480,27 @@ export default function WeeklyVelocityChart({
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
               toggleView();
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+              e.preventDefault();
+              if (bars.length === 0) return;
+              const cur = sim.current.hovered;
+              const next =
+                e.key === 'ArrowRight'
+                  ? cur < 0
+                    ? 0
+                    : Math.min(bars.length - 1, cur + 1)
+                  : cur < 0
+                  ? bars.length - 1
+                  : Math.max(0, cur - 1);
+              sim.current.hovered = next;
+              setHoveredIdx(next);
+              draw();
+            } else if (e.key === 'ArrowUp' && flat) {
+              e.preventDefault();
+              toggleView();
+            } else if (e.key === 'ArrowDown' && !flat) {
+              e.preventDefault();
+              toggleView();
             }
           }}
           className={cn(

@@ -768,7 +768,7 @@ export default function FeedClient({
           <p className="px-2.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-300">
             Channels
           </p>
-          <nav className="space-y-1" aria-label="Feed categories">
+          <nav className="space-y-1" aria-label="Feed categories" data-arrow-nav="vertical">
             {FILTER_OPTIONS.map(({ value, label, icon: Icon }) => {
               const active = activeFilter === value;
               return (

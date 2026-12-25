@@ -248,13 +248,15 @@ export default function EventsClient({
 
       {/* Filter Bar */}
       <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-b border-black/[0.06] pb-2.5 dark:border-white/[0.08]">
-        <div className="flex flex-wrap items-center gap-5">
+        <div className="flex flex-wrap items-center gap-5" role="tablist" aria-label="Filter events by type">
           {(['All', 'Hackathon', 'Workshop', 'Other Colleges'] as EventFilter[]).map((item) => {
             const active = filter === item;
             return (
               <m.button
                 key={item}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 whileTap={TAP_FEEDBACK}
                 onClick={() => {
                   setFilter(item);

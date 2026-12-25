@@ -107,7 +107,11 @@ export default function LeaderboardPage() {
           Leaderboard
         </h1>
 
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-4">
+        <div
+          className="mt-4 flex flex-wrap items-center justify-center gap-4"
+          role="tablist"
+          aria-label="Graph top member count"
+        >
           <span className="text-xs text-[#52565E] dark:text-[#B2B7C0]">
             Graph Top
           </span>
@@ -117,6 +121,8 @@ export default function LeaderboardPage() {
               <motion.button
                 key={count}
                 type="button"
+                role="tab"
+                aria-selected={active}
                 whileTap={TAP_FEEDBACK}
                 onClick={() => {
                   setTopCount(count);
@@ -354,13 +360,19 @@ export default function LeaderboardPage() {
       {/* Filterable Leaderboard Table */}
       <section className="mt-6 border-t border-black/[0.06] pt-5 dark:border-white/[0.08]">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-5">
+          <div
+            className="flex flex-wrap items-center gap-5"
+            role="tablist"
+            aria-label="Sort leaderboard by metric"
+          >
             {METRIC_OPTIONS.map((opt) => {
               const active = metric === opt.key;
               return (
                 <motion.button
                   key={opt.key}
                   type="button"
+                  role="tab"
+                  aria-selected={active}
                   whileTap={TAP_FEEDBACK}
                   onClick={() => {
                     setMetric(opt.key);

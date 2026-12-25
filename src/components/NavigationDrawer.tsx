@@ -409,9 +409,11 @@ export default function NavigationDrawer({
               </div>
             ) : (
               <form onSubmit={handleSubmitFeedback} className="space-y-3.5">
-                <div className="grid grid-cols-2 gap-2">
+                <div className="grid grid-cols-2 gap-2" role="tablist" aria-label="Report type">
                   <button
                     type="button"
+                    role="tab"
+                    aria-selected={feedbackType === 'bug'}
                     onClick={() => setFeedbackType('bug')}
                     className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-all cursor-pointer ${
                       feedbackType === 'bug'
@@ -423,6 +425,8 @@ export default function NavigationDrawer({
                   </button>
                   <button
                     type="button"
+                    role="tab"
+                    aria-selected={feedbackType === 'feedback'}
                     onClick={() => setFeedbackType('feedback')}
                     className={`rounded-md border px-3 py-1.5 text-xs font-medium transition-all cursor-pointer ${
                       feedbackType === 'feedback'

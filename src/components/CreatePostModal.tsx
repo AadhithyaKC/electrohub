@@ -229,7 +229,7 @@ export default function CreatePostModal({
             <label className="block text-xs font-semibold uppercase tracking-wider text-[#6B7280] dark:text-[#B8BDC7]">
               Category
             </label>
-            <div className="mt-2 flex flex-wrap gap-2">
+            <div className="mt-2 flex flex-wrap gap-2" role="tablist" aria-label="Post category">
               {CATEGORY_OPTIONS.map(
                 ({ value, label, icon: Icon, activeClass, idleClass }) => {
                   const active = category === value;
@@ -237,6 +237,8 @@ export default function CreatePostModal({
                     <button
                       key={value}
                       type="button"
+                      role="tab"
+                      aria-selected={active}
                       onClick={() => {
                         setCategory(value);
                       }}

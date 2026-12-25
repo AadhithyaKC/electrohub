@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import MotionProvider from "@/components/MotionProvider";
 import Navbar from "@/components/Navbar";
+import KeyboardNavigation from "@/components/KeyboardNavigation";
 import { AuthProvider } from "@/context/AuthContext";
 import "./globals.css";
 
@@ -69,6 +70,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
         <MotionProvider>
           <AuthProvider>
+            <KeyboardNavigation />
             <Navbar />
             <main className="w-full min-w-0 flex-1">{children}</main>
           </AuthProvider>

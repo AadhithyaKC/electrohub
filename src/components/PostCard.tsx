@@ -1319,7 +1319,7 @@ function PostCard({
             </div>
 
             <form onSubmit={handleSubmitReport} className="mt-4 space-y-3">
-              <div className="space-y-1.5">
+              <div className="space-y-1.5" data-arrow-nav="vertical">
                 {REPORT_REASONS.map((reason) => (
                   <button
                     key={reason}

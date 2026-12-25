@@ -185,7 +185,7 @@ export default function CreateEventModal({
             <label className="block text-xs font-semibold uppercase tracking-wider text-[#6E7075] dark:text-[#B2B7C0]">
               Host
             </label>
-            <div className="mt-2 flex flex-wrap gap-2">
+            <div className="mt-2 flex flex-wrap gap-2" role="tablist" aria-label="Event options">
               {(
                 [
                   { value: 'club', label: 'Electrohub (Our College)' },
@@ -197,6 +197,8 @@ export default function CreateEventModal({
                   <button
                     key={opt.value}
                     type="button"
+                    role="tab"
+                    aria-selected={active}
                     onClick={() => {
                       setScope(opt.value);
                     }}
@@ -218,13 +220,15 @@ export default function CreateEventModal({
             <label className="block text-xs font-semibold uppercase tracking-wider text-[#6E7075] dark:text-[#B2B7C0]">
               Event Type
             </label>
-            <div className="mt-2 flex flex-wrap gap-2">
+            <div className="mt-2 flex flex-wrap gap-2" role="tablist" aria-label="Event options">
               {EVENT_TYPES.map((item) => {
                 const active = type === item;
                 return (
                   <button
                     key={item}
                     type="button"
+                    role="tab"
+                    aria-selected={active}
                     onClick={() => {
                       setType(item);
                     }}
